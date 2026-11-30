@@ -188,6 +188,25 @@
   ],
   "gore-lab": [
     {
+      "date": "2026-11-30",
+      "title": "Realistic burning",
+      "items": [
+        "Fire now spreads across bodies in patches: skin reddens, blisters, splits open and chars to a cracked black crust.",
+        "Clothes scorch and burn through in holes, and embers glow in the cracks while a body is on fire.",
+        "New burned faces, and proper skeletons with a sculpted skull, ribs and spine."
+      ]
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Much better gore",
+      "items": [
+        "All-new insides: muscle, fat, bone with marrow, organs, guts and brains, with real bumps and a wet shine.",
+        "Bullet holes, stabs and slashes now wrap around the body instead of floating on it.",
+        "Blood soaks into skin and clothes around wounds and slowly spreads.",
+        "Severed limbs end in torn flesh and broken bone, and gibs are ragged chunks of meat."
+      ]
+    },
+    {
       "date": "2026-10-31",
       "title": "New sounds and better faces",
       "items": [

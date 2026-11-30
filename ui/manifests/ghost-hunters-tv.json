@@ -1,7 +1,7 @@
 {
 "id":"ghost-hunters-tv",
-"commit":"55d06b187dcfe548fabb4a661059ae209e5e84a6",
-"base":"https://raw.githubusercontent.com/ROCKSTARB0I/Ghost-Hunters-TV/55d06b187dcfe548fabb4a661059ae209e5e84a6/",
+"commit":"026407211adecd246035f25659416627ebc69a9b",
+"base":"https://raw.githubusercontent.com/ROCKSTARB0I/Ghost-Hunters-TV/026407211adecd246035f25659416627ebc69a9b/",
 "files":{
 "index.html":"dab6195a2e5f304479c44ebfff1ec384aa1a567c",
 "launcher/index.html":"e4fb7d1bb4b2922a776d78cff46c590c28fb7758",
