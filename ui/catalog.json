@@ -1,6 +1,6 @@
 {
- "version": 1796782424,
- "generated": "2026-12-09T02:13:44Z",
+ "version": 1796784207,
+ "generated": "2026-12-09T02:43:27Z",
  "games": [
   {
    "id": "overdrive",
@@ -17,9 +17,16 @@
    ],
    "rating": "Everyone 10+",
    "color": "#ff3b1f",
-   "commit": "1260f59ce4bf45d720e41acec2a795ee431730a7",
-   "updated": "2026-11-16T02:12:34Z",
+   "commit": "ac41d70581163ed2efcd7cd02846048f724e9d1a",
+   "updated": "2026-12-09T02:13:35Z",
    "notes": [
+    {
+     "date": "2026-12-09",
+     "title": "Update",
+     "items": [
+      "Fixes and improvements."
+     ]
+    },
     {
      "date": "2026-11-16",
      "title": "Update",
@@ -56,15 +63,6 @@
       "Online races now find the Ruff Dogs server when you play from the Ruff Dogs Launcher.",
       "Launcher players show up as PC players."
      ]
-    },
-    {
-     "date": "2026-11-02",
-     "title": "Look around while you race",
-     "items": [
-      "Move the mouse to look around your car while racing. The camera eases back behind you after a moment.",
-      "The mouse pointer hides during races. Press Esc to pause.",
-      "Smoother sound on slower PCs."
-     ]
     }
    ],
    "news": "Fixes and improvements.",
@@ -97,8 +95,8 @@
    ],
    "rating": "Everyone 10+",
    "color": "#7cff6b",
-   "commit": "332a3393d3b700de4ef876d7baf8d45d6542e58d",
-   "updated": "2026-12-09T02:12:52Z",
+   "commit": "c1de4a499ff314ef9b8e6e7e3aeeeea3dbdb9b97",
+   "updated": "2026-12-09T02:13:37Z",
    "notes": [
     {
      "date": "2026-12-09",
@@ -186,19 +184,19 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "96a4be5f21dda601efd1be33b2c3a994e6e408f1",
-   "updated": "2026-12-09T02:12:58Z",
+   "commit": "4ff58bb16ff96902b9ee696e7441cbb8aabc3154",
+   "updated": "2026-12-09T02:33:47Z",
    "notes": [
     {
      "date": "2026-12-09",
      "title": "Update",
      "items": [
+      "People react when you throw things at them",
+      "Picked-up props keep their physics (no more flinging off the map when dropped)",
       "V53 maps: diner TV, bench moved off the hardware door",
       "Townsfolk, shoppers, wildlife, TV power + spatial sound, finger fix",
       "Maps",
-      "Fix VR freezing on the loading screen (menu crash with unconnected controllers, controllers that connect early)",
-      "Maps (basement start on open floor)",
-      "Load in VR or flatscreen, in-headset loading screen, Ambient Following, basement spawn fix"
+      "Fix VR freezing on the loading screen (menu crash with unconnected controllers, controllers that connect early)"
      ]
     },
     {
@@ -224,9 +222,7 @@
      "date": "2026-12-01",
      "title": "Update",
      "items": [
-      "All the weapons remade to look real",
-      "Saw slips really catch you, and your wounds spray blood",
-      "Saw accidents you can fight your way out of, and pressing on a cut"
+      "Fixes and improvements."
      ]
     },
     {
@@ -249,8 +245,8 @@
      ]
     }
    ],
-   "news": "V53 maps: diner TV, bench moved off the hardware door",
-   "size": 87831195,
+   "news": "People react when you throw things at them",
+   "size": 87837181,
    "files": 227,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
@@ -761,6 +757,51 @@
     "ico": "art/the-bad-company/game.ico"
    },
    "added": "2026-11-03"
+  },
+  {
+   "id": "reclip-rampage",
+   "title": "RECLIP: RAMPAGE",
+   "repo": "",
+   "tagline": "One office worker against the gang that raided his floor. A remaster of a Ruff Dogs Astrocade game.",
+   "about": "RECLIP: RAMPAGE began as a small browser game Ruff Dogs made on Astrocade, the site where you build games by describing them to an AI. In it, Alex is working late when Tribe Blue, a gang in blue masks, raid his office and steal classified files. He goes after them across the city: talk to the people on the street, take their jobs, buy guns, try Shady Eddie's pills, fight in an underground cage and storm the Grand Meridian Hotel. The original was flat and simple, with glowing text everywhere, so it became the first of our Astrocade games to be rebuilt from scratch with real graphics. The remaster keeps the story, the cast, the missions and the cheat menu, and adds an opening cinematic of the raid, a lit 3D city with day, night and rain, Club Neon, the fight club, the hotel lobby, the warehouse and the steam basement, Eddie's four trips, gore, and a proper HUD and map.",
+   "genres": [
+    "Action",
+    "Open World",
+    "Story"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature 17+",
+   "color": "#c8102e",
+   "commit": "73c0d678c5534bee897852c5d16533e7ee650d45",
+   "updated": "2026-12-09T02:43:27Z",
+   "notes": [
+    {
+     "date": "2026-12-08",
+     "title": "New game: RECLIP: RAMPAGE (remaster)",
+     "items": [
+      "Our Astrocade game, rebuilt from scratch in 3D.",
+      "Opens on a cinematic of the Tribe Blue raid on Halcyon Data. Press SPACE to skip it.",
+      "Free roam a city with a day and night cycle and passing rain showers. Press M for the map; yellow blips have work.",
+      "Club Neon (Shady Eddie holds court in the VIP booth), the underground fight club, the Grand Meridian lobby, Warehouse 7 and the steam basement.",
+      "Alex's outfits from the original (Default, Fighting, Clubber, Suit) and around 30 cheats on P."
+     ]
+    }
+   ],
+   "news": "New game: RECLIP: RAMPAGE (remaster)",
+   "size": 1779954,
+   "files": 27,
+   "web": "",
+   "art": {
+    "cover": "art/reclip-rampage/cover.jpg",
+    "header": "art/reclip-rampage/header.jpg",
+    "hero": "art/reclip-rampage/hero.jpg",
+    "logo": "art/reclip-rampage/logo.png",
+    "icon": "art/reclip-rampage/icon.png",
+    "ico": "art/reclip-rampage/game.ico"
+   },
+   "added": "2026-12-08"
   }
  ]
 }

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>RECLIP: RAMPAGE</title>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+<style>
+  :root { --red:#c8102e; --hot:#e23b3b; --cyan:#4fb0ff; --ink:#0a0b10; --pale:#ecebe7; --gold:#f0c23a;
+    --cond:"Bahnschrift","Avenir Next Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; --serif:"Baskerville","Palatino Linotype",Georgia,serif; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:#000; overflow:hidden; color:var(--pale);
+    font-family:"Avenir Next Condensed","Avenir Next","Helvetica Neue",Arial,sans-serif; user-select:none; -webkit-user-select:none; }
+  canvas#view { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:crosshair; }
+  .layer { position:fixed; inset:0; pointer-events:none; }
+  .hidden { display:none !important; }
+
+  /* ---------- HUD (clean, Rockstar-style: flat type, dark plates, no glow) ---------- */
+  #hud { font-family:var(--cond); }
+  .topright { position:absolute; right:34px; top:26px; text-align:right; }
+  .wpn { display:flex; align-items:center; justify-content:flex-end; gap:14px; }
+  .wname { font-size:15px; font-weight:700; letter-spacing:.14em; color:#fff; opacity:.9; text-shadow:0 2px 3px rgba(0,0,0,.8); }
+  .wammo { font-size:30px; font-weight:700; color:#fff; text-shadow:0 2px 3px rgba(0,0,0,.85); min-width:60px; }
+  .wammo small { font-size:18px; opacity:.55; margin-left:4px; }
+  .money { margin-top:2px; font-size:34px; font-weight:700; color:#6fbf6a; letter-spacing:.01em; -webkit-text-stroke:1px rgba(0,0,0,.55); text-shadow:0 2px 4px rgba(0,0,0,.8); }
+  .money.gain { color:#a5f0a0; }
+  .stars { margin-top:2px; font-size:24px; letter-spacing:.08em; color:rgba(255,255,255,.18); text-shadow:0 1px 2px rgba(0,0,0,.6); }
+  .stars b { color:#fff; font-weight:400; text-shadow:0 2px 3px rgba(0,0,0,.9); }
+  .stars.flash b { color:#e8e8e8; animation:starflash .5s infinite alternate; }
+  @keyframes starflash { to { color:#7a8bff; } }
+  .radar { position:absolute; left:30px; bottom:26px; width:250px; }
+  #minimap { display:block; width:250px; height:170px; border-radius:12px; background:#121418; box-shadow:0 0 0 3px rgba(0,0,0,.55), 0 8px 24px rgba(0,0,0,.5); }
+  .vitals { display:flex; gap:5px; margin-top:6px; align-items:center; }
+  .hp { flex:1; height:8px; background:rgba(20,40,20,.7); box-shadow:0 0 0 2px rgba(0,0,0,.55); }
+  .hp i { display:block; height:100%; width:100%; background:#5aa851; transition:width .2s; }
+  .hp.low i { background:#b5362c; animation:lowhp .6s infinite alternate; }
+  @keyframes lowhp { to { opacity:.45; } }
+  .clockline { font-size:13px; font-weight:700; color:#fff; padding:0 6px; text-shadow:0 1px 2px #000; letter-spacing:.06em; }
+  .area { position:absolute; right:40px; bottom:40px; text-align:right; font-family:var(--serif); font-style:italic; font-size:38px; color:#fff;
+    text-shadow:0 2px 6px rgba(0,0,0,.85); opacity:0; transform:translateY(8px); transition:opacity .6s, transform .6s; }
+  .area small { display:block; font-family:var(--cond); font-style:normal; font-size:13px; letter-spacing:.3em; opacity:.7; }
+  .area.show { opacity:1; transform:none; }
+  .objective { position:absolute; left:50%; bottom:64px; transform:translateX(-50%); max-width:70vw; text-align:center; font-size:22px; font-weight:600;
+    color:#fff; text-shadow:0 2px 3px #000, 0 0 2px #000; letter-spacing:.01em; }
+  .objective b { color:#f0c23a; font-weight:700; }
+  .bossbar { display:inline-block; vertical-align:middle; width:260px; height:9px; margin-left:12px; background:rgba(0,0,0,.6); box-shadow:0 0 0 2px rgba(0,0,0,.6); }
+  .bossbar i { display:block; height:100%; background:#b5362c; transition:width .2s; }
+  .weapon { position:absolute; right:34px; top:150px; display:flex; flex-direction:column; gap:3px; align-items:flex-end; opacity:0; transition:opacity .4s; }
+  .weapon.show { opacity:1; }
+  .weapon .slot { padding:4px 12px; font-size:13px; font-weight:700; letter-spacing:.12em; color:rgba(255,255,255,.55); background:rgba(0,0,0,.5); }
+  .weapon .slot.on { color:#000; background:rgba(255,255,255,.92); }
+  .weapon .slot .am { margin-left:12px; font-weight:600; opacity:.7; }
+  .help { position:absolute; left:30px; top:28px; max-width:360px; padding:12px 16px; font-size:16px; line-height:1.45; color:#fff; background:rgba(0,0,0,.72); }
+  .help kbd { display:inline-block; min-width:22px; padding:0 6px; margin:0 3px; text-align:center; font-family:inherit; font-weight:700; color:#000; background:#e8e8e8; border-radius:3px; }
+  .help b { color:#f0c23a; }
+  .feed { position:absolute; left:30px; top:120px; font-size:15px; font-weight:600; line-height:1.7; text-shadow:0 2px 3px #000; }
+  .feed div { animation: fade 5s forwards; }
+  @keyframes fade { 0%,80% {opacity:1} 100% {opacity:0} }
+  .float { position:absolute; font-family:var(--cond); font-weight:700; font-size:20px; color:#6fbf6a; text-shadow:0 2px 3px #000; pointer-events:none; white-space:nowrap; }
+  .tag { position:absolute; transform:translate(-50%,-100%); font-size:13px; font-weight:600; letter-spacing:.04em; white-space:nowrap; color:#fff; text-shadow:0 1px 3px #000, 0 0 2px #000; }
+  .tag.mission { color:#f0c23a; }
+  .tag.dealer { color:#c79bff; }
+  /* centre banners: MISSION PASSED etc. */
+  .banner { position:absolute; left:0; right:0; top:24%; text-align:center; opacity:0; transition:opacity .35s; pointer-events:none; }
+  .banner.show { opacity:1; }
+  .banner .band { display:inline-block; padding:14px 90px 16px; background:linear-gradient(90deg,transparent,rgba(0,0,0,.62) 18%,rgba(0,0,0,.62) 82%,transparent); }
+  .banner .bt { font-family:var(--cond); font-size:64px; font-weight:800; letter-spacing:.02em; line-height:1; text-transform:uppercase; color:#f0c23a;
+    -webkit-text-stroke:1.5px rgba(0,0,0,.65); text-shadow:0 4px 0 rgba(0,0,0,.45); }
+  .banner .bs { margin-top:8px; font-family:var(--cond); font-size:22px; font-weight:600; color:#fff; letter-spacing:.04em; text-shadow:0 2px 3px #000; white-space:pre-line; }
+  .banner.show .bt { animation:bannerIn .45s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes bannerIn { from { transform:scale(1.35); opacity:0; } to { transform:none; opacity:1; } }
+  .hitmark { position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px; opacity:0; }
+  #damage { position:fixed; inset:0; pointer-events:none; box-shadow: inset 0 0 160px 40px rgba(200,0,0,0); transition: box-shadow .25s; }
+  /* full map */
+  #bigmap { background:rgba(4,5,8,.88); gap:28px; }
+  #bigmap canvas { width:min(78vh,62vw); height:min(78vh,62vw); border-radius:6px; box-shadow:0 0 0 3px rgba(0,0,0,.6); }
+  .legend { font-family:var(--cond); font-size:16px; line-height:2; min-width:240px; }
+  .legend h3 { margin:0 0 10px; font-size:14px; letter-spacing:.3em; color:#f0c23a; }
+  .legend .li { display:flex; align-items:center; gap:10px; }
+  .legend .li i { width:14px; height:14px; border-radius:50%; flex:none; box-shadow:0 0 0 2px #000; }
+  .legend .done { opacity:.35; text-decoration:line-through; }
+  /* ---------- opening film ---------- */
+  #cine { position:fixed; inset:0; pointer-events:none; z-index:7; }
+  #cine .lb { position:absolute; left:0; right:0; height:0; background:#000; transition:height 1.2s cubic-bezier(.3,0,.2,1); }
+  #cine .lb.top { top:0; } #cine .lb.bot { bottom:0; }
+  #cine.on .lb { height:11.5vh; }
+  .caption { position:absolute; left:6vw; bottom:16vh; font-family:var(--cond); font-size:18px; font-weight:600; letter-spacing:.32em; color:rgba(255,255,255,.85); opacity:0; transition:opacity 1s; z-index:7; }
+  .caption span { display:block; font-family:var(--serif); font-style:italic; font-size:40px; letter-spacing:0; color:#fff; margin-bottom:4px; }
+  .caption.show { opacity:1; }
+  .subs { position:absolute; left:50%; bottom:13vh; transform:translateX(-50%); max-width:70vw; text-align:center; font-size:23px; font-weight:500; color:#fff; text-shadow:0 2px 3px #000,0 0 2px #000; opacity:0; transition:opacity .25s; z-index:7; }
+  .subs b { color:var(--gold); font-family:var(--cond); letter-spacing:.08em; margin-right:8px; }
+  .subs.show { opacity:1; }
+  .ctitle { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%) scale(1.25); text-align:center; font-family:var(--cond); font-size:min(11vw,118px); font-weight:800; line-height:.9; color:#fff; opacity:0; z-index:8; }
+  .ctitle span { display:inline-block; padding:0 18px 6px; margin-top:6px; background:var(--red); }
+  .ctitle small { display:block; margin-top:26px; font-size:20px; font-weight:600; letter-spacing:.04em; color:rgba(255,255,255,.8); }
+  .ctitle.show { opacity:1; transform:translateY(-50%); transition:transform .5s cubic-bezier(.2,.9,.3,1), opacity .15s; }
+  .skip { position:absolute; right:3vw; bottom:4vh; font-family:var(--cond); font-size:14px; letter-spacing:.12em; color:rgba(255,255,255,.55); z-index:7; }
+  .skip kbd { font-family:inherit; font-weight:700; color:#000; background:#ddd; padding:0 6px; border-radius:3px; margin:0 3px; }
+  #fade { z-index:6; }
+  /* ---------- Menus ---------- */
+  .screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:auto; }
+  #menu { background: radial-gradient(ellipse at 50% 60%, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 70%); flex-direction:column; }
+  .logo { font-family:var(--cond); font-size:min(12vw,120px); font-weight:800; line-height:.88; letter-spacing:-.01em; text-align:center;
+    color:#fff; text-shadow:0 6px 18px rgba(0,0,0,.6); }
+  .logo span { display:inline-block; padding:0 18px 6px; margin-top:6px; background:var(--red); color:#fff; }
+  .logo small { display:block; font-size:.2em; letter-spacing:.55em; font-weight:600; color:rgba(255,255,255,.75); margin-top:18px; }
+  .menu-list { margin-top:42px; display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .btn { pointer-events:auto; cursor:pointer; min-width:300px; padding:11px 22px; font-family:var(--cond); font-size:19px; font-weight:700; letter-spacing:.12em; text-align:left;
+    color:var(--pale); background:rgba(0,0,0,.55); border:0; transition:background .12s, color .12s; }
+  .btn:hover, .btn.sel { background:#f2f2f2; color:#000; }
+  .btn.ghost { min-width:0; font-size:13px; padding:8px 18px; }
+  .ver { position:fixed; bottom:14px; right:18px; font-size:11px; letter-spacing:.2em; opacity:.4; }
+  #story { background:rgba(0,0,0,.78); }
+  .story { max-width:760px; padding:0 30px; }
+  .story h2 { font-family:var(--cond); font-size:15px; letter-spacing:.5em; color:var(--gold); margin:0 0 6px; }
+  .story h1 { font-family:var(--serif); font-size:58px; margin:0 0 26px; font-style:italic; font-weight:400; letter-spacing:.01em; }
+  .story p { font-size:20px; line-height:1.6; font-weight:500; color:#d8d3c8; opacity:0; transform:translateY(8px); transition:all .9s; }
+  .story p.in { opacity:1; transform:none; }
+  #dialog { align-items:flex-end; padding-bottom:6vh; background:linear-gradient(transparent 55%, rgba(0,0,0,.75)); }
+  .dlg { width:min(900px,92vw); display:flex; gap:22px; align-items:stretch; background:rgba(0,0,0,.78); padding:18px; }
+  .dlg canvas { width:180px; height:200px; flex:none; background:#000; border:1px solid rgba(255,255,255,.1); }
+  .dlg .who { font-family:var(--cond); font-size:15px; font-weight:700; letter-spacing:.18em; color:var(--gold); margin-bottom:8px; }
+  .dlg .say { font-size:20px; line-height:1.5; font-weight:500; min-height:90px; color:#fff; }
+  .dlg .opts { margin-top:14px; display:flex; gap:6px; flex-wrap:wrap; }
+  .dlg .opts .btn { min-width:0; }
+  #pause, #shop, #cheats { background:rgba(0,0,0,.7); flex-direction:column; }
+  .panel { background:rgba(0,0,0,.82); padding:26px 32px; min-width:380px; }
+  .panel h3 { font-family:var(--cond); margin:0 0 16px; letter-spacing:.3em; color:var(--gold); font-size:18px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.07); font-size:15px; }
+  .cheatgrid { display:grid; grid-template-columns:1fr 1fr; column-gap:28px; max-height:62vh; overflow-y:auto; padding-right:6px; }
+  .cheatgrid .row { font-size:13px; padding:5px 0; }
+  .cheatgrid .btn { padding:6px 14px; font-size:12px; min-width:74px; }
+  .cheatgrid .btn.on { background:var(--gold); color:#000; }
+  .row input[type=range] { width:160px; accent-color:var(--red); }
+  .hint { font-size:13px; opacity:.6; line-height:1.7; }
+  #loading { background:#000; flex-direction:column; font-size:13px; letter-spacing:.4em; }
+  #loading .bar { width:280px; margin-top:16px; }
+  #fade { position:fixed; inset:0; background:#000; pointer-events:none; opacity:0; transition:opacity .6s; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" class="layer hidden">
+  <div class="help hidden" id="prompt"></div>
+  <div class="feed" id="feed"></div>
+  <div class="topright">
+    <div class="wpn"><div class="wname" id="wname"></div><div class="wammo" id="wammo"></div></div>
+    <div class="money" id="money">$100</div>
+    <div class="stars" id="stars"></div>
+  </div>
+  <div class="weapon" id="weaponBar"></div>
+  <div class="radar"><canvas id="minimap" width="500" height="340"></canvas>
+    <div class="vitals"><div class="hp" id="hpBox"><i id="hpFill"></i></div><div class="clockline" id="clock">16:30</div></div></div>
+  <div class="area" id="area"></div>
+  <div class="objective" id="objective"></div>
+  <div id="tags"></div>
+  <div class="banner" id="toast"><div class="band"><div class="bt"></div><div class="bs"></div></div></div>
+</div>
+<div id="damage"></div>
+
+<div id="menu" class="screen hidden">
+  <div class="logo">RECLIP<br><span>RAMPAGE</span><small>REMASTERED</small></div>
+  <div class="menu-list">
+    <button class="btn" data-act="story">STORY</button>
+    <button class="btn" data-act="free">FREE ROAM</button>
+    <button class="btn" data-act="settings">SETTINGS</button>
+    <button class="btn" data-act="controls">CONTROLS</button>
+  </div>
+  <div class="ver">REMASTER BUILD 0.1</div>
+</div>
+
+<div id="story" class="screen hidden">
+  <div class="story">
+    <h2>CHAPTER ONE</h2>
+    <h1>THE OFFICE RAID</h1>
+    <p>Alex was finishing up another late night at the office when Tribe Blue, a gang of armed men in blue masks, stormed in. They ransacked everything, stole classified files, and left Alex's colleagues terrorized.</p>
+    <p>Now Alex knows who they are and where they're hiding. It's time for payback. The hotel downtown is their base of operations, but first Alex needs to gather intel and weapons in the city.</p>
+    <p>The streets are crawling with their associates. Choose your path carefully. Every conversation leads to a different mission and different enemies to face.</p>
+    <div style="margin-top:34px"><button class="btn" id="enterCity">ENTER THE CITY</button></div>
+  </div>
+</div>
+
+<div id="dialog" class="screen hidden">
+  <div class="dlg">
+    <canvas id="portrait" width="360" height="400"></canvas>
+    <div style="flex:1">
+      <div class="who" id="dlgName"></div>
+      <div class="say" id="dlgText"></div>
+      <div class="opts" id="dlgOpts"></div>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="panel">
+    <h3>PAUSED</h3>
+    <div class="row">Master volume <input type="range" min="0" max="1" step="0.05" id="volMaster"></div>
+    <div class="row">Music <input type="range" min="0" max="1" step="0.05" id="volMusic"></div>
+    <div class="row">Blood <select id="optBlood"><option value="2">Extreme</option><option value="1">Normal</option><option value="0">Off</option></select></div>
+    <div class="row">Graphics <select id="optQuality"><option value="2">Ultra</option><option value="1">High</option><option value="0">Fast</option></select></div>
+    <div class="hint" style="margin-top:14px">WASD move · Mouse aim · Click fire · Shift sprint · R reload<br>1–9 / Q weapons · Wheel or - / = turn camera · E talk / enter · M map · P cheats · Esc pause</div>
+    <div style="margin-top:18px;display:flex;gap:10px"><button class="btn ghost" id="resume">RESUME</button><button class="btn ghost" id="quit">MAIN MENU</button></div>
+  </div>
+</div>
+
+<div id="shop" class="screen hidden"><div class="panel" id="shopPanel"></div></div>
+<div id="bigmap" class="screen hidden"><canvas id="bigmapCanvas" width="1100" height="1100"></canvas><div class="legend" id="legend"></div></div>
+<div id="cheats" class="screen hidden"><div class="panel" id="cheatPanel"></div></div>
+
+<div id="loading" class="screen"><div>BUILDING THE CITY</div><div class="bar"><i id="loadFill" style="width:0%"></i></div></div>
+<div id="cine" class="hidden"><div class="lb top"></div><div class="lb bot"></div><div class="caption" id="cineCap"></div><div class="subs" id="cineSub"></div><div class="ctitle" id="cineTitle"></div><div class="skip">Press <kbd>SPACE</kbd> to skip</div></div>
+<div id="fade"></div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

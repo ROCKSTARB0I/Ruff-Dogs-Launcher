@@ -105,6 +105,41 @@ def make_ico(png, ico):
     with open(ico, 'wb') as f:
         f.write(struct.pack('<HHH', 0, 1, 1) + struct.pack('<BBBBHHII', 0, 0, 0, 0, 1, 32, len(data), 22) + data)
 
+LAUNCHER_REPO = 'ROCKSTARB0I/Ruff-Dogs-Launcher'
+
+def bundled(g, prev, hand):
+    """A game with no GitHub repo of its own: its files are mirrored into games/<id>/ here and published inside the
+    launcher's repo. Installed launchers download them from there, checked by git hash like any other game."""
+    import hashlib
+    src = os.path.join(ATLAS, g['folder']); dst = os.path.join(ROOT, 'games', g['id'])
+    if not os.path.isfile(os.path.join(src, 'index.html')): print(f'  {g["title"]}: no index.html in {src}, left out'); return None
+    ex = tuple(g.get('exclude', []))
+    files, sizes, keep = {}, {}, set()
+    for d, dirs, fs in os.walk(src):
+        dirs[:] = sorted(x for x in dirs if not x.startswith('.'))
+        for f in sorted(fs):
+            rel = os.path.relpath(os.path.join(d, f), src).replace(os.sep, '/')
+            if f.startswith('.') or rel.startswith(SKIP) or f in SKIP or (ex and rel.startswith(ex)): continue
+            data = open(os.path.join(d, f), 'rb').read()
+            files[rel] = hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest(); sizes[rel] = len(data); keep.add(rel)
+            out = os.path.join(dst, rel); os.makedirs(os.path.dirname(out), exist_ok=True)
+            if not os.path.isfile(out) or open(out, 'rb').read() != data: open(out, 'wb').write(data)
+    for d, _, fs in os.walk(dst):                       # files the game no longer has
+        for f in fs:
+            rel = os.path.relpath(os.path.join(d, f), dst).replace(os.sep, '/')
+            if rel not in keep: os.remove(os.path.join(d, f))
+    sha = hashlib.sha1(json.dumps(files, sort_keys=True).encode()).hexdigest()
+    man = {'id': g['id'], 'commit': sha, 'base': f'https://raw.githubusercontent.com/{LAUNCHER_REPO}/main/games/{g["id"]}/', 'files': files, 'sizes': sizes}
+    json.dump(man, open(os.path.join(UI, 'manifests', g['id'] + '.json'), 'w'), indent=0, separators=(',', ':'))
+    changed = not prev or prev.get('commit') != sha
+    notes = [dict(n) for n in hand]
+    entry = {k: v for k, v in g.items() if k not in ('exclude', 'folder', 'source')}
+    entry.update({'commit': sha, 'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()) if changed else prev['updated'], 'notes': notes,
+                  'news': (notes[0]['title'] if notes else 'New game')[:140], 'size': sum(sizes.values()), 'files': len(files),
+                  'web': '', 'art': art_for(g), 'added': (prev or {}).get('added') or time.strftime('%Y-%m-%d')})
+    print(f'  {g["title"]:<18} bundled  {len(files):>4} files  {entry["size"] / 1048576:6.1f} MB  {entry["news"][:50]}')
+    return entry
+
 def main():
     spec = json.load(open(os.path.join(ROOT, 'games.json')))
     try: hand = json.load(open(os.path.join(ROOT, 'notes.json')))
@@ -115,6 +150,10 @@ def main():
     except (OSError, ValueError, KeyError): old = {}
     games = []
     for g in spec['games']:
+        if g.get('source') == 'bundled':
+            e = bundled(g, old.get(g['id']), hand.get(g['id'], []))
+            if e: games.append(e)
+            continue
         repo, branch = g['repo'], g.get('branch', 'main')
         mpath = os.path.join(UI, 'manifests', g['id'] + '.json')
         try:
