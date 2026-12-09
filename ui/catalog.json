@@ -1,6 +1,6 @@
 {
- "version": 1796005039,
- "generated": "2026-11-30T02:17:19Z",
+ "version": 1796782424,
+ "generated": "2026-12-09T02:13:44Z",
  "games": [
   {
    "id": "overdrive",
@@ -97,21 +97,26 @@
    ],
    "rating": "Everyone 10+",
    "color": "#7cff6b",
-   "commit": "026407211adecd246035f25659416627ebc69a9b",
-   "updated": "2026-11-16T02:12:38Z",
+   "commit": "332a3393d3b700de4ef876d7baf8d45d6542e58d",
+   "updated": "2026-12-09T02:12:52Z",
    "notes": [
     {
-     "date": "2026-11-16",
+     "date": "2026-12-09",
      "title": "Update",
      "items": [
       "Fixes and improvements."
      ]
     },
     {
-     "date": "2026-11-15",
-     "title": "Update",
+     "date": "2026-12-08",
+     "title": "Showbiz update: slaps, props, bloopers and seasons",
      "items": [
-      "Fixes and improvements."
+      "Slap your coworkers with V, faint dramatically with X, and emote with 1-4 (wave, dance, point and laugh, scream).",
+      "Props by the van: an APPLAUSE sign, Ghost Cola (drink it to go fast), rubber chickens that stun the ghost, and an air horn. E grabs, R uses, G drops.",
+      "Anything funny that happens on camera now earns bonus points, so the camera operator decides who gets paid.",
+      "Every episode ends with a blooper reel of the best moments, recorded from the broadcast, plus producer awards.",
+      "Hit the network's points quota to get renewed for the next episode. Miss it and the season is cancelled.",
+      "You get a pay cheque after each show. Spend it on hats at the Network Store in the green room."
      ]
     },
     {
@@ -149,8 +154,8 @@
     }
    ],
    "news": "Fixes and improvements.",
-   "size": 2313520,
-   "files": 67,
+   "size": 2354805,
+   "files": 68,
    "web": "https://rockstarb0i.github.io/Ghost-Hunters-TV/",
    "art": {
     "cover": "art/ghost-hunters-tv/cover.jpg",
@@ -181,9 +186,49 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "24d2eaee454a8448951e25af3d8ea5ee90122278",
-   "updated": "2026-11-30T01:38:54Z",
+   "commit": "96a4be5f21dda601efd1be33b2c3a994e6e408f1",
+   "updated": "2026-12-09T02:12:58Z",
    "notes": [
+    {
+     "date": "2026-12-09",
+     "title": "Update",
+     "items": [
+      "V53 maps: diner TV, bench moved off the hardware door",
+      "Townsfolk, shoppers, wildlife, TV power + spatial sound, finger fix",
+      "Maps",
+      "Fix VR freezing on the loading screen (menu crash with unconnected controllers, controllers that connect early)",
+      "Maps (basement start on open floor)",
+      "Load in VR or flatscreen, in-headset loading screen, Ambient Following, basement spawn fix"
+     ]
+    },
+    {
+     "date": "2026-12-04",
+     "title": "Update",
+     "items": [
+      "Working TV with a remote and 24 original channels",
+      "TV channel sounds (2/2)",
+      "TV channel sounds (1/2)",
+      "Camp and city map pictures",
+      "Camp Blackwater and Downtown maps",
+      "Realistic rigged hands, body, head and neck; shop with 10 gloves and 28 accessories (seen in multiplayer); Camp Blackwater and Downtown maps"
+     ]
+    },
+    {
+     "date": "2026-12-03",
+     "title": "Update",
+     "items": [
+      "Cut anywhere: katana, chainsaw and hand saw cut bodies and heads at any angle; real cut faces; chainsaw pull-start"
+     ]
+    },
+    {
+     "date": "2026-12-01",
+     "title": "Update",
+     "items": [
+      "All the weapons remade to look real",
+      "Saw slips really catch you, and your wounds spray blood",
+      "Saw accidents you can fight your way out of, and pressing on a cut"
+     ]
+    },
     {
      "date": "2026-11-30",
      "title": "Realistic burning",
@@ -202,21 +247,11 @@
       "Blood soaks into skin and clothes around wounds and slowly spreads.",
       "Severed limbs end in torn flesh and broken bone, and gibs are ragged chunks of meat."
      ]
-    },
-    {
-     "date": "2026-10-31",
-     "title": "New sounds and better faces",
-     "items": [
-      "Realistic weapon, impact and punch sounds.",
-      "More realistic dummies with sculpted noses.",
-      "New explosions.",
-      "Fixed the choke grab on necks."
-     ]
     }
    ],
-   "news": "Realistic burning",
-   "size": 6814319,
-   "files": 72,
+   "news": "V53 maps: diner TV, bench moved off the hardware door",
+   "size": 87831195,
+   "files": 227,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
     "cover": "art/gore-lab/cover.jpg",
