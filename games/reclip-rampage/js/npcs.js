@@ -69,7 +69,7 @@ export const MISSIONS = {
   fight_club: { title: 'FIGHT CLUB', brief: 'Enter the fight club and defeat 20 fighters plus the sledgehammer boss.', dest: 'fightclub' },
   nightclub: { title: 'CLUB NEON', brief: 'Enter the hottest nightclub in the city and socialize with the party crowd.', dest: 'club' },
   basement_mission: { title: 'STEAMY BASEMENT', brief: 'Descend into the underground basement with your homeless companion to face the ultimate threat.', dest: 'basement' },
-  street_racing: { soon: true, title: 'STREET RACE', brief: 'Race against 3 opponents for 3 laps on the underground racing circuit.', dest: 'garage' },
+  street_racing: { title: 'STREET RACE', brief: 'Race against 3 opponents for 3 laps on the underground racing circuit.', dest: 'garage' },
   laser_dodge: { soon: true, title: 'LASER FACILITY', brief: 'Navigate through the high-tech facility dodging deadly laser beams.', dest: 'tech' },
 };
 

@@ -1,12 +1,12 @@
 {
-"version":20,
+"version":21,
 "files":{
-"app.js":"d8b52fbc48f706b9a6f3778f93705e8863245b8a",
+"app.js":"df6f3ae56de6da0ab6f7fce7a60e256a337fb66d",
 "bridge.js":"a08eb117f9beaa881e376d7dec1368a31bcbee5e",
-"catalog.json":"dcc5941ccd31ddfc8d26bf691bc0e86e1bff25cf",
+"catalog.json":"43e348f0ae2df65e9634d7940ef6d3fc8d9e139f",
 "config.json":"547a659321b648600a8e240894c964df326e1067",
 "index.html":"2ef08913256e2953ab4a185642f48ce1ae554e05",
-"style.css":"e9854c4ec49693a5c2856c38fdbf5702b1bdd406",
+"style.css":"a971eca9519623f37fc6c75c602fce1d513fd65a",
 "art/asylumvr/cover.jpg":"9b45793e15b737e0a04960a7d45510a66ade4fdc",
 "art/asylumvr/game.ico":"5de425f284169a52c2b5967f54f216f2fbec6c17",
 "art/asylumvr/header.jpg":"932746835378f466984a2fbabcf80f2388f19fcf",
@@ -116,7 +116,7 @@
 "manifests/manhuntvr.json":"669f588ce3be3d22a95e49f104f8c1307090d3af",
 "manifests/overdrive.json":"913598bb9ca160075b2dc292cad5cd2723f4527d",
 "manifests/postal2-vr.json":"75b0915fffa6fbfa634ae5f8e1fd9c0f28968697",
-"manifests/reclip-rampage.json":"217f3bc5eca76c875622c3e87aa3ce57168567dc",
+"manifests/reclip-rampage.json":"2e36fa65ab0c107681df3d6b6687828fee43a1d3",
 "manifests/run-or-get-shot.json":"cc828c6449b3560cd134eecc1721635518266bf8",
 "manifests/the-bad-company.json":"b0ea96ab6d834dc18d2ffd35f4d260d5cc2905da"
 }

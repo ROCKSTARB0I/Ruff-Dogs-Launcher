@@ -359,8 +359,8 @@ export class Cinematic {
     this.at(34.8, () => { this.walk(this.lead, [[9.1, -5.5], [9.5, -7.5]], 2.2, 34.8); });
     this.at(36.9, () => { this.lead.aimYaw = Math.PI; room.tween(0.4, (k) => (room.drawer.position.z = room.drawer0 + ease(k) * 0.42)); g.audio.click(900, 0.3, this.lead.x, this.lead.z); });
     this.at(37.6, () => { this.folder.visible = true; this.lead.aim = false; this.lead.h.poseFn = (B) => { B.upperArmL.rotation.set(-1.15, 0, 0.25); B.foreArmL.rotation.set(-1.3, 0, 0); B.head.rotation.x = 0.3; }; });
-    this.at(40.6, () => { this.lead.x = X(2.6); this.lead.z = Z(5.25); this.lead.h.poseFn = null; this.folder.visible = false; this.lead.aim = true; this.walk(this.lead, [[-0.25, 4.95]], 2.4, 40.6); this.alex.aimYaw = 0.6; });
-    this.at(45.2, () => { this.lead.h.punchT = 0; this.lead.h.punchSide = 1; });
+    this.at(40.6, () => { this.lead.x = X(2.6); this.lead.z = Z(5.25); this.lead.h.poseFn = null; this.folder.visible = false; this.lead.aim = false; this.walk(this.lead, [[1.5, 6.0]], 2.0, 40.6); this.alex.aimYaw = 0.6; });
+    this.at(44.6, () => { this.walk(this.lead, [[1.1, 5.2]], 2.6, 44.6); }); // one step closer before the blow
     this.at(45.55, () => { this.cutBlack = true; g.audio.punch(this.alex.x, this.alex.z, 2.5); this.ring(); g.audio.stopMusic(0.05); g.view.grade.uHurt.value = 1; $('fade').style.transition = 'none'; $('fade').style.opacity = 1; $('cineSub').classList.remove('show'); });
     this.at(46.5, () => { g.audio.siren(true); });
     this.at(49.4, () => { // aftermath
@@ -412,7 +412,8 @@ export class Cinematic {
     else if (T < 35.8) { pos = V(X(5.4), 1.55, Z(0.2)); tgt = V(X(9.3), 1.2, Z(-4.4)); fov = 42; hand = 0.8; }
     else if (T < 38.6) { pos = V(X(11.4), 1.65, Z(-4.4)); tgt = V(X(9.4), 0.95, Z(-7.6)); fov = 42; hand = 0.6; }
     else if (T < 40.6) { const f = this.folder.getWorldPosition(new THREE.Vector3()), y = this.lead.aimYaw; pos = f.clone().add(V(Math.cos(y) * 0.62, 0.12, -Math.sin(y) * 0.62)); tgt = f; fov = 34; hand = 0.4; this.folder.lookAt(pos); this.folder.rotateZ(Math.sin(T * 2) * 0.04); }
-    else if (T < 45.6) { const q = k(40.6, 45.6), h = hd(), d = V(this.lead.x - h.x, 0, this.lead.z - h.z).normalize(); pos = h.addScaledVector(d, 0.28).add(V(0, 0.04, 0)); tgt = V(this.lead.x, 1.55 + q * 0.1, this.lead.z); fov = 44 - q * 10; roll = 0.07; hand = 0.9; }
+    else if (T < 45.6) { const q = k(40.6, 45.6), h = hd(), d = V(this.lead.x - h.x, 0, this.lead.z - h.z).normalize(); pos = h.addScaledVector(d, 0.22).add(V(0, 0.02, 0)); tgt = this.lead.h.bones.head.getWorldPosition(new THREE.Vector3()).add(V(0, -0.22, 0)); fov = 38 - q * 8; roll = 0.05; hand = 0.6;
+      const hit = k(45.22, 45.55); if (hit > 0) { pos.lerp(tgt, hit * hit * 0.45); roll += hit * 0.5; fov += hit * 6; } } // the blow: Alex's view lurches into him
     else if (T < 49.4) { pos = V(X(0), 1.6, Z(6)); tgt = V(X(0), 1, Z(0)); }
     else { const a = (T - 49.4) * 0.12 + 0.6; pos = V(X(-3) + Math.sin(a) * 3.4, 1.55, Z(0.6) + Math.cos(a) * 3.4); tgt = V(X(-3), 1.3, Z(0.6)); fov = 40; hand = 0.4; }
     // key light beside the lens, rim light behind the subject

@@ -50,6 +50,20 @@
   .objective b { color:#f0c23a; font-weight:700; }
   .bossbar { display:inline-block; vertical-align:middle; width:260px; height:9px; margin-left:12px; background:rgba(0,0,0,.6); box-shadow:0 0 0 2px rgba(0,0,0,.6); }
   .bossbar i { display:block; height:100%; background:#b5362c; transition:width .2s; }
+  /* street race */
+  #raceHud { position:absolute; inset:0; pointer-events:none; font-family:var(--cond); color:#fff; }
+  #raceHud .rh-pos { position:absolute; left:40px; top:120px; font-weight:800; line-height:1; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+  #raceHud .rh-pos b { font-size:88px; } #raceHud .rh-pos span { font-size:34px; vertical-align:top; margin-left:2px; } #raceHud .rh-pos i { font-style:normal; font-size:30px; opacity:.6; margin-left:8px; }
+  #raceHud .rh-lap { position:absolute; left:42px; top:214px; font-size:22px; font-weight:700; letter-spacing:.12em; opacity:.92; } #raceHud .rh-lap b { font-size:30px; }
+  #raceHud .rh-time { position:absolute; left:42px; top:248px; font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; opacity:.8; }
+  #raceHud .rh-speed { position:absolute; right:44px; bottom:110px; text-align:right; font-weight:800; line-height:1; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+  #raceHud .rh-speed b { font-size:78px; font-variant-numeric:tabular-nums; } #raceHud .rh-speed span { display:block; font-size:16px; letter-spacing:.3em; opacity:.7; margin-top:4px; }
+  #raceHud .rh-speed i { position:absolute; right:-2px; top:-34px; font-style:normal; font-size:24px; width:34px; height:34px; line-height:34px; text-align:center; background:rgba(0,0,0,.55); border-radius:4px; }
+  #raceHud .rh-count { position:absolute; left:50%; top:38%; transform:translate(-50%,-50%); font-size:150px; font-weight:800; color:#fff; text-shadow:0 4px 18px rgba(0,0,0,.6); }
+  #raceHud .rh-count.go { color:#3ad65a; }
+  #raceHud .rh-help { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); font-size:14px; letter-spacing:.08em; background:rgba(0,0,0,.55); padding:6px 14px; border-radius:3px; opacity:.85; animation:rhFade 1s 9s forwards; }
+  @keyframes rhFade { to { opacity:0; } }
+  #hud.racing .topright, #hud.racing #weaponBar { display:none; }
   .weapon { position:absolute; right:34px; top:150px; display:flex; flex-direction:column; gap:3px; align-items:flex-end; opacity:0; transition:opacity .4s; }
   .weapon.show { opacity:1; }
   .weapon .slot { padding:4px 12px; font-size:13px; font-weight:700; letter-spacing:.12em; color:rgba(255,255,255,.55); background:rgba(0,0,0,.5); }

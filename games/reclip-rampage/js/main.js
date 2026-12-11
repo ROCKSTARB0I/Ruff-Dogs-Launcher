@@ -9,6 +9,7 @@ import { UI } from './ui.js';
 import { makeWeapon, eyeTexture } from './humans.js';
 import { Interiors } from './interiors.js';
 import { Office, Cinematic, menuBackdrop } from './cinematic.js';
+import { RaceTrack } from './race.js';
 
 // Alex's wardrobe, after the original's cheat menu (plus the fight-club look, and the office clothes he wears in the opening)
 export const OUTFITS = {
@@ -73,7 +74,7 @@ class Game {
     this.fx.blood = this.settings.blood;
     fill.style.width = '88%'; await wait(20);
     this.spawnCast();
-    this.interiors = new Interiors(this); this.shooterBrain = shooterBrain; this.office = new Office(this);
+    this.interiors = new Interiors(this); this.interiors.rooms.race = new RaceTrack(this); this.shooterBrain = shooterBrain; this.office = new Office(this);
     this.MISSION_TITLES = Object.fromEntries(Object.entries(MISSIONS).map(([k, v]) => [k, v.title]));
     fill.style.width = '100%'; await wait(60);
     this.ui = new UI(this);
@@ -698,11 +699,11 @@ class Game {
   }
   missionMarker(id) {
     const M = MISSIONS[id], L = this.city.landmarks[M.dest];
-    this.markers = [{ x: L.door.x, z: L.door.z, onReach: () => this.arriveAt(id) }];
+    this.markers = [{ x: L.door.x, z: L.door.z, armAt: this.time + 2, onReach: () => this.arriveAt(id) }];
     this.objective = `${M.brief} Go to the <b>${L.name ? L.name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : 'marker'}</b>.`;
   }
   arriveAt(id) {
-    const room = { hotel_assault: 'hotel', warehouse_fight: 'warehouse', fight_club: 'fightclub', nightclub: 'club', basement_mission: 'basement' }[id];
+    const room = { hotel_assault: 'hotel', warehouse_fight: 'warehouse', fight_club: 'fightclub', nightclub: 'club', basement_mission: 'basement', street_racing: 'race' }[id];
     this.markers = [];
     if (room) { this.interiors.enter(room); if (id === 'nightclub') { this.objective = 'Make a friend at <b>Club Neon</b>. Dance, buy drinks, talk. Don\'t drink too much.'; this.ui.banner('CLUB NEON', 'Have a good time. Keep it classy.', '#e0509a'); } }
   }
@@ -780,7 +781,7 @@ class Game {
     this.updateCamera(dt);
     this.updateVices(sdt);
     this.ui.update(dt);
-    const t = this.nearestTalker(); this.nearDoor = this.doorNear();
+    const t = this.interior?.driving ? null : this.nearestTalker(); this.nearDoor = this.interior?.driving ? null : this.doorNear();
     const pr = $('prompt');
     if (t && !this.modal) { pr.classList.remove('hidden'); pr.innerHTML = `Press <kbd>E</kbd> to talk to <b>${t.name || 'this person'}</b>.`; }
     else if (this.nearDoor && !this.modal) { pr.classList.remove('hidden'); pr.innerHTML = `Press <kbd>E</kbd> to go into <b>${this.nearDoor.name}</b>.`; }
@@ -811,6 +812,7 @@ class Game {
   updatePlayer(dt) {
     const p = this.player, k = this.keys;
     if (p.dead) { p.h.update(dt); return; }
+    if (this.interior?.driving) return; // behind the wheel: the race drives Alex
     p.cool -= dt;
     if (p.hp < (p._fightHp ?? p.hp)) this.lastFight = this.time; p._fightHp = p.hp;
     let mx = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), mz = (k.KeyS ? 1 : 0) - (k.KeyW ? 1 : 0);
@@ -901,6 +903,7 @@ class Game {
   }
 
   updateCamera(dt) {
+    if (this.interior?.driveCam && this.interior.driving) return this.interior.driveCam(dt);
     const p = this.player;
     const W = WEAPONS[p.weapon];
     const scope = this.mouse.right && p.weapon === 'sniper';

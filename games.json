@@ -3,6 +3,26 @@
  "owner": "ROCKSTARB0I",
  "games": [
   {
+   "id": "no-mercy",
+   "title": "NO MERCY",
+   "source": "soon",
+   "repo": "",
+   "folder": "nomercy-branding",
+   "tagline": "One night took everything from Robert Shawnson. Four islands, seven chapters, and no mercy.",
+   "about": "NO MERCY is an open-world crime story set in New Weymouth, a cold harbour city spread across four islands. Robert Shawnson was a normal man with a good job and a house in Point Winslow, until a crew broke into his home in the middle of the night and his family was torn apart. The man behind it is Surgei Kivlov, the calm and cruel heir to a Russian crime family, and he wants something the Shawnsons have. Across seven chapters Robert works his way from the streets of Point Winslow to Surgei's private island: take jobs from the people of the city, hunt the crew that raided his house, drive, steal, hide and fight through East Weymouth, Kingstown and the back roads. Made for mature players: the violence is heavy and the story is not kind.",
+   "genres": [
+    "Action",
+    "Open World",
+    "Story"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature Plus",
+   "color": "#c4161c",
+   "soon": true
+  },
+  {
    "id": "overdrive",
    "title": "OVERDRIVE",
    "repo": "OverDrive",

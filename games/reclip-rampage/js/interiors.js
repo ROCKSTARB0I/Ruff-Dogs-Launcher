@@ -791,7 +791,7 @@ export class Interiors {
       g.pickups = g.pickups.filter((q) => q.alive);
       g.interior = null; g.markers = g.markers.filter((m) => !m.exit);
       const p = g.player;
-      if (!silent && this.back) { p.x = this.back.x; p.z = this.back.z + 1.5; p.y = g.city.groundAt(p.x, p.z); }
+      if (!silent && this.back) { p.x = this.back.x; p.z = this.back.z + 3; p.y = g.city.groundAt(p.x, p.z); } // clear of the door's mission marker
       g._near = null; g._lt = 0;
       g.audio.stopMusic(0.3); setTimeout(() => g.audio.startMusic('city'), 350);
       f.style.opacity = 0;

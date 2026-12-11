@@ -65,7 +65,7 @@ function gen(g, kind, bare) {
   const title = kind === 'icon' ? esc(g.title.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2)) : esc(g.title);
   return `<div class="gen ${img ? 'has-img' : ''}" style="--c:${esc(g.color || '#f0b43a')}">${img}${bare ? '' : `<div class="gt">${title}</div>${kind === 'icon' ? '' : '<div class="gs">RUFF DOGS</div>'}`}</div>`;
 }
-const badges = (g) => `<div class="badges">${isNew(g) ? '<span class="badge new">NEW</span>' : ''}${(g.modes || []).includes('VR') ? '<span class="badge vr">VR</span>' : ''}${g.early ? '<span class="badge early">EARLY ACCESS</span>' : ''}</div>`;
+const badges = (g) => `<div class="badges">${g.soon ? '<span class="badge soon">COMING SOON</span>' : isNew(g) ? '<span class="badge new">NEW</span>' : ''}${(g.modes || []).includes('VR') ? '<span class="badge vr">VR</span>' : ''}${g.early ? '<span class="badge early">EARLY ACCESS</span>' : ''}</div>`;
 
 // ------------------------------------------------------------------------------------------------ boot
 async function boot() {
@@ -385,6 +385,7 @@ function progressBlock() {
 // the one big button every game has
 function actionButton(g, big) {
   const cls = big ? ' big' : '';
+  if (g.soon) return `<button class="btn soon${cls}" disabled>COMING SOON</button>`;
   if (S.active && S.active.id === g.id) return `<button class="btn busy${cls}" data-act="downloads">${S.active.kind === 'update' ? 'UPDATING' : 'INSTALLING'} ${pctOf(S.active)}%</button>`;
   if (S.queue.some((q) => q.id === g.id)) return `<button class="btn busy${cls}" data-act="downloads">QUEUED</button>`;
   if (S.native.running === g.id) return `<button class="btn stop${cls}" data-act="stop" data-id="${g.id}">${ICON.stop} STOP</button>`;
@@ -409,6 +410,8 @@ function wire(root) {
     else if (act === 'restart') Native.send({ t: 'restart' });
     else if (act === 'commgame') { S.comm.game = b.dataset.v || null; S.comm.pick = null; S.comm.shot = null; render(true); }
     else if (act === 'commshot') { S.comm.shot = b.dataset.v || null; render(); }
+    else if (act === 'castpic') { S.castPic = b.dataset.v ? { g: b.dataset.g, c: +b.dataset.c, p: +b.dataset.p } : null; render(); }
+    else if (act === 'castgroup') { S.castGroup = b.dataset.v; render(); }
     else if (act === 'commup') { S.comm.pick.up = b.dataset.v === '1'; render(); }
     else if (act === 'committag') { const t = b.dataset.v, p = S.comm.pick; p.tags = p.tags.includes(t) ? p.tags.filter((x) => x !== t) : p.tags.length < 3 ? [...p.tags, t] : p.tags; render(); }
     else if (act === 'commsave') {
@@ -445,28 +448,28 @@ function pageStore() {
   const own = owned();
   return `<div class="page">
     <div class="feature">
-      ${feat.map((g, i) => { const shots = ['shot1', 'shot2', 'shot3', 'header'].map((k) => (g.art || {})[k]).filter(Boolean).slice(0, 4); return `<div class="slide" data-slide="${i}" style="opacity:${i === S.featureI ? 1 : 0};pointer-events:${i === S.featureI ? 'auto' : 'none'}">
+      ${feat.map((g, i) => { const shots = g.soon && (g.cast || []).length ? g.cast.map((c) => c.pieces[0]).slice(0, 4) : ['shot1', 'shot2', 'shot3', 'header'].map((k) => (g.art || {})[k]).filter(Boolean).slice(0, 4); return `<div class="slide" data-slide="${i}" style="opacity:${i === S.featureI ? 1 : 0};pointer-events:${i === S.featureI ? 'auto' : 'none'}">
         <div class="f-main" data-game="${g.id}">${art(g, 'wide')}</div>
         <div class="f-side" data-game="${g.id}">
           ${g.art && g.art.logo ? `<img class="logo" src="${artUrl(g.art.logo)}" alt="${esc(g.title)}">` : `<h2>${esc(g.title)}</h2>`}
           <p>${esc(g.tagline)}</p>
-          ${shots.length ? `<div class="f-shots">${shots.map((u) => `<img src="${artUrl(u)}" alt="">`).join('')}</div>` : ''}
+          ${shots.length ? `<div class="f-shots${g.soon ? ' cast' : ''}">${shots.map((u) => `<img src="${artUrl(u)}" alt="">`).join('')}</div>` : ''}
           <div class="f-tags">${(g.genres || []).slice(0, 4).map((t) => `<span>${esc(t)}</span>`).join('')}${(g.modes || []).includes('VR') ? '<span>VR</span>' : ''}</div>
-          <div class="f-buy"><span class="f-when">${i === 0 ? 'Updated ' + fmtAgo(g.updated).toLowerCase() : 'Free to play'}</span>${actionButton(g)}</div>
+          <div class="f-buy"><span class="f-when">${g.soon ? 'Coming soon' : i === 0 ? 'Updated ' + fmtAgo(g.updated).toLowerCase() : 'Free to play'}</span>${actionButton(g)}</div>
         </div></div>`; }).join('')}
       <button class="f-arrow l" data-act="feature" data-i="${(S.featureI + S.featureN - 1) % S.featureN}" aria-label="Previous">&#8249;</button>
       <button class="f-arrow r" data-act="feature" data-i="${(S.featureI + 1) % S.featureN}" aria-label="Next">&#8250;</button>
     </div>
     <div class="dots">${feat.map((g, i) => `<i class="${i === S.featureI ? 'on' : ''}" data-act="feature" data-i="${i}"></i>`).join('')}</div>
     <div class="section-title"><span>Recently updated</span></div>
-    <div class="rows">${[...S.games].sort((a, b) => new Date(b.updated) - new Date(a.updated)).slice(0, 6).map((g) => `
+    <div class="rows">${S.games.filter((g) => !g.soon).sort((a, b) => new Date(b.updated) - new Date(a.updated)).slice(0, 6).map((g) => `
       <div class="row-card" data-game="${g.id}">${art(g, 'header')}<div><div class="t">${esc(g.title)}</div><div class="d">${fmtAgo(g.updated)} · ${esc(g.news)}</div></div></div>`).join('')}</div>
     <div class="section-title"><span>All games · ${S.games.length}</span><span class="aside">Every game is free</span></div>
     <div class="filters" style="margin-bottom:16px">${genres.map((x) => `<span class="chip ${S.storeFilter === x ? 'on' : ''}" data-act="filter" data-v="${esc(x)}">${esc(x)}</span>`).join('')}
       <input class="search" id="store-search" placeholder="Search the store" value="${esc(S.storeSearch)}"></div>
     <div class="grid">${list.map((g) => `
       <div class="cap" data-game="${g.id}"><div style="position:relative">${badges(g)}${art(g, 'cover')}</div>
-        <div class="meta"><div class="name">${esc(g.title)}</div><div class="sub"><span>${esc((g.genres || [])[0] || '')}</span>${installed(g.id) ? '<span class="owned">INSTALLED</span>' : own.has(g.id) ? '<span class="owned">IN LIBRARY</span>' : '<span class="free">FREE</span>'}</div></div></div>`).join('') || '<div style="color:var(--dim)">No games match that.</div>'}</div>
+        <div class="meta"><div class="name">${esc(g.title)}</div><div class="sub"><span>${esc((g.genres || [])[0] || '')}</span>${g.soon ? '<span class="soon-l">COMING SOON</span>' : installed(g.id) ? '<span class="owned">INSTALLED</span>' : own.has(g.id) ? '<span class="owned">IN LIBRARY</span>' : '<span class="free">FREE</span>'}</div></div></div>`).join('') || '<div style="color:var(--dim)">No games match that.</div>'}</div>
   </div>`;
 }
 function showFeature(i) {
@@ -479,6 +482,15 @@ function showFeature(i) {
 
 function detailsBox(g) {
   const p = playData()[g.id], i = installed(g.id);
+  if (g.soon) return `<div class="side">
+    <div class="kv"><span>Release</span><span class="soon-l">COMING SOON</span></div>
+    <div class="kv"><span>Price</span><span class="free">FREE</span></div>
+    <div class="kv"><span>Developer</span><span>Ruff Dogs Studios</span></div>
+    <div class="kv"><span>Genre</span><span>${esc((g.genres || []).join(', '))}</span></div>
+    <div class="kv"><span>Plays on</span><span>${(g.modes || []).map((m) => m === 'VR' ? 'Meta Quest (VR)' : 'PC').join(', ')}</span></div>
+    <div class="kv"><span>In the store since</span><span>${fmtDate(g.added)}</span></div>
+    <div class="rating"><b>${esc((g.rating || 'Everyone').split(' ')[0][0])}</b><span>${esc(g.rating || 'Everyone')}</span></div>
+  </div>`;
   return `<div class="side">
     <div class="kv"><span>Price</span><span class="free">FREE</span></div>
     <div class="kv"><span>Developer</span><span>Ruff Dogs Studios</span></div>
@@ -513,17 +525,36 @@ function pageGame() {
   return `<div class="gp-hero">${art(g, 'wide')}</div>
     <div class="gp-head">${art(g, 'cover')}<div style="flex:1;min-width:0">
       <h1>${esc(g.title)}</h1><div class="tag">${esc(g.tagline)}</div>
-      <div class="gp-actions">${actionButton(g, true)}${installed(g.id) || owned().has(g.id) ? `<button class="btn ghost" data-go="library" data-id="${g.id}">IN YOUR LIBRARY</button>` : ''}<span class="free" style="margin-left:6px">FREE</span></div>
+      <div class="gp-actions">${actionButton(g, true)}${g.soon ? '<span class="soon-note">Still being made. It will show up here to install when it\'s ready.</span>' : installed(g.id) || owned().has(g.id) ? `<button class="btn ghost" data-go="library" data-id="${g.id}">IN YOUR LIBRARY</button>` : ''}${g.soon ? '' : '<span class="free" style="margin-left:6px">FREE</span>'}</div>
     </div></div>
     <div class="gp-body"><div>
       ${S.active && S.active.id === g.id ? progressBlock() + '<div style="height:18px"></div>' : ''}
-      <div class="section-title" style="margin-top:0"><span>What's new</span></div>
-      ${notesBlock(g, S.allNotes === g.id ? 6 : 2)}
-      <div class="section-title"><span>About this game</span></div>
+      ${g.soon && !(g.notes || []).length ? '' : `<div class="section-title" style="margin-top:0"><span>What's new</span></div>
+      ${notesBlock(g, S.allNotes === g.id ? 6 : 2)}`}
+      <div class="section-title" ${g.soon && !(g.notes || []).length ? 'style="margin-top:0"' : ''}><span>About this game</span></div>
       <p>${esc(g.about)}</p>
       ${g.early ? '<p style="color:var(--gold2)">Early access: this game is still being made and will change a lot.</p>' : ''}
       ${vrBox(g)}
-    </div>${detailsBox(g)}</div>`;
+    </div>${detailsBox(g)}</div>${castBlock(g)}`;
+}
+// character art strips: two pictures per character, filed by group, click one to see it big
+function castBlock(g) {
+  const cast = g.cast || [];
+  if (!cast.length) return '';
+  const groups = ['All', ...new Set(cast.map((c) => c.group).filter(Boolean))];
+  const grp = groups.includes(S.castGroup) ? S.castGroup : 'All';
+  const shown = cast.map((c, ci) => ({ c, ci })).filter(({ c }) => grp === 'All' || c.group === grp);
+  const big = S.castPic && S.castPic.g === g.id && cast[S.castPic.c] ? S.castPic : null;
+  return `<div class="cast-wrap"><div class="section-title" style="margin-top:0"><span>The cast</span><span class="aside">${cast.length} ${cast.length === 1 ? 'character' : 'characters'}</span></div>
+    ${groups.length > 2 ? `<div class="filters" style="margin-bottom:16px">${groups.map((x) => `<span class="chip ${grp === x ? 'on' : ''}" data-act="castgroup" data-v="${esc(x)}">${esc(x)}</span>`).join('')}</div>` : ''}
+    <div class="cast">${shown.map(({ c, ci }) => `<div class="strip">
+      <div class="panels">${c.pieces.map((u, pi) => `<div class="panel" data-act="castpic" data-v="1" data-g="${g.id}" data-c="${ci}" data-p="${pi}"><img src="${artUrl(u)}" alt="${esc(c.name)}" loading="lazy"></div>`).join('')}</div>
+      <div class="plate"><b>${esc(c.name)}</b>${c.role ? `<span>${esc(c.role)}</span>` : ''}</div></div>`).join('')}</div>
+    ${big ? (() => { const c = cast[big.c], n = c.pieces.length; return `<div class="cast-box" data-act="castpic" data-v="">
+      <img src="${artUrl(c.pieces[big.p])}" alt="${esc(c.name)}">
+      <div class="cap"><b>${esc(c.name)}</b>${c.role ? ` · ${esc(c.role)}` : ''}${n > 1 ? ` · ${big.p + 1} of ${n}` : ''}</div>
+      ${n > 1 ? `<button class="f-arrow l" data-act="castpic" data-v="1" data-g="${g.id}" data-c="${big.c}" data-p="${(big.p + n - 1) % n}" aria-label="Previous">&#8249;</button>
+      <button class="f-arrow r" data-act="castpic" data-v="1" data-g="${g.id}" data-c="${big.c}" data-p="${(big.p + 1) % n}" aria-label="Next">&#8250;</button>` : ''}</div>`; })() : ''}</div>`;
 }
 
 // ------------------------------------------------------------------------------------------------ library
@@ -607,7 +638,7 @@ function ratingBar(c) {
   return `<div class="rbar ${v.cls}"><i style="width:${v.n ? v.pct : 0}%"></i></div><div class="rlabel ${v.cls}">${v.label}${v.n ? ` · ${v.pct}% of ${v.n} ${v.n === 1 ? 'player' : 'players'}` : ''}</div>`;
 }
 function pageCommunity() {
-  const games = S.games, sel = S.comm.game && S.byId[S.comm.game];
+  const games = S.games.filter((g) => !g.soon), sel = S.comm.game && S.byId[S.comm.game];
   const chips = `<div class="comm-chips"><span class="chip ${!sel ? 'on' : ''}" data-act="commgame" data-v="">All games</span>${games.map((g) => `<span class="chip ic ${sel && sel.id === g.id ? 'on' : ''}" data-act="commgame" data-v="${g.id}">${art(g, 'icon', 'mini')}${esc(g.title)}</span>`).join('')}</div>`;
   const status = S.comm.loading && !S.comm.data ? '<div class="comm-note">Loading ratings…</div>'
     : S.comm.error ? `<div class="comm-note">${esc(S.comm.error)} News and screenshots still work.</div>` : '';

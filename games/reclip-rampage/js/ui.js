@@ -156,12 +156,13 @@ export class UI {
     x.fillStyle = '#5a5f68'; x.fillRect(0, 0, W, H);
     if (g.interior) { // simple floor plan of the room
       const r = g.interior; x.fillStyle = '#121418'; x.fillRect(0, 0, W, H);
-      x.save(); x.translate(W / 2, H * 0.62); x.rotate(yaw); const s2 = 5;
-      x.fillStyle = '#2a2d33'; x.fillRect((r.cx - r.w / 2 - px) * s2, (r.cz - r.d / 2 - pz) * s2, r.w * s2, r.d * s2);
+      x.save(); x.translate(W / 2, H * 0.62); x.rotate(yaw); const s2 = r.drawMap ? 1.6 : 5;
+      if (r.drawMap) { r.drawMap(x, px, pz, s2); x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fill(); x.restore(); }
+      else { x.fillStyle = '#2a2d33'; x.fillRect((r.cx - r.w / 2 - px) * s2, (r.cz - r.d / 2 - pz) * s2, r.w * s2, r.d * s2);
       x.fillStyle = '#3d424a'; for (const b of g.city.colliders) if (b.minX > 1000 && Math.abs(b.minZ - r.cz) < 60) x.fillRect((b.minX - px) * s2, (b.minZ - pz) * s2, (b.maxX - b.minX) * s2, (b.maxZ - b.minZ) * s2);
       for (const a of g.actors) if (!a.dead && a !== p && a.team === 'enemy' && Math.abs(a.z - r.cz) < 60) { x.fillStyle = '#c0392b'; x.beginPath(); x.arc((a.x - px) * s2, (a.z - pz) * s2, 6, 0, 7); x.fill(); }
       for (const m of g.markers) { x.fillStyle = '#f0c23a'; x.beginPath(); x.arc((m.x - px) * s2, (m.z - pz) * s2, 9, 0, 7); x.fill(); }
-      x.restore();
+      x.restore(); }
     } else {
       // rotate with the camera so "up" on the radar is where the camera looks
       x.translate(W / 2, H * 0.62); x.rotate(yaw);

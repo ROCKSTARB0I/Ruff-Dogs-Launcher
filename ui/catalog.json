@@ -1,7 +1,34 @@
 {
- "version": 1796784207,
- "generated": "2026-12-09T02:43:27Z",
+ "version": 1797031043,
+ "generated": "2026-12-11T23:17:23Z",
  "games": [
+  {
+   "id": "no-mercy",
+   "title": "NO MERCY",
+   "tagline": "One night took everything from Robert Shawnson. Four islands, seven chapters, and no mercy.",
+   "about": "NO MERCY is an open-world crime story set in New Weymouth, a cold harbour city spread across four islands. Robert Shawnson was a normal man with a good job and a house in Point Winslow, until a crew broke into his home in the middle of the night and his family was torn apart. The man behind it is Surgei Kivlov, the calm and cruel heir to a Russian crime family, and he wants something the Shawnsons have. Across seven chapters Robert works his way from the streets of Point Winslow to Surgei's private island: take jobs from the people of the city, hunt the crew that raided his house, drive, steal, hide and fight through East Weymouth, Kingstown and the back roads. Made for mature players: the violence is heavy and the story is not kind.",
+   "genres": [
+    "Action",
+    "Open World",
+    "Story"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature Plus",
+   "color": "#c4161c",
+   "soon": true,
+   "commit": "",
+   "notes": [],
+   "news": "Coming soon",
+   "updated": "2026-12-11T23:16:57Z",
+   "size": 0,
+   "files": 0,
+   "web": "",
+   "art": {},
+   "cast": [],
+   "added": "2026-12-11"
+  },
   {
    "id": "overdrive",
    "title": "OVERDRIVE",
@@ -774,9 +801,19 @@
    ],
    "rating": "Mature 17+",
    "color": "#c8102e",
-   "commit": "73c0d678c5534bee897852c5d16533e7ee650d45",
-   "updated": "2026-12-09T02:43:27Z",
+   "commit": "82fa1e5165baca9b9c0d46fd800519fdb4881d80",
+   "updated": "2026-12-11T23:17:22Z",
    "notes": [
+    {
+     "date": "2026-12-11",
+     "title": "Street Race",
+     "items": [
+      "The Street Racer's job is open: three laps of an underground car-park circuit under Southside against Viper, Nikki and Dre.",
+      "Drive with W/S and A/D, SPACE for the handbrake, R to get back on track. Lose and you can run it again from the garage.",
+      "Fixed going back into an interior right after leaving it, and a freeze when starting the story twice.",
+      "The office raid's last shot now frames the Tribe Blue leader properly."
+     ]
+    },
     {
      "date": "2026-12-08",
      "title": "New game: RECLIP: RAMPAGE (remaster)",
@@ -789,9 +826,9 @@
      ]
     }
    ],
-   "news": "New game: RECLIP: RAMPAGE (remaster)",
-   "size": 1779954,
-   "files": 27,
+   "news": "Street Race",
+   "size": 1827540,
+   "files": 28,
    "web": "",
    "art": {
     "cover": "art/reclip-rampage/cover.jpg",

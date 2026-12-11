@@ -140,6 +140,37 @@ def bundled(g, prev, hand):
     print(f'  {g["title"]:<18} bundled  {len(files):>4} files  {entry["size"] / 1048576:6.1f} MB  {entry["news"][:50]}')
     return entry
 
+def cast_for(g):
+    """Character art for a game's store page: art/<id>/cast/cast.json lists each character (name, role, group, pieces)
+    and the pictures beside it are copied into ui/art/<id>/cast/. Returns the list with paths the page can load."""
+    src = os.path.join(ROOT, 'art', g['id'], 'cast'); spec = os.path.join(src, 'cast.json')
+    if not os.path.isfile(spec): return []
+    out = os.path.join(UI, 'art', g['id'], 'cast'); os.makedirs(out, exist_ok=True)
+    people, keep = [], set()
+    for c in json.load(open(spec)):
+        pieces = []
+        for f in c.get('pieces', []):
+            s = os.path.join(src, f)
+            if not os.path.isfile(s): continue
+            dst = os.path.join(out, f)
+            if not os.path.isfile(dst) or open(dst, 'rb').read() != open(s, 'rb').read(): shutil.copyfile(s, dst)
+            pieces.append(f'art/{g["id"]}/cast/{f}'); keep.add(f)
+        if pieces: people.append({**{k: v for k, v in c.items() if k != 'pieces'}, 'pieces': pieces})
+    for f in os.listdir(out):                             # pictures no longer listed
+        if f not in keep: os.remove(os.path.join(out, f))
+    return people
+
+def soon(g, prev, hand):
+    """A game that isn't out yet: a store page with art and a COMING SOON label, nothing to download."""
+    notes = [dict(n) for n in hand]
+    entry = {k: v for k, v in g.items() if k not in ('exclude', 'folder', 'source', 'repo')}
+    entry.update({'soon': True, 'commit': '', 'notes': notes, 'news': (notes[0]['title'] if notes else 'Coming soon')[:140],
+                  'updated': (prev or {}).get('updated') or time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                  'size': 0, 'files': 0, 'web': '', 'art': art_for(g), 'cast': cast_for(g),
+                  'added': (prev or {}).get('added') or time.strftime('%Y-%m-%d')})
+    print(f'  {g["title"]:<18} coming soon  {sum(len(c["pieces"]) for c in entry["cast"])} character pictures')
+    return entry
+
 def main():
     spec = json.load(open(os.path.join(ROOT, 'games.json')))
     try: hand = json.load(open(os.path.join(ROOT, 'notes.json')))
@@ -150,6 +181,8 @@ def main():
     except (OSError, ValueError, KeyError): old = {}
     games = []
     for g in spec['games']:
+        if g.get('source') == 'soon':
+            games.append(soon(g, old.get(g['id']), hand.get(g['id'], []))); continue
         if g.get('source') == 'bundled':
             e = bundled(g, old.get(g['id']), hand.get(g['id'], []))
             if e: games.append(e)
