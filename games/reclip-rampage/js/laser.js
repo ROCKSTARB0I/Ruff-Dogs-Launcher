@@ -271,21 +271,13 @@ export class LaserFacility extends Room {
     for (let i = 0; i < 3; i++) g.fx.gib?.(new THREE.Vector3(p.x, 1.0, p.z), new THREE.Vector3(dx * 2 + (Math.random() - 0.5) * 2, 2 + Math.random() * 2, dz * 2 + (Math.random() - 0.5) * 2), 0x1a0d08, 0.3, 'chunk', 0.01);
   }
   // Alex died in here: back to the last checkpoint instead of out on the street
-  onPlayerDown() {
+  onPlayerDown(cause) {
     const g = this.g; this.deaths++;
-    g.ui.banner('SLICED', 'Back to the last checkpoint', '#ff4a3a', 2400);
-    setTimeout(() => {
+    g.dieThen(cause || 'Laser burns', 'Back to the checkpoint: <b>SECTOR ' + 'ABCD'[this.cp.n] + '</b>', () => {
       if (g.interior !== this) return;
-      const f = document.getElementById('fade'); f.style.transition = 'opacity .35s'; f.style.opacity = 1;
-      setTimeout(() => {
-        const keepInv = g.inv, keepW = g.player.weapon;
-        g.makePlayer(); g.inv = keepInv; g.player.weapon = 'fists'; g.switchTo(keepW);
-        g.player.x = this.X(0); g.player.z = this.Z(this.cp.z); g.player.y = 0; g.player.aimYaw = Math.PI; g.player.h.legsYaw = Math.PI;
-        g.player.h.object.position.set(g.player.x, 0, g.player.z);
-        g.view.grade.uHurt.value = 0; this.hitCool = 1.2;
-        f.style.opacity = 0;
-      }, 380);
-    }, 2300);
+      g.respawnAt(this.X(0), this.Z(this.cp.z), g.inv, g.player.weapon);
+      this.hitCool = 1.2;
+    });
     return true;
   }
   grab() {

@@ -2,7 +2,7 @@
 // missions done, money, guns and ammo, outfit, time of day, where Alex stood and the job in hand.
 const KEY = (i) => 'reclip.profile.' + i;
 export const SLOTS = 3;
-export const STORY_COUNT = 8;
+export const STORY_COUNT = 16;
 
 export function readSlot(i) { try { return JSON.parse(localStorage.getItem(KEY(i))); } catch (e) { return null; } }
 export function writeSlot(i, data) { try { localStorage.setItem(KEY(i), JSON.stringify(data)); return true; } catch (e) { return false; } }
@@ -20,6 +20,7 @@ export function snapshot(g) {
     done: { ...g.done }, money: g.money, inv: JSON.parse(JSON.stringify(g.inv)), weapon: p.weapon,
     outfit: g.outfitName || 'DEFAULT', clock: g.clock, x, z, hp: Math.max(60, Math.round(p.hp)),
     mission: g.activeMission?.id || null, freeRoam: !!g.freeRoam, eddieFree: g.eddieFree,
+    side: g.side ? { ...JSON.parse(JSON.stringify(g.side)), busy: null } : null,
   };
 }
 

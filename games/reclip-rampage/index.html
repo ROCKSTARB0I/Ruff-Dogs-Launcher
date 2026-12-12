@@ -79,6 +79,24 @@
   .tag { position:absolute; transform:translate(-50%,-100%); font-size:13px; font-weight:600; letter-spacing:.04em; white-space:nowrap; color:#fff; text-shadow:0 1px 3px #000, 0 0 2px #000; }
   .tag.mission { color:#f0c23a; }
   .tag.dealer { color:#c79bff; }
+  /* death: no HUD at all. Letterbox bars close in, the camera sinks onto the body, the world goes grey
+     (only the blood keeps its colour), and a small monitor trace beats twice and goes flat over the words. */
+  #death { position:fixed; inset:0; pointer-events:none; font-family:var(--cond); z-index:40; }
+  #death .lb { position:absolute; left:0; right:0; height:0; background:#000; transition:height .9s cubic-bezier(.3,.7,.2,1); }
+  #death .lb.t { top:0; } #death .lb.b { bottom:0; }
+  #death.show .lb { height:13vh; }
+  #death .mid { position:absolute; left:0; right:0; top:58%; text-align:center; opacity:0; transition:opacity .8s .5s; }
+  #death.show .mid { opacity:1; }
+  #death canvas { display:block; margin:0 auto 6px; width:420px; height:70px; }
+  #death .dt { font-size:58px; font-weight:200; letter-spacing:.6em; margin-right:-.6em; color:#f4f1ec; line-height:1; text-shadow:0 2px 18px rgba(0,0,0,.8); }
+  #death .dc { margin-top:14px; font-size:16px; font-weight:600; letter-spacing:.3em; color:#e0484e; text-transform:uppercase; text-shadow:0 1px 6px rgba(0,0,0,.9); }
+  #death .ds { position:absolute; left:0; right:0; bottom:4.4vh; text-align:center; font-size:15px; letter-spacing:.14em; color:rgba(255,255,255,.7); white-space:pre-line; opacity:0; transition:opacity .6s 1.6s; }
+  #death.show .ds { opacity:1; }
+  #death .ds b { color:#fff; }
+  #death .dk { position:absolute; left:0; right:0; top:4.6vh; text-align:center; font-size:13px; letter-spacing:.4em; color:rgba(255,255,255,.45); opacity:0; transition:opacity .6s 1s; }
+  #death.show .dk { opacity:1; }
+  #death .dk b { color:rgba(255,255,255,.8); margin-left:12px; }
+  body.dying #hud, body.dying #damage { opacity:0 !important; } #hud { transition:opacity .4s; }
   /* centre banners: MISSION PASSED etc. */
   .banner { position:absolute; left:0; right:0; top:24%; text-align:center; opacity:0; transition:opacity .35s; pointer-events:none; }
   .banner.show { opacity:1; }
@@ -189,6 +207,7 @@
   <div class="banner" id="toast"><div class="band"><div class="bt"></div><div class="bs"></div></div></div>
 </div>
 <div id="damage"></div>
+<div id="death"><div class="lb t"></div><div class="lb b"></div><div class="dk">TIME OF DEATH<b id="dTime"></b></div><div class="mid"><canvas id="ecg" width="840" height="140"></canvas><div class="dt">FLATLINED</div></div></div>
 
 <div id="menu" class="screen hidden">
   <div class="logo">RECLIP<br><span>RAMPAGE</span><small>REMASTERED</small></div>

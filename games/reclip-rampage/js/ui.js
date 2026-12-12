@@ -50,6 +50,31 @@ export class UI {
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
     clearTimeout(this._tt); this._tt = setTimeout(() => el.classList.remove('show'), ms);
   }
+  // Alex goes down: the picture drains to grey and a heart monitor runs across the screen,
+  // beats twice more, slower, and goes flat. Then the chart: time of death, what did it, what happens next.
+  death(cause, sub) {
+    const g = this.g, el = $('death'), cv = $('ecg'), x = cv.getContext('2d'), W = cv.width, H = cv.height, mid = H * 0.55;
+    const mins = Math.floor(g.clock) % 60, hrs = Math.floor(g.clock / 60) % 24;
+    $('dTime').textContent = String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+    el.classList.add('show'); document.body.classList.add('dying'); g.audio.flatline?.();
+    // the trace: a beat is a small P bump, the sharp QRS spike and a T wave
+    const gs = (u, c, w) => Math.exp(-(((u - c) / w) ** 2));
+    const beat = (u) => (u < 0 || u > 1) ? 0 : gs(u, 0.18, 0.04) * 0.12 - gs(u, 0.38, 0.012) * 0.15 + gs(u, 0.42, 0.014) - gs(u, 0.46, 0.014) * 0.32 + gs(u, 0.7, 0.07) * 0.22;
+    const beats = [[0.04, 0.13], [0.3, 0.16], [0.6, 0.2]]; // [start, width] across the strip, each further apart and weaker
+    const y = (u) => { let v = 0; beats.forEach(([s0, w], i) => { v += beat((u - s0) / w) * (1 - i * 0.22); }); return mid - v * H * 0.5; };
+    const t0 = performance.now() + 500, dur = 2200; cancelAnimationFrame(this._ecgRaf);
+    const draw = () => {
+      const k = Math.max(0, Math.min(1, (performance.now() - t0) / dur)), head = k * 1.02;
+      x.clearRect(0, 0, W, H);
+      x.lineWidth = 2.5; x.lineJoin = 'round'; x.strokeStyle = '#e8343c'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 6; x.beginPath();
+      for (let i = 0; i <= 600; i++) { const u = i / 600; if (u > head) break; const px = u * W; i ? x.lineTo(px, y(u)) : x.moveTo(px, y(u)); }
+      x.stroke();
+      if (head < 1) { x.fillStyle = '#fff'; x.beginPath(); x.arc(head * W, y(head), 4, 0, 7); x.fill(); }
+      if (k < 1) this._ecgRaf = requestAnimationFrame(draw);
+    };
+    draw();
+  }
+  hideDeath() { $('death').classList.remove('show'); document.body.classList.remove('dying'); }
   feed(text, color = '#ddd') { const d = document.createElement('div'); d.textContent = text; d.style.color = color; this.feedEl.appendChild(d); setTimeout(() => d.remove(), 5200); while (this.feedEl.children.length > 6) this.feedEl.firstChild.remove(); }
   floatText(text, x, y, z, color = '#7dff9b') {
     const el = document.createElement('div'); el.className = 'float'; el.textContent = text; el.style.color = color; document.getElementById('hud').appendChild(el);
@@ -123,7 +148,14 @@ export class UI {
     for (const a of g.actors) {
       if (a.dead || a === g.player || a.room) continue;
       const D = a.data || {};
-      if (D.mission) { const done = g.done[D.mission], next = g.nextMission?.() === D.mission; out.push({ x: a.x, z: a.z, c: done ? '#7a7a7a' : '#f0c23a', g: (a.name || '?')[0], name: a.name, sub: done ? 'done' : (g.MISSION_TITLES?.[D.mission] || ''), big: next, done, edge: !done }); }
+      if (D.mission || D.missions) {
+        // a contact can have several jobs across the acts: show the one that's live, else the last one done
+        const ms = [D.mission, ...(D.missions || [])].filter(Boolean), nx = g.nextMission?.();
+        const m = ms.includes(nx) ? nx : ms.find((k) => !g.done[k] && g.STORY.indexOf(k) < 8) || [...ms].reverse().find((k) => g.done[k]);
+        if (!m) continue;
+        const done = !!g.done[m], next = nx === m;
+        out.push({ x: a.x, z: a.z, c: done ? '#7a7a7a' : '#f0c23a', g: (a.name || '?')[0], name: a.name, sub: done ? 'done' : (g.MISSION_TITLES?.[m] || ''), big: next, done, edge: !done });
+      }
       else if (D.sells === 'drugs') out.push({ x: a.x, z: a.z, c: '#b07cff', g: 'E', name: a.name, sub: 'Pills, powder, mushrooms', edge: true });
       else if (D.sells === 'guns') out.push({ x: a.x, z: a.z, c: '#e8752a', g: '$', name: a.name, sub: 'Guns & ammo', edge: true });
       else if (D.sells === 'beer') out.push({ x: a.x, z: a.z, c: '#5aa851', g: 'B', name: a.name, sub: 'Beer', edge: false });
@@ -131,6 +163,7 @@ export class UI {
     const L = g.city.landmarks;
     if (L.club) out.push({ x: L.club.door.x, z: L.club.door.z, c: '#e0509a', g: '♫', name: 'Club Neon', sub: 'Open all night', edge: false });
     if (L.hotel) out.push({ x: L.hotel.door.x, z: L.hotel.door.z, c: '#d8d8d8', g: 'H', name: 'Grand Meridian Hotel', sub: 'Tribe Blue hideout', edge: false });
+    if (g.sideMgr) out.push(...g.sideMgr.blips());
     return out;
   }
   drawBlip(x, b, px, py, r = 11) {
@@ -216,8 +249,10 @@ export class UI {
     for (const m of g.markers) if (m.x < 1000) { x.strokeStyle = '#f0c23a'; x.lineWidth = 4; x.beginPath(); x.arc(tx(m.x), tz(m.z), 20, 0, 7); x.stroke(); }
     const p = g.player; x.save(); x.translate(tx(p.x), tz(p.z)); x.rotate(-p.aimYaw + Math.PI); x.fillStyle = '#000'; x.beginPath(); x.moveTo(0, -18); x.lineTo(12, 13); x.lineTo(0, 7); x.lineTo(-12, 13); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, -14); x.lineTo(9, 10); x.lineTo(0, 5); x.lineTo(-9, 10); x.fill(); x.restore();
     const lg = $('legend');
-    lg.innerHTML = '<h3>RECLIP CITY</h3>' + bl.map((b) => `<div class="li ${b.done ? 'done' : ''}"><i style="background:${b.c}"></i><span><b>${b.name}</b>${b.sub ? ' · <span style="opacity:.6">' + b.sub + '</span>' : ''}</span></div>`).join('') +
-      '<div class="hint" style="margin-top:16px">Yellow = mission · bigger blip = next story mission<br>M or Esc to close</div>';
+    const SD = g.side || {}, st = Object.values(SD.strangers || {}).filter((v) => v && v.done).length;
+    lg.innerHTML = '<h3>RECLIP CITY</h3>' + bl.filter((b) => !b.hint).map((b) => `<div class="li ${b.done ? 'done' : ''}"><i style="background:${b.c}"></i><span><b>${b.name}</b>${b.sub ? ' · <span style="opacity:.6">' + b.sub + '</span>' : ''}</span></div>`).join('') +
+      `<div class="hint" style="margin-top:14px;line-height:1.7">Ammo caches <b>${(SD.caches || []).length}/15</b>${SD.apt ? ' · apartment unlocked' : ' · find all 15 for an apartment'}<br>Rampages <b>${(SD.rampages || []).length}/5</b> · Strangers <b>${st}/6</b> · Bounties <b>${SD.bounties || 0}</b></div>` +
+      '<div class="hint" style="margin-top:12px">Yellow = mission · red ? = stranger · bigger blip = next story mission<br>M or Esc to close</div>';
     $('bigmap').classList.remove('hidden');
   }
 

@@ -313,6 +313,21 @@
   ],
   "reclip-rampage": [
     {
+      "date": "2026-12-12",
+      "title": "Acts II and III, strangers, ammo caches, an apartment, checkpoints",
+      "items": [
+        "The story is twice as long. Eight new missions in two new acts, The Man in the Suit and Blue Monday: protect the technician, rob the bagman, hold Precinct 9, tail the councilman's aide, kill three lieutenants, free the Club Neon hostages, the war on the plaza, and the finale in Voss Tower against the Chief.",
+        "Checkpoints in every mission. Die and you come back at the start of the wave or floor you failed, with exactly the guns and ammo you had there. The hotel, warehouse, fight club, basement and laser facility have them too.",
+        "New death screen: the HUD disappears, the picture drains to grey, a heart monitor flatlines and it says FLATLINED with the time of death.",
+        "15 ammo caches hidden around the city. Each one tops up every gun you carry. Find all 15 and you get the keys to an Old Town loft: sleep, change outfits, restock at the gun wall, save on the laptop, raid the fridge and watch the news follow your story on TV.",
+        "Six strangers with their own jobs (red ? on the radar): Edna's lost cat, Rosa's protection racket, Sarge's shooting range, Dash's sprint route, Vinnie's bare-knuckle street fights and Crazy Carl's spy cameras.",
+        "Five rampage skulls: grab one for a timed kill spree with a free weapon.",
+        "Bounties from Captain Rodriguez, $25 taxis anywhere in the city, and anyone on the street can be chatted to, asked for directions, tipped, insulted or robbed. The named locals talk about Tribe Blue and the city as the story moves on.",
+        "New outfits to unlock: tracksuit, biker leather, race jacket, tinfoil, champion gold and a tuxedo for the ending.",
+        "Fixed: the fight club fighters froze in place and couldn't be hit. Changing outfit also no longer deletes a random person from the city."
+      ]
+    },
+    {
       "date": "2026-12-11",
       "title": "Laser Facility, save profiles, new race cars",
       "items": [

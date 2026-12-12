@@ -1,6 +1,6 @@
 {
- "version": 1797044664,
- "generated": "2026-12-12T03:04:24Z",
+ "version": 1797101122,
+ "generated": "2026-12-12T18:45:22Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,9 +259,20 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "4ff58bb16ff96902b9ee696e7441cbb8aabc3154",
-   "updated": "2026-12-09T02:33:47Z",
+   "commit": "86eaad3088dd025c7a9f91aac92e92b6141bee98",
+   "updated": "2026-12-12T03:34:36Z",
    "notes": [
+    {
+     "date": "2026-12-12",
+     "title": "Update",
+     "items": [
+      "V57 live",
+      "V57 club music (2 of 2)",
+      "V57 club music (1 of 2)",
+      "V57 thumbnails",
+      "V57 maps"
+     ]
+    },
     {
      "date": "2026-12-09",
      "title": "Update",
@@ -287,20 +298,6 @@
      ]
     },
     {
-     "date": "2026-12-03",
-     "title": "Update",
-     "items": [
-      "Cut anywhere: katana, chainsaw and hand saw cut bodies and heads at any angle; real cut faces; chainsaw pull-start"
-     ]
-    },
-    {
-     "date": "2026-12-01",
-     "title": "Update",
-     "items": [
-      "Fixes and improvements."
-     ]
-    },
-    {
      "date": "2026-11-30",
      "title": "Realistic burning",
      "items": [
@@ -318,11 +315,21 @@
       "Blood soaks into skin and clothes around wounds and slowly spreads.",
       "Severed limbs end in torn flesh and broken bone, and gibs are ragged chunks of meat."
      ]
+    },
+    {
+     "date": "2026-10-31",
+     "title": "New sounds and better faces",
+     "items": [
+      "Realistic weapon, impact and punch sounds.",
+      "More realistic dummies with sculpted noses.",
+      "New explosions.",
+      "Fixed the choke grab on necks."
+     ]
     }
    ],
-   "news": "People react when you throw things at them",
-   "size": 87837181,
-   "files": 227,
+   "news": "V57 live",
+   "size": 108557939,
+   "files": 236,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
     "cover": "art/gore-lab/cover.jpg",
@@ -849,9 +856,24 @@
    ],
    "rating": "Mature 17+",
    "color": "#c8102e",
-   "commit": "f3c861bc00073e66e7050dc7a79e646f51015c31",
-   "updated": "2026-12-12T03:00:26Z",
+   "commit": "5bdb3d55bcba8358c3f1eb51f989bb13cbfa81ad",
+   "updated": "2026-12-12T18:45:22Z",
    "notes": [
+    {
+     "date": "2026-12-12",
+     "title": "Acts II and III, strangers, ammo caches, an apartment, checkpoints",
+     "items": [
+      "The story is twice as long. Eight new missions in two new acts, The Man in the Suit and Blue Monday: protect the technician, rob the bagman, hold Precinct 9, tail the councilman's aide, kill three lieutenants, free the Club Neon hostages, the war on the plaza, and the finale in Voss Tower against the Chief.",
+      "Checkpoints in every mission. Die and you come back at the start of the wave or floor you failed, with exactly the guns and ammo you had there. The hotel, warehouse, fight club, basement and laser facility have them too.",
+      "New death screen: the HUD disappears, the picture drains to grey, a heart monitor flatlines and it says FLATLINED with the time of death.",
+      "15 ammo caches hidden around the city. Each one tops up every gun you carry. Find all 15 and you get the keys to an Old Town loft: sleep, change outfits, restock at the gun wall, save on the laptop, raid the fridge and watch the news follow your story on TV.",
+      "Six strangers with their own jobs (red ? on the radar): Edna's lost cat, Rosa's protection racket, Sarge's shooting range, Dash's sprint route, Vinnie's bare-knuckle street fights and Crazy Carl's spy cameras.",
+      "Five rampage skulls: grab one for a timed kill spree with a free weapon.",
+      "Bounties from Captain Rodriguez, $25 taxis anywhere in the city, and anyone on the street can be chatted to, asked for directions, tipped, insulted or robbed. The named locals talk about Tribe Blue and the city as the story moves on.",
+      "New outfits to unlock: tracksuit, biker leather, race jacket, tinfoil, champion gold and a tuxedo for the ending.",
+      "Fixed: the fight club fighters froze in place and couldn't be hit. Changing outfit also no longer deletes a random person from the city."
+     ]
+    },
     {
      "date": "2026-12-11",
      "title": "Laser Facility, save profiles, new race cars",
@@ -885,9 +907,9 @@
      ]
     }
    ],
-   "news": "Laser Facility, save profiles, new race cars",
-   "size": 1897483,
-   "files": 32,
+   "news": "Acts II and III, strangers, ammo caches, an apartment, checkpoints",
+   "size": 2048717,
+   "files": 37,
    "web": "",
    "art": {
     "cover": "art/reclip-rampage/cover.jpg",

@@ -250,6 +250,12 @@ export class Audio {
       o.connect(f); f.connect(g); g.connect(this.sfx); g.connect(this.verbSend); o.start(); lfo.start(); this._siren = { o, lfo, g };
     } else if (!on && this._siren) { const s = this._siren; s.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.6); setTimeout(() => { s.o.stop(); s.lfo.stop(); }, 3000); this._siren = null; }
   }
+  // the death monitor: two last beeps, slower each time, then the long flat tone
+  flatline() {
+    if (!this.ctx) return; const C = this.ctx, t = C.currentTime;
+    const beep = (at, len, vol) => { const o = C.createOscillator(); o.type = 'sine'; o.frequency.value = 988; const g = C.createGain(); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + 0.012); g.gain.setValueAtTime(vol, t + at + len - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + at + len); o.connect(g); g.connect(this.sfx); o.start(t + at); o.stop(t + at + len + 0.02); };
+    beep(0.15, 0.11, 0.07); beep(0.95, 0.11, 0.06); beep(1.95, 2.6, 0.05);
+  }
   later(sec, fn) { setTimeout(fn, sec * 1000); }
 
   // ---------------------------------------------------------------- ambience

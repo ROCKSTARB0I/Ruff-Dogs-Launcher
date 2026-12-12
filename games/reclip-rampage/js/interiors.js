@@ -209,7 +209,27 @@ class Room {
     const e = this.g.spawnEnemy(this.X(x), this.Z(z), weapon, opts); e.sight = 40; e.alert = !opts.calm; e.lastSeen = new THREE.Vector2(this.g.player.x, this.g.player.z);
     this.actors.push(e); return e;
   }
-  clear() { for (const a of this.actors) if (this.g.actors.includes(a)) this.g.removeActor(a); this.actors = []; }
+  clear() { for (const a of this.actors) if (this.g.actors.includes(a)) this.g.removeActor(a); this.actors = []; this.cp = null; }
+  drop(a) { if (this.g.actors.includes(a)) this.g.removeActor(a); const i = this.actors.indexOf(a); if (i >= 0) this.actors.splice(i, 1); }
+  // ---- checkpoints: a fixed spot in the level, plus Alex's guns and ammo exactly as they were when he got there
+  setCheckpoint(lx, lz, state = {}, label = '') {
+    const g = this.g;
+    this.cp = { lx, lz, state, label, inv: JSON.parse(JSON.stringify(g.inv)), weapon: g.player.weapon };
+    if (label) g.ui.feed('Checkpoint · ' + label, '#7affaa');
+  }
+  // Alex died in here. With a checkpoint, the room clears its living foes, puts him back at the checkpoint
+  // with that ammo, and resetTo() rebuilds whatever he was fighting (the wave he failed, the boss...).
+  onPlayerDown(cause) {
+    if (!this.cp) return false;
+    const g = this.g, cp = this.cp;
+    g.dieThen(cause, 'Back to the checkpoint' + (cp.label ? ': <b>' + cp.label + '</b>' : '') + '\nGuns and ammo as you had them there', () => {
+      if (g.interior !== this) return;
+      for (const a of this.actors.slice()) if (a.team === 'enemy' && !a.dead) this.drop(a);
+      g.respawnAt(this.X(cp.lx), this.Z(cp.lz), cp.inv, cp.weapon);
+      this.resetTo?.(cp.state);
+    });
+    return true;
+  }
   update() {}
 }
 
@@ -486,6 +506,7 @@ class FightClub extends Room {
     g.setOutfit('SHIRTLESS', true); g.fistsOnly = true; g.switchTo('fists');
     g.player.x = this.X(0); g.player.z = this.Z(3.5);
     this.kills = 0; this.spawned = 0; this.boss = null; this.over = false; this.nextT = g.time + 2.5;
+    this.setCheckpoint(0, 3.5, { kills: 0 });
     this.removeCollider(this.gate); this.gate = this.collider(0, 6, 3.6, 0.2); this.gateMesh.visible = true;
     g.ui.banner('FIGHT CLUB', 'Twenty fighters, then the man with the sledgehammer. Fists only.', '#e8c24a');
     this.objective();
@@ -498,7 +519,7 @@ class FightClub extends Room {
     for (const f of this.anim) f(t);
     const g = this.g; if (this.over) return;
     const alive = this.actors.filter((a) => a.team === 'enemy' && !a.dead);
-    for (const a of this.actors) if (a.team === 'enemy' && a.dead && !a.counted) { a.counted = true; if (a !== this.boss) this.kills++; g.audio.cheer(a.x, a.z, 1); this.objective(); }
+    for (const a of this.actors) if (a.team === 'enemy' && a.dead && !a.counted) { a.counted = true; if (a !== this.boss) { this.kills++; if (this.kills % 5 === 0 && this.kills < 20) this.setCheckpoint(0, 3.5, { kills: this.kills }, this.kills + '/20 DOWN'); } g.audio.cheer(a.x, a.z, 1); this.objective(); }
     if (this.boss) { this.objective(); if (this.boss.dead) { this.over = true; g.audio.cheer(this.boss.x, this.boss.z, 2); setTimeout(() => this.win(), 1800); } return; }
     if (this.spawned < 20 && alive.length < 3 && t > this.nextT) {
       const side = R() < 0.5 ? -1 : 1;
@@ -508,6 +529,7 @@ class FightClub extends Room {
     }
     if (this.spawned >= 20 && alive.length === 0 && !this.boss && this.kills >= 20) {
       g.ui.banner('THE HAMMER', 'The boss steps into the cage', '#ff3b3b'); g.audio.cheer(this.cx, this.cz, 2);
+      this.setCheckpoint(0, 3.5, { kills: 20, boss: true }, 'THE HAMMER');
       this.boss = this.foe(0, -4, 'sledge', { hp: 700 }); this.boss.name = 'THE HAMMER'; this.boss.speedMul = 0.85;
       restyle(g, this.boss, { top: 'shirtless', pants: 'cargo', pantsColor: 0x111111, build: 1.6, hairStyle: 'bald', beard: 1, belly: 0.05 });
       this.boss.h.setWeapon('sledgehammer');
@@ -519,6 +541,13 @@ class FightClub extends Room {
     g.completeMission('fight_club', 700, 'FIGHT CLUB', 'UNDISPUTED CHAMPION');
     g.interiors.offerExit();
   }
+  resetTo(s) {
+    const g = this.g;
+    g.setOutfit('SHIRTLESS', true); g.fistsOnly = true;
+    this.kills = this.spawned = s.kills; this.boss = null; this.over = false; this.nextT = g.time + 2.5;
+    g.ui.banner(s.boss ? 'THE HAMMER' : 'BACK IN THE CAGE', s.boss ? 'Round two with the big man' : `Fighter ${s.kills + 1} of 20`, '#e8c24a');
+    this.objective();
+  }
   leave() { const g = this.g; g.fistsOnly = false; g.setOutfit(g.outfitName || 'DEFAULT'); }
 }
 
@@ -526,7 +555,8 @@ class FightClub extends Room {
 function restyle(g, a, params) {
   const old = a.h; const p = Object.assign(look('enemy', R), params);
   const fresh = new Actor(g, p, { x: a.x, z: a.z, team: a.team });
-  g.scene.remove(fresh.h.object); g.scene.remove(old.object); g.actors.splice(g.actors.indexOf(fresh), 1);
+  g.scene.remove(fresh.h.object); g.scene.remove(old.object);
+  const fi = g.actors.indexOf(fresh); if (fi >= 0) g.actors.splice(fi, 1); // Actor() doesn't join the list itself: splice(-1) used to delete the fighter
   a.h = fresh.h; a.radius = fresh.radius; g.scene.add(a.h.object); a.h.setWeapon(null);
 }
 
@@ -546,12 +576,18 @@ class WaveRoom extends Room {
     }
     if (this.gap !== null && t > this.gap) {
       this.gap = null; this.wave++;
+      this.setCheckpoint(this.entry[0], this.entry[1], { wave: this.wave }, this.wave ? 'WAVE ' + (this.wave + 1) : '');
       for (const s of this.waves[this.wave]) { const [x, z] = s.at; const e = this.foe(x + rr(-0.6, 0.6), z + rr(-0.6, 0.6), s.w, { hp: s.hp, brute: s.brute }); e.prefer = 4 + R() * 6; }
       if (this.wave > 0) g.ui.feed(`Wave ${this.wave + 1} of ${this.waves.length}`, '#ff6a6a');
     }
     g.objective = `<b>${this.name}</b> · Wave <b>${Math.max(1, this.wave + 1)}/${this.waves.length}</b> · Tribe Blue left <b>${alive}</b>`;
   }
   onCleared() { this.g.completeMission(this.mission, this.pay, this.winTitle, this.winSub); this.g.interiors.offerExit(); }
+  resetTo(s) {
+    if (s.cleared) { this.over = true; return; }
+    this.wave = s.wave - 1; this.gap = this.g.time + 3; this.over = false;
+    this.g.ui.banner('WAVE ' + (s.wave + 1), 'They\'re coming back in. Get to cover.', '#e8c24a');
+  }
 }
 
 // ================================================================ GRAND MERIDIAN LOBBY
@@ -600,7 +636,7 @@ class Hotel extends WaveRoom {
   }
   enter() {
     const g = this.g;
-    g.player.x = this.X(0); g.player.z = this.Z(9);
+    g.player.x = this.X(0); g.player.z = this.Z(9); this.entry = [0, 9];
     // terrified desk clerk + guests cowering behind cover
     this.npc('businessman', 0, -9.9, 0, { name: 'Night Clerk', line: "Please - they came out of the elevators with guns! The files are in the safe behind the desk!" }, POSE.cower, { top: 'suit', topColor: 0x3a0e10, top2: 0xeeeeee, tie: 0x111111 });
     this.npc('lady', 12.4, 9.8, Math.PI, { name: 'Guest', line: 'Is it over?!' }, POSE.cower);
@@ -613,7 +649,7 @@ class Hotel extends WaveRoom {
     g.ui.banner('HOTEL ASSAULT', 'Tribe Blue hold the lobby. Clear them out and recover the files.', '#e8c24a');
   }
   onCleared() {
-    const g = this.g; this.files.visible = true;
+    const g = this.g; this.files.visible = true; this.setCheckpoint(0, 2, { cleared: true }, 'LOBBY CLEAR');
     g.ui.banner('LOBBY CLEAR', 'Recover the stolen files from the reception desk', '#e8c24a');
     g.objective = '<b>HOTEL ASSAULT</b> · Recover the <b>stolen files</b> at the reception desk';
     g.markers = [{ x: this.X(0), z: this.Z(-7.2), onReach: () => { this.files.visible = false; g.audio.cash(); g.completeMission('hotel_assault', 600, 'HOTEL CLEARED', 'Classified files recovered'); g.interiors.offerExit(); } }];
@@ -658,7 +694,7 @@ class Warehouse extends WaveRoom {
     for (const x of [-8, 8]) { this.box(5, 3, 0.1, new THREE.MeshStandardMaterial({ color: 0x5a5e62, roughness: 0.5, metalness: 0.6 }), x, 1.5, -13.9); for (let y = 0.2; y < 3; y += 0.25) this.box(5, 0.02, 0.12, M.iron, x, y, -13.86); }
   }
   enter() {
-    const g = this.g; g.player.x = this.X(0); g.player.z = this.Z(11);
+    const g = this.g; g.player.x = this.X(0); g.player.z = this.Z(11); this.entry = [0, 11];
     const N = [-8, -13], N2 = [8, -13];
     this.startWaves([
       [{ w: 'pistol', at: N }, { w: 'pistol', at: N2 }, { w: 'fists', at: [-6, -8] }, { w: 'pistol', at: [6, -8] }, { w: 'knife', at: [0, -11] }],
@@ -700,24 +736,45 @@ class Basement extends Room {
     // the homeless man comes with you, pistol in hand
     const c = this.companion = new Actor(g, look('homeless', R), { x: this.X(1.2), z: this.Z(28), team: 'ally', name: 'Homeless Man', weapon: 'pistol', hp: 99999 });
     c.brain = companionBrain; c.inaccuracy = 2; g.actors.push(c); this.actors.push(c);
-    const groups = [[18, 3], [8, 4], [-2, 4], [-12, 5]];
-    for (const [z, n] of groups) for (let i = 0; i < n; i++) { const e = this.foe(rr(-4, 4), z + rr(-2, 2), i === 0 ? 'fists' : R() < 0.5 ? 'knife' : 'pistol', { brute: i === 0, hp: i === 0 ? 260 : 90, calm: true }); e.sight = 14; }
-    this.phase = 'fight'; this.boss = null;
+    this.groups = [[18, 3], [8, 4], [-2, 4], [-12, 5]];
+    this.groups.forEach((_, k) => this.spawnGroup(k));
+    this.phase = 'fight'; this.boss = null; this.stage = 0;
+    this.setCheckpoint(0, 27, { stage: 0 });
     g.ui.banner('STEAMY BASEMENT', 'Stay with your companion. Something big lives down here.', '#e8c24a');
+  }
+  spawnGroup(k) {
+    const [z, n] = this.groups[k];
+    for (let i = 0; i < n; i++) { const e = this.foe(rr(-4, 4), z + rr(-2, 2), i === 0 ? 'fists' : R() < 0.5 ? 'knife' : 'pistol', { brute: i === 0, hp: i === 0 ? 260 : 90, calm: true }); e.sight = 14; e.grp = k; }
+  }
+  resetTo(s) {
+    const g = this.g, c = this.companion, p = g.player;
+    if (c && !c.dead) { c.x = p.x + 1.2; c.z = p.z + 1; c.h.object.position.set(c.x, 0, c.z); }
+    if (s.stage === 'end') return;
+    if (s.boss) {
+      this.phase = 'boss'; const b = this.boss = this.foe(0, -26, 'morningstar', { brute: true, hp: 1100 }); b.name = 'THE BUTCHER'; b.speedMul = 0.8; b.h.setWeapon('morningstar');
+      g.ui.banner('THE BUTCHER', 'He\'s still swinging', '#ff3b3b'); return;
+    }
+    // the groups not yet beaten come back whole (their bodies cleared away)
+    for (const a of this.actors.slice()) if (a.grp >= s.stage && a.dead) this.drop(a);
+    for (let k = s.stage; k < this.groups.length; k++) this.spawnGroup(k);
+    this.phase = 'fight'; this.boss = null; this.stage = s.stage;
   }
   update(dt, t) {
     const g = this.g;
     for (const p of this.steam) { const k = ((t * 0.35 + p.t) % 1.6) / 1.6; p.s.position.set(p.x + Math.sin(t + p.t) * 0.2, 0.3 + k * 2.4, p.z); p.s.scale.setScalar(0.6 + k * 2.2); p.s.material.opacity = Math.sin(k * Math.PI) * 0.18; }
     if (this.phase === 'fight') {
       const left = this.actors.filter((a) => a.team === 'enemy' && !a.dead).length;
+      while (this.stage < this.groups.length && !this.actors.some((a) => a.grp === this.stage && !a.dead)) {
+        this.stage++; if (this.stage < this.groups.length) this.setCheckpoint(0, [13, 3, -7][this.stage - 1], { stage: this.stage }, 'TUNNEL ' + this.stage + '/4');
+      }
       g.objective = `<b>STEAMY BASEMENT</b> · Push to the end of the tunnel · Tribe Blue left <b>${left}</b>`;
       if (left === 0) {
-        this.phase = 'boss'; g.ui.banner('THE BUTCHER', 'Tribe Blue\'s enforcer, with a morning star', '#ff3b3b');
+        this.phase = 'boss'; this.setCheckpoint(0, -14, { boss: true }, 'THE BUTCHER'); g.ui.banner('THE BUTCHER', 'Tribe Blue\'s enforcer, with a morning star', '#ff3b3b');
         const b = this.boss = this.foe(0, -26, 'morningstar', { brute: true, hp: 1100 }); b.name = 'THE BUTCHER'; b.speedMul = 0.8; b.h.setWeapon('morningstar');
       }
     } else if (this.phase === 'boss') {
       g.objective = `<b>THE BUTCHER</b> <span class="bossbar"><i style="width:${Math.max(0, this.boss.hp / this.boss.maxHp * 100)}%"></i></span>`;
-      if (this.boss.dead) { this.phase = 'twist'; setTimeout(() => this.twist(), 2200); }
+      if (this.boss.dead) { this.setCheckpoint(0, -14, { stage: 'end' }); this.phase = 'twist'; setTimeout(() => this.twist(), 2200); }
     }
   }
   // the original's ending: a last masked man comes out of the steam and stabs the companion

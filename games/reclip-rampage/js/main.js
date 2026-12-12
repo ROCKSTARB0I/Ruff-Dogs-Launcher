@@ -12,6 +12,9 @@ import { Office, Cinematic, menuBackdrop } from './cinematic.js';
 import { SLOTS, readSlot, writeSlot, clearSlot, snapshot, describe } from './profiles.js';
 import { RaceTrack } from './race.js';
 import { LaserFacility } from './laser.js';
+import { Side } from './strangers.js';
+import { Apartment } from './apartment.js';
+import { Story2, STORY_MORE, MORE_MISSIONS, MORE_HINTS } from './story2.js';
 
 // Alex's wardrobe, after the original's cheat menu (plus the fight-club look, and the office clothes he wears in the opening)
 export const OUTFITS = {
@@ -21,7 +24,15 @@ export const OUTFITS = {
   SUIT: { top: 'suit', topColor: 0x121317, top2: 0xf2f2f2, tie: 0x0c0c0c, pants: 'suit', pantsColor: 0x121317, shoes: 0x050505 },
   SHIRTLESS: { top: 'shirtless', pants: 'jeans', pantsColor: 0x283754 },
   OFFICE: { top: 'shirt', topColor: 0xa9b8c8, tie: 0x23314f, pants: 'slacks', pantsColor: 0x2a2d33, shoes: 0x1a120c },
+  // the apartment wardrobe: two to start with, the rest earned
+  TRACKSUIT: { top: 'hoodie', topColor: 0x1d3f8a, pants: 'cargo', pantsColor: 0x1d3f8a, shoes: 0xf2f2f2, sneakers: true },
+  LEATHER: { top: 'jacket', topColor: 0x0c0c0d, top2: 0x0c0c0d, pants: 'jeans', pantsColor: 0x0e0e10, shoes: 0x0a0a0a },
+  RACER: { top: 'jacket', topColor: 0xc8102e, top2: 0xf2f2f2, pants: 'jeans', pantsColor: 0x16181e, shoes: 0x111111, sneakers: true },
+  TINFOIL: { hairStyle: 'beanie', hatColor: 0xc8ccd2, top: 'hoodie', topColor: 0x4a4a3a, pants: 'cargo', pantsColor: 0x3b3d2c, shoes: 0x2a2018 },
+  CHAMPION: { top: 'tank', topColor: 0xc9a050, pants: 'cargo', pantsColor: 0x111111, shoes: 0xc9a050, sneakers: true },
+  TUXEDO: { top: 'suit', topColor: 0x050505, top2: 0xffffff, tie: 0x050505, pants: 'suit', pantsColor: 0x050505, shoes: 0x020202 },
 };
+const BASE_WARDROBE = ['DEFAULT', 'FIGHTING', 'CLUBBER', 'SUIT', 'TRACKSUIT', 'LEATHER'];
 const CHEAT_OUTFITS = ['DEFAULT', 'FIGHTING', 'CLUBBER', 'SUIT'];
 const STORY = ['weapon_hunt', 'hotel_assault', 'warehouse_fight', 'fight_club', 'nightclub', 'basement_mission', 'street_racing', 'laser_dodge'];
 const NEXT_HINT = {
@@ -34,6 +45,8 @@ const NEXT_HINT = {
   street_racing: 'The <b>Street Racer</b> at the garage has something lined up.',
   laser_dodge: 'The <b>Security Technician</b> at Vectra needs help.',
 };
+// Acts II and III (story2.js): eight more missions after Vectra
+STORY.push(...STORY_MORE); Object.assign(MISSIONS, MORE_MISSIONS); Object.assign(NEXT_HINT, MORE_HINTS);
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -77,6 +90,10 @@ class Game {
     fill.style.width = '88%'; await wait(20);
     this.spawnCast();
     this.interiors = new Interiors(this); this.interiors.rooms.race = new RaceTrack(this); this.interiors.rooms.laser = new LaserFacility(this); this.shooterBrain = shooterBrain; this.office = new Office(this);
+    this.W = WEAPONS; this.STORY = STORY; this.shootables = [];
+    this.interiors.rooms.apartment = new Apartment(this);
+    this.sideMgr = new Side(this);
+    this.story2 = new Story2(this);
     this.MISSION_TITLES = Object.fromEntries(Object.entries(MISSIONS).map(([k, v]) => [k, v.title]));
     fill.style.width = '100%'; await wait(60);
     this.ui = new UI(this);
@@ -150,7 +167,7 @@ class Game {
   // floating icon over an important character's head
   addBeacon(a) {
     const C = a.data, cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
-    const [glyph, col] = C.sells === 'drugs' ? ['✺', '#d28cff'] : C.sells === 'guns' ? ['$', '#ff7a2f'] : C.sells === 'beer' ? ['🍺', '#7dff9b'] : ['!', '#ffd23a'];
+    const [glyph, col] = C.stranger ? ['?', '#ff4a3a'] : C.sells === 'drugs' ? ['✺', '#d28cff'] : C.sells === 'guns' ? ['$', '#ff7a2f'] : C.sells === 'beer' ? ['🍺', '#7dff9b'] : ['!', '#ffd23a'];
     x.fillStyle = 'rgba(0,0,0,0.55)'; x.beginPath(); x.arc(64, 64, 50, 0, 7); x.fill();
     x.lineWidth = 7; x.strokeStyle = col; x.stroke();
     x.fillStyle = col; x.font = 'bold 64px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(glyph, 64, 68);
@@ -160,8 +177,9 @@ class Game {
   }
   updateBeacons() {
     for (const a of this.actors) if (a.beacon) {
-      const done = a.data.mission && this.done[a.data.mission];
-      a.beacon.visible = !a.dead && !done && !this.modal;
+      const D = a.data, nx = D.missions ? this.nextMission() : null;
+      const done = D.stranger ? this.side?.strangers?.[D.stranger]?.done : D.missions ? !(D.missions.includes(nx) || (D.mission && !this.done[D.mission])) && !D.sells : D.mission && this.done[D.mission];
+      a.beacon.visible = !a.dead && !done && !this.modal && !this.interior;
       a.beacon.position.set(a.x, a.y + 2.55 * a.h.scale + Math.sin(this.time * 3 + a.x) * 0.1, a.z);
       const d = Math.hypot(a.x - this.player.x, a.z - this.player.z);
       a.beacon.scale.setScalar(0.6 + Math.min(1.2, d * 0.03));
@@ -343,6 +361,7 @@ class Game {
       p.x = save.x ?? p.x; p.z = save.z ?? p.z; p.y = this.city.groundAt(p.x, p.z); p.hp = Math.min(p.maxHp || 200, save.hp || 200);
       p.weapon = 'fists'; if (save.weapon && save.weapon !== 'fists') this.switchTo(save.weapon);
     } else if (this.freeRoam) { this.giveWeapon('pistol'); this.switchTo('pistol'); this.money = 500; }
+    this.sideMgr.load(save?.side);
     this.state = 'play';
     $('hud').classList.remove('hidden');
     this.audio.startMusic('city');
@@ -393,6 +412,12 @@ class Game {
     const tw = raycastWalls(this.city, from.x, from.z, ex, ez);
     let maxD = range * tw;
     const hits = [];
+    // pop-up targets and the like (Sarge's range): the nearest live one along the shot stops it
+    if (src === this.player && this.shootables.length) {
+      let best = null, bd = maxD;
+      for (const s of this.shootables) { if (!s.on) continue; const rx = s.x - from.x, rz = s.z - from.z, along = rx * dx + rz * dz; if (along < 0 || along > bd) continue; if (Math.abs(rx * dz - rz * dx) < s.r) { bd = along; best = s; } }
+      if (best) { maxD = bd; best.onHit(); }
+    }
     for (const a of this.actors) {
       if (a === src || a.dead) continue;
       if (src.team !== 'player' && a.team === src.team) continue;
@@ -469,7 +494,8 @@ class Game {
     if (this.wanted > before) { this.ui.feed('WANTED LEVEL ' + this.wanted, '#ffd23a'); this.audio.siren(true); this.spawnPolice(1 + this.wanted); }
   }
   onDeath(a, killer, kind) {
-    if (a === this.player) return this.playerDown();
+    if (a === this.player) return this.playerDown(killer, kind);
+    if (killer === this.player) this.sideMgr?.onKill(a);
     if (killer === this.player) {
       if (a.team === 'civ') this.addWanted(1);
       if (a.team === 'police') this.addWanted(2);
@@ -482,26 +508,59 @@ class Game {
     const bodies = this.actors.filter((x) => x.dead);
     if (bodies.length > 45) this.removeActor(bodies[0]);
   }
-  removeActor(a) { this.scene.remove(a.h.object); this.actors.splice(this.actors.indexOf(a), 1); }
+  removeActor(a) { this.scene.remove(a.h.object); const i = this.actors.indexOf(a); if (i >= 0) this.actors.splice(i, 1); if (a.beacon) a.beacon.visible = false; }
 
-  playerDown() {
-    if (this.interior?.onPlayerDown?.()) return; // some rooms send Alex back to a checkpoint
-    this.ui.banner('WASTED', '', '#c8c8c8', 3000);
-    this.view.grade.uHurt.value = 1;
+  // what the death chart says killed Alex
+  causeOf(killer, kind) {
+    const how = { laser: 'Laser burns', blast: 'Blast injuries', melee: 'Blunt force trauma', stab: 'Stab wounds', bullet: 'Gunshot wounds' }[kind] || 'Massive injuries';
+    const who = !killer || killer === this.player ? (killer ? 'Self-inflicted' : '') : killer.name ? killer.name : killer.team === 'enemy' ? 'Tribe Blue' : killer.team === 'police' ? 'Reclip City PD' : killer.team === 'civ' ? 'An angry local' : '';
+    return how + (who ? ' · ' + who : '');
+  }
+  // the death screen runs, the world crawls in slow motion, then fade out, fn() puts things right, fade in
+  dieThen(cause, sub, fn) {
+    this.dying = true; this.ui.death(cause, sub);
+    clearTimeout(this._dieT);
+    this._dieT = setTimeout(() => {
+      const f = $('fade'); f.style.transition = 'opacity .4s'; f.style.opacity = 1;
+      setTimeout(() => { fn(); this.ui.hideDeath(); this.dying = false; this.view.grade.uHurt.value = 0; f.style.opacity = 0; }, 450);
+    }, 3400);
+  }
+  // shared by every checkpoint: a fresh Alex at a fixed spot holding exactly the guns and ammo he had there
+  respawnAt(x, z, inv, weapon, yaw = Math.PI) {
+    this.inv = JSON.parse(JSON.stringify(inv)); this.reloading = false; clearTimeout(this.reloadTimer);
+    this.makePlayer(); const p = this.player;
+    p.x = x; p.z = z; p.y = this.city.groundAt(x, z); p.aimYaw = yaw; p.h.legsYaw = yaw; p.h.object.position.set(x, p.y, z);
+    this.switchTo(this.inv[weapon] ? weapon : 'fists');
+    this.camT = null;
+  }
+  // a checkpoint out on the streets during a job (hardcoded spots in each mission)
+  fieldCheckpoint(x, z, label, onReset, yaw) {
+    if (!this.activeMission) return;
+    this.fieldCP = { x, z, label, onReset, yaw, mission: this.activeMission.id, inv: JSON.parse(JSON.stringify(this.inv)), weapon: this.player.weapon };
+    if (label) this.ui.feed('Checkpoint · ' + label, '#7affaa');
+  }
+  playerDown(killer, kind) {
+    const cause = this.causeOf(killer, kind);
     this.audio.siren(false);
-    setTimeout(() => {
-      if (this.interior) { this.interiors.exit(true); this.fistsOnly = false; this.ui.feed('Mission failed. Try again from the marker.', '#c0392b'); }
-      const p = this.player; const s = this.city.landmarks.spawn;
-      const lost = Math.floor(this.money * 0.1); this.money -= lost;
-      this.removeActor(p);
-      const keepInv = this.inv, keepW = p.weapon;
+    this.sideMgr?.onPlayerDown();
+    if (this.interior?.onPlayerDown?.(cause)) return; // rooms put Alex back at their own checkpoints
+    const cp = this.fieldCP;
+    if (!this.interior && cp && this.activeMission?.id === cp.mission) {
+      return this.dieThen(cause, 'Back to the checkpoint' + (cp.label ? ': <b>' + cp.label + '</b>' : '') + '\nGuns and ammo as you had them there', () => {
+        this.wanted = 0; for (const a of this.actors.filter((x) => x.team === 'police')) this.removeActor(a);
+        this.respawnAt(cp.x, cp.z, cp.inv, cp.weapon, cp.yaw);
+        cp.onReset?.();
+      });
+    }
+    const lost = Math.floor(this.money * 0.1); this.money -= lost;
+    this.dieThen(cause, (this.interior ? 'Mission failed. Try again from the marker.\n' : '') + 'Hospital bill <b>-$' + lost + '</b>', () => {
+      if (this.interior) { this.interiors.exit(true); this.fistsOnly = false; }
+      const p = this.player, keepInv = this.inv, keepW = p.weapon;
       this.makePlayer(); this.inv = keepInv; this.player.weapon = 'fists'; this.switchTo(keepW);
       this.wanted = 0;
       for (const a of this.actors.filter((x) => x.team === 'police')) this.removeActor(a);
-      this.ui.feed('Hospital bill -$' + lost, '#ff7a7a');
-      $('fade').style.opacity = 1; setTimeout(() => ($('fade').style.opacity = 0), 400);
       this.afterInterior();
-    }, 3200);
+    });
   }
 
   // ---------------------------------------------------------------- pickups
@@ -555,11 +614,48 @@ class Game {
     for (const a of this.actors) { if (a.dead || a.team !== 'civ' || a === p) continue; const d = Math.hypot(a.x - p.x, a.z - p.z); if (d < bd && (a.name || true)) { bd = d; best = a; } }
     return best;
   }
-  interact() { const a = this.nearestTalker(); if (a) return this.talk(a); if (this.nearDoor) this.interiors.enter(this.nearDoor.room); }
-  // Club Neon is open all night: walk up to the door any time
+  interact() {
+    if (this.modal) return;
+    const s = this.interior?.spotNear?.(); if (s) return s.act();
+    const a = this.nearestTalker(); if (a && (a.data || !this.nearDoor)) return this.talk(a); // a passer-by never blocks a door
+    if (this.nearDoor?.locked) { this.audio.dry(); return this.ui.feed('Locked. Residents only.', '#c8c8c8'); }
+    if (this.nearDoor) this.interiors.enter(this.nearDoor.room);
+  }
+  // Club Neon is open all night: walk up to the door any time. Alex's building, once it's his.
   doorNear() {
     if (this.interior || !this.player) return null; const L = this.city.landmarks.club;
+    const apt = this.sideMgr?.doorNear(); if (apt) return apt;
     return L && Math.hypot(this.player.x - L.door.x, this.player.z - L.door.z) < 2.6 && this.activeMission?.id !== 'nightclub' ? { room: 'club', name: 'Club Neon' } : null;
+  }
+  outfitList() { return [...BASE_WARDROBE, ...(this.done.street_racing ? ['RACER'] : []), ...(this.side?.outfits || []), ...(this.nextMission() ? [] : ['TUXEDO'])].filter((k, i, A) => A.indexOf(k) === i && OUTFITS[k]); }
+  // what Reclip 6 is saying, by how far Alex has got
+  newsLines() {
+    const d = this.done, S = this.side || {}, L = [];
+    if (!d.weapon_hunt) L.push('Masked gang "Tribe Blue" blamed for wave of armed robberies across Reclip', 'Halcyon Data shooting: police seek witnesses');
+    if (d.hotel_assault) L.push('Grand Meridian gun battle leaves Tribe Blue cell wiped out', 'Hotel guests describe "one man against an army"');
+    if (d.warehouse_fight) L.push('Police find illegal arms stockpile at Warehouse 7');
+    if (d.fight_club) L.push('Underground fight ring busted after champion falls');
+    if (d.basement_mission) L.push('Enforcer known as "the Hammer" found dead in the Underpass');
+    if (d.laser_dodge) L.push('Vectra Systems breach: classified files recovered');
+    if (d.core_defense) L.push('Shootout at Vectra: lone gunman holds off masked attackers');
+    if (d.precinct_siege) L.push('Precinct 9 survives night-long siege');
+    if (d.lieutenants) L.push('Three Tribe Blue lieutenants dead in a single night');
+    if (d.club_siege) L.push('Club Neon reopens after hostage drama');
+    if (d.blue_monday) L.push('BLUE MONDAY: war in the plaza leaves Tribe Blue broken');
+    if (d.tower_assault) L.push('Councilman Harlan Voss dead in Voss Tower; files link him to Tribe Blue', 'Mayor: "Reclip is ours again"');
+    if (S.rampages?.length) L.push(`Police baffled by ${S.rampages.length} "rampage" massacres of gang members`);
+    if (S.bounties) L.push(`Precinct 9 quietly closes ${S.bounties} wanted cases`);
+    if (S.strangers?.edna?.done) L.push('Local cat returned home safe. Owner "over the moon"');
+    if (S.strangers?.carl?.done) L.push('Mystery cameras torn down across the city');
+    L.push('Weather: rain later, clearing by morning', 'Southside circuit races "out of control", say residents');
+    return L.slice(-7);
+  }
+  // swap the dialog's line and buttons without closing it (follow-up questions)
+  say(a, line, opts) {
+    if (this.modal !== 'dialog') return;
+    this.typeLine(line);
+    const box = $('dlgOpts'); box.innerHTML = '';
+    for (const [label, fn] of opts) { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = label; b.onclick = () => { this.audio.ui(1200); fn(); }; box.appendChild(b); }
   }
   help(html, sec = 6) { this.helpText = html; this.helpUntil = this.time + sec; }
   talk(a) {
@@ -570,7 +666,7 @@ class Game {
     this.ui.portraitFor(a);
     let line = C.line;
     const opts = [];
-    const custom = a.room ? this.interiors.talk(a, C) : null;
+    const custom = a.room ? this.interiors.talk(a, C) : this.storyTalk?.(a, C) || this.sideMgr?.talk(a, C);
     if (custom) { line = custom.line; opts.push(...custom.opts); }
     else if (C.mission && MISSIONS[C.mission].soon && !this.done[C.mission]) {
       line += '\n\n(This job isn\'t ready yet. Come back after the next update.)'; opts.push(['ALRIGHT', () => this.closeModal()]);
@@ -693,7 +789,8 @@ class Game {
     if (!temp && name !== 'SHIRTLESS') this.outfitName = name;
     const p = this.player, old = p.h;
     const fresh = new Actor(this, look('alex', R, OUTFITS[name] || {}), { x: p.x, z: p.z, team: 'player', hp: p.maxHp });
-    this.scene.remove(fresh.h.object); this.scene.remove(old.object); this.actors.splice(this.actors.indexOf(fresh), 1);
+    this.scene.remove(fresh.h.object); this.scene.remove(old.object);
+    const fi = this.actors.indexOf(fresh); if (fi >= 0) this.actors.splice(fi, 1); // never splice(-1): that deleted whoever was last in the list
     p.h = fresh.h; this.scene.add(p.h.object); p.h.setWeapon(WEAPONS[p.weapon].model || null);
     p.h.legsYaw = old.legsYaw;
     this.ui.portraitCache.delete(p);
@@ -773,9 +870,11 @@ class Game {
     this.ui.toast('MISSION ACCEPTED\n' + M.title, '#ffd23a', 2600);
     this.audio.ui(1500);
     if (id === 'weapon_hunt') return this.weaponHunt();
+    if (this.story2.owns(id)) return this.story2.start(id);
     this.missionMarker(id);
   }
   missionMarker(id) {
+    if (this.story2.owns(id)) return this.story2.marker(id);
     const M = MISSIONS[id], L = this.city.landmarks[M.dest];
     this.markers = [{ x: L.door.x, z: L.door.z, armAt: this.time + 2, onReach: () => this.arriveAt(id) }];
     this.objective = `${M.brief} Go to the <b>${L.name ? L.name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : 'marker'}</b>.`;
@@ -785,7 +884,7 @@ class Game {
     this.markers = [];
     if (room) { this.interiors.enter(room); if (id === 'nightclub') { this.objective = 'Make a friend at <b>Club Neon</b>. Dance, buy drinks, talk. Don\'t drink too much.'; this.ui.banner('CLUB NEON', 'Have a good time. Keep it classy.', '#e0509a'); } }
   }
-  abandonMission() { this.activeMission = null; this.markers = this.markers.filter((m) => m.exit); }
+  abandonMission() { this.story2?.abort(); this.fieldCP = null; this.activeMission = null; this.markers = this.markers.filter((m) => m.exit); }
   nextMission() { return STORY.find((m) => !this.done[m] && !MISSIONS[m].soon); }
   afterInterior() { if (!this.activeMission) this.pointToNext(); else if (!this.interior) this.missionMarker(this.activeMission.id); this.save(); }
   pointToNext() { const n = this.nextMission(); this.objective = n ? NEXT_HINT[n] + ' <span style="opacity:.6">(M for map)</span>' : 'Tribe Blue are finished. The city is yours.'; }
@@ -800,6 +899,7 @@ class Game {
       const mk = { x: a.cache.x, z: a.cache.z }; this.markers.push(mk);
       pk.onTake = () => {
         found++; this.markers.splice(this.markers.indexOf(mk), 1);
+        if (found < pickA.length) this.fieldCheckpoint(a.cache.x, a.cache.z, `CACHE ${found}/${pickA.length}`);
         this.objective = `<b>WEAPON HUNT</b> · Caches found <b>${found}/${pickA.length}</b>`;
         if (found === pickA.length) this.completeMission('weapon_hunt', 250, 'WEAPON HUNT', 'Armed and ready');
       };
@@ -811,10 +911,12 @@ class Game {
       }
     });
     this.objective = `<b>WEAPON HUNT</b> · Search the alleyways for weapon caches <b>0/${pickA.length}</b>`;
+    this.fieldCheckpoint(this.player.x, this.player.z, '');
   }
   completeMission(id, pay, title, sub) {
     if (this.done[id]) return;
-    this.done[id] = true; this.activeMission = null; this.markers = this.markers.filter((m) => m.exit);
+    this.done[id] = true; this.activeMission = null; this.fieldCP = null; this.markers = this.markers.filter((m) => m.exit);
+    this.story2?.finished();
     this.money += pay; this.audio.cash(); this.audio.passed?.();
     this.ui.banner('MISSION PASSED', `${title}${sub ? ' · ' + sub : ''}\n+$${pay}`, '#f0c23a', 4200);
     if (!this.interior) this.pointToNext(); else this.objective = 'Head for the <b>exit</b>.';
@@ -829,7 +931,7 @@ class Game {
     if (this.state === 'menu' || this.state === 'loading' || this.state === 'play-paused-menu') { this.menuFrame(dt); return; }
     if (this.state === 'cinema') { this.cine?.update(dt); return; }
     if (this.modal === 'dialog') { this.ui.renderPortrait(dt, this.typing); }
-    const slow = this.modal ? 0.0 : (this.time < (this.hitStopUntil || 0) ? 0.15 : 1) * (this.cheatSlow ? 0.4 : 1);
+    const slow = this.modal ? 0.0 : (this.time < (this.hitStopUntil || 0) ? 0.15 : 1) * (this.cheatSlow ? 0.4 : 1) * (this.dying ? 0.3 : 1);
     const sdt = dt * slow;
     this.clock += sdt; // one game minute per real second: a full day every 24 minutes
     this.playT = (this.playT || 0) + dt;
@@ -852,6 +954,8 @@ class Game {
     });
     this.fx.updateWounds(this.actors, sdt);
     this.interiors.update(sdt, this.time);
+    this.sideMgr.update(sdt);
+    this.story2.update(sdt);
     this.updatePickups(sdt);
     this.updateWanted(sdt);
     for (const m of this.markers) if (m.onReach && !(m.armAt > this.time) && Math.hypot(m.x - this.player.x, m.z - this.player.z) < 1.6) { const f = m.onReach; m.onReach = null; f(); }
@@ -862,9 +966,12 @@ class Game {
     this.updateCamera(dt);
     this.updateVices(sdt);
     this.ui.update(dt);
-    const t = this.interior?.driving ? null : this.nearestTalker(); this.nearDoor = this.interior?.driving ? null : this.doorNear();
-    const pr = $('prompt');
-    if (t && !this.modal) { pr.classList.remove('hidden'); pr.innerHTML = `Press <kbd>E</kbd> to talk to <b>${t.name || 'this person'}</b>.`; }
+    this.nearDoor = this.interior?.driving ? null : this.doorNear();
+    let t = this.interior?.driving ? null : this.nearestTalker(); if (t && !t.data && this.nearDoor) t = null;
+    const pr = $('prompt'), spot = this.interior?.spotNear?.();
+    if (spot && !this.modal) { pr.classList.remove('hidden'); pr.innerHTML = `Press <kbd>E</kbd> to ${spot.label}.`; }
+    else if (this.nearDoor?.locked && !this.modal) { pr.classList.remove('hidden'); pr.innerHTML = '<b>No. 22</b> · Residents only. Find all <b>15 ammo caches</b> and it\'s yours.'; }
+    else if (t && !this.modal) { pr.classList.remove('hidden'); pr.innerHTML = `Press <kbd>E</kbd> to talk to <b>${t.name || 'this person'}</b>.`; }
     else if (this.nearDoor && !this.modal) { pr.classList.remove('hidden'); pr.innerHTML = `Press <kbd>E</kbd> to go into <b>${this.nearDoor.name}</b>.`; }
     else if (this.helpUntil > this.time && !this.modal) { pr.classList.remove('hidden'); pr.innerHTML = this.helpText; }
     else pr.classList.add('hidden');
@@ -996,7 +1103,11 @@ class Game {
     const target = new THREE.Vector3(p.x + lead.x, 0.8, p.z + lead.z);
     if (!this.camT) this.camT = target.clone();
     this.camT.lerp(target, 1 - Math.exp(-dt * 6));
-    const dist = 17 * zoom, pitch = 0.95;
+    this.deathK = THREE.MathUtils.clamp((this.deathK || 0) + (this.dying ? dt * 0.45 : -dt * 3), 0, 1);
+    const dk = this.deathK * this.deathK * (3 - 2 * this.deathK);
+    this.view.grade.uDeath.value = dk;
+    if (dk > 0) { this.camT.lerp(new THREE.Vector3(p.x, 0.6, p.z), dk * 0.25); }
+    const dist = 17 * zoom * (1 - 0.38 * dk), pitch = 0.95 + 0.15 * dk;
     // keep Alex in sight: if a building blocks the view for a moment, swing to the nearest clear angle
     if (!this._occCheck || this.time - this._occCheck > 0.12) {
       this._occCheck = this.time;

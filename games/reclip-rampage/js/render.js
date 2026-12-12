@@ -46,7 +46,8 @@ const GradeShader = {
     uRes: { value: new THREE.Vector2(1, 1) },
     uTrip: { value: 0 },      // 0..1 drug intensity
     uDrunk: { value: 0 },     // 0..1 alcohol intensity
-    uHurt: { value: 0 },      // red flash / desaturate on damage
+    uHurt: { value: 0 },
+    uDeath: { value: 0 },     // death: the picture drains to grey      // red flash / desaturate on damage
     uGrain: { value: 0.055 },
     uVignette: { value: 0.42 },
     uAberr: { value: 0 },
@@ -58,7 +59,7 @@ const GradeShader = {
     varying vec2 vUv;
     void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse; uniform float uTime, uTrip, uDrunk, uHurt, uGrain, uVignette, uAberr, uFlash, uKaleido, uMelt, uNeon, uInvert, uTunnel, uSwirl, uDay;
+    uniform sampler2D tDiffuse; uniform float uTime, uTrip, uDrunk, uHurt, uDeath, uGrain, uVignette, uAberr, uFlash, uKaleido, uMelt, uNeon, uInvert, uTunnel, uSwirl, uDay;
     uniform vec2 uRes; varying vec2 vUv;
     float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
     vec3 hueShift(vec3 c, float a){
@@ -154,6 +155,12 @@ const GradeShader = {
       if (uHurt > 0.001){
         float l = dot(col, vec3(0.299,0.587,0.114));
         col = mix(col, vec3(l*1.1, l*0.35, l*0.3), uHurt*0.55);
+      }
+      if (uDeath > 0.001){
+        float l = dot(col, vec3(0.299,0.587,0.114));
+        vec3 grey = vec3(l) * vec3(0.94, 0.97, 1.03) * 0.85;
+        col = mix(col, grey, uDeath);
+        col *= 1.0 - 0.25 * uDeath;
       }
       col += uFlash;
       // vignette
