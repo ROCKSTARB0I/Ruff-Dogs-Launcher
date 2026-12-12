@@ -9,7 +9,9 @@ import { UI } from './ui.js';
 import { makeWeapon, eyeTexture } from './humans.js';
 import { Interiors } from './interiors.js';
 import { Office, Cinematic, menuBackdrop } from './cinematic.js';
+import { SLOTS, readSlot, writeSlot, clearSlot, snapshot, describe } from './profiles.js';
 import { RaceTrack } from './race.js';
+import { LaserFacility } from './laser.js';
 
 // Alex's wardrobe, after the original's cheat menu (plus the fight-club look, and the office clothes he wears in the opening)
 export const OUTFITS = {
@@ -74,7 +76,7 @@ class Game {
     this.fx.blood = this.settings.blood;
     fill.style.width = '88%'; await wait(20);
     this.spawnCast();
-    this.interiors = new Interiors(this); this.interiors.rooms.race = new RaceTrack(this); this.shooterBrain = shooterBrain; this.office = new Office(this);
+    this.interiors = new Interiors(this); this.interiors.rooms.race = new RaceTrack(this); this.interiors.rooms.laser = new LaserFacility(this); this.shooterBrain = shooterBrain; this.office = new Office(this);
     this.MISSION_TITLES = Object.fromEntries(Object.entries(MISSIONS).map(([k, v]) => [k, v.title]));
     fill.style.width = '100%'; await wait(60);
     this.ui = new UI(this);
@@ -82,7 +84,10 @@ class Game {
     this.applySettings();
     this.renderer.compile(S, this.camera);
     $('loading').classList.add('hidden');
+    const auto = JSON.parse(sessionStorage.getItem('reclip.autostart') || 'null'); sessionStorage.removeItem('reclip.autostart');
+    if (auto) { this.slot = auto.slot; this.confirm = auto.act; }
     this.showMenu();
+    if (auto) setTimeout(() => { this.confirm = auto.act; this.menuAct(auto.act === 'continue' ? 'continue' : auto.act === 'story' ? 'story' : 'free'); }, 300);
     this.last = performance.now();
     this.renderer.setAnimationLoop(() => this.frame());
   }
@@ -227,10 +232,12 @@ class Game {
     addEventListener('blur', () => { this.keys = {}; this.mouse.down = false; });
 
     // menus
-    document.querySelectorAll('#menu .btn').forEach((b) => b.addEventListener('click', () => { this.audio.init(); this.audio.ui(); this.menuAct(b.dataset.act); }));
+    $('menuList').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (!b) return; this.audio.init(); this.audio.ui(); this.menuAct(b.dataset.act, b); });
+    addEventListener('beforeunload', () => this.save());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
     $('enterCity').onclick = () => { this.audio.ui(); $('story').classList.add('hidden'); this.startPlay(); };
     $('resume').onclick = () => this.togglePause();
-    $('quit').onclick = () => location.reload();
+    $('quit').onclick = () => this.toMainMenu();
     const vm = $('volMaster'), vmu = $('volMusic'), ob = $('optBlood'), oq = $('optQuality');
     vm.value = this.settings.vol; vmu.value = this.settings.music; ob.value = this.settings.blood; oq.value = this.settings.quality;
     vm.oninput = vmu.oninput = ob.onchange = oq.onchange = () => { this.settings = { vol: +vm.value, music: +vmu.value, blood: +ob.value, quality: +oq.value }; this.applySettings(); };
@@ -246,14 +253,75 @@ class Game {
   showMenu() {
     this.state = 'menu';
     $('menu').classList.remove('hidden');
-    // the menu sits over a slow orbit of the plaza
-    this.menuCam = 0;
+    this.menuCam = 0; this.confirm = null;
+    this.renderMenu();
   }
-  menuAct(act) {
+  // two pages: pick one of three profiles, then that profile's menu
+  renderMenu() {
+    const list = $('menuList'), head = $('menuHead');
+    if (this.slot == null) {
+      head.textContent = 'SELECT PROFILE';
+      list.innerHTML = [...Array(SLOTS)].map((_, i) => {
+        const d = readSlot(i), t = describe(d), sure = this.confirm === 'del:' + i;
+        return `<div class="prow"><button class="btn prof${d ? '' : ' empty'}" data-act="slot:${i}"><span class="pn">PROFILE ${i + 1}</span><span class="pt">${t.title}</span><span class="ps">${t.sub}</span></button>`
+          + (d ? `<button class="btn del${sure ? ' sure' : ''}" data-act="del:${i}" title="Delete this profile">${sure ? 'DELETE?' : '✕'}</button>` : '') + '</div>';
+      }).join('');
+      return;
+    }
+    const d = readSlot(this.slot), t = describe(d);
+    head.textContent = `PROFILE ${this.slot + 1}` + (d ? ' · ' + t.title : '');
+    const B = (act, label, warn) => `<button class="btn${warn ? ' warn' : ''}" data-act="${act}">${label}</button>`;
+    const over = (act) => this.confirm === act;
+    list.innerHTML = (d ? B('continue', 'CONTINUE') : '')
+      + B('story', over('story') ? 'OVERWRITE THIS PROFILE?' : d ? 'NEW STORY' : 'STORY', over('story'))
+      + B('free', over('free') ? 'OVERWRITE THIS PROFILE?' : 'FREE ROAM', over('free'))
+      + B('settings', 'SETTINGS') + B('controls', 'CONTROLS') + B('profiles', 'CHANGE PROFILE');
+  }
+  menuAct(act, el) {
+    const has = this.slot != null && !!readSlot(this.slot);
+    if (act.startsWith('slot:')) { this.slot = +act.slice(5); this.confirm = null; return this.renderMenu(); }
+    if (act.startsWith('del:')) { if (this.confirm === act) { clearSlot(+act.slice(4)); this.confirm = null; } else this.confirm = act; return this.renderMenu(); }
+    if (act === 'profiles') { if (this.started) this.save(); this.slot = null; this.confirm = null; return this.renderMenu(); }
+    // a new game over a saved one asks first
+    if ((act === 'story' || act === 'free') && has && this.confirm !== act) { this.confirm = act; return this.renderMenu(); }
+    if (act === 'story' || act === 'free' || act === 'continue') {
+      // the world already ran this session (or for another profile): start from a clean page
+      if (this.started && !(act === 'continue' && this.slot === this.playSlot)) { sessionStorage.setItem('reclip.autostart', JSON.stringify({ slot: this.slot, act })); this.save(); location.reload(); return; }
+      if (act === 'continue' && this.started) return this.resumePlay();
+      if (act !== 'continue') clearSlot(this.slot);
+      this.playSlot = this.slot;
+    }
+    if (act === 'continue') { $('menu').classList.add('hidden'); this.startPlay(readSlot(this.slot)); }
     if (act === 'story') this.playIntro();
     if (act === 'free') { $('menu').classList.add('hidden'); this.freeRoam = true; this.startPlay(); }
-    if (act === 'settings') { $('menu').classList.add('hidden'); this.state = 'play-paused-menu'; $('pause').classList.remove('hidden'); $('resume').onclick = () => { $('pause').classList.add('hidden'); this.showMenu(); $('resume').onclick = () => this.togglePause(); }; }
+    if (act === 'settings') { $('menu').classList.add('hidden'); this.state = 'play-paused-menu'; $('pause').classList.remove('hidden'); $('quit').style.display = 'none'; $('resume').onclick = () => { $('pause').classList.add('hidden'); $('quit').style.display = ''; this.showMenu(); $('resume').onclick = () => this.togglePause(); }; }
     if (act === 'controls') this.ui ? this.ui.toast('WASD MOVE · MOUSE AIM · CLICK FIRE · SHIFT SPRINT\nSCROLL or - / = TURN CAMERA · 1-9 / Q WEAPONS\nR RELOAD · E TALK · P CHEATS', '#ffffff', 4500) : 0;
+  }
+  save() {
+    if (!this.started || this.playSlot == null || this.state === 'cinema') return;
+    const d = snapshot(this); if (d) writeSlot(this.playSlot, d);
+  }
+  // pause menu -> MAIN MENU: save, step out of any room, and show the office menu without reloading
+  toMainMenu() {
+    if (this.state === 'play-paused-menu') return;
+    this.save();
+    if (this.interior && this.interior !== this.office) { const b = this.interiors.back, p = this.player; this.interiors.exit(true); if (b && p) { p.x = b.x; p.z = b.z + 3; } }
+    this.closeModal();
+    this.paused = false; this.audio.ctx?.resume(); this.audio.siren(false);
+    for (const id of ['pause', 'hud', 'prompt']) $(id).classList.add('hidden');
+    $('fade').style.transition = 'none'; $('fade').style.opacity = 1; setTimeout(() => { $('fade').style.transition = 'opacity .6s'; $('fade').style.opacity = 0; }, 60);
+    if (this.office.built) this.office.reset();
+    this.audio.stopMusic(0.4);
+    this._menuT = 0; this.showMenu();
+    setTimeout(() => { if (this.state === 'menu') this.audio.stopMusic(0.3); }, 900); // leaving a room restarts the city music
+  }
+  resumePlay() {
+    $('menu').classList.add('hidden');
+    this.office.root.visible = false; this.interior = null; this.city.root.visible = true;
+    this.camera.near = 0.3; this.camera.up.set(0, 1, 0); this.camera.fov = 38; this.camera.updateProjectionMatrix();
+    this.state = 'play'; $('hud').classList.remove('hidden');
+    this.audio.startMusic('city');
+    $('fade').style.opacity = 1; setTimeout(() => ($('fade').style.opacity = 0), 50);
   }
   storyIntro() {
     const st = $('story'); st.classList.remove('hidden');
@@ -261,17 +329,26 @@ class Game {
     ps.forEach((p, i) => setTimeout(() => p.classList.add('in'), 500 + i * 2200));
     this.audio.startMusic('combat');
   }
-  startPlay() {
+  startPlay(save) {
     // leave the office set behind: back to the city with the game camera
     this.office.root.visible = false; this.interior = null; this.city.root.visible = true;
     this.camera.near = 0.3; this.camera.up.set(0, 1, 0); this.camera.fov = 38; this.camera.updateProjectionMatrix();
+    if (save) { this.outfitName = save.outfit === 'DEFAULT' ? undefined : save.outfit; this.freeRoam = !!save.freeRoam; }
     this.makePlayer();
-    this.clock = 16.5 * 60;
-    if (this.freeRoam) { this.giveWeapon('pistol'); this.switchTo('pistol'); this.money = 500; }
+    this.clock = 16.5 * 60; this.playT = 0; this.started = true; this.autoSaveT = 0;
+    if (save) {
+      const p = this.player;
+      this.done = { ...save.done }; this.money = save.money ?? 100; this.clock = save.clock ?? this.clock; this.playT = save.playT || 0; this.eddieFree = save.eddieFree ?? true;
+      this.inv = save.inv && save.inv.fists ? save.inv : { fists: {} };
+      p.x = save.x ?? p.x; p.z = save.z ?? p.z; p.y = this.city.groundAt(p.x, p.z); p.hp = Math.min(p.maxHp || 200, save.hp || 200);
+      p.weapon = 'fists'; if (save.weapon && save.weapon !== 'fists') this.switchTo(save.weapon);
+    } else if (this.freeRoam) { this.giveWeapon('pistol'); this.switchTo('pistol'); this.money = 500; }
     this.state = 'play';
     $('hud').classList.remove('hidden');
     this.audio.startMusic('city');
-    this.pointToNext();
+    if (save?.mission && !this.done[save.mission]) { this.activeMission = { id: save.mission }; if (save.mission === 'weapon_hunt') this.weaponHunt(); else this.missionMarker(save.mission); }
+    else this.pointToNext();
+    this.save();
     this.help('Look for the <b>yellow blips</b> on your radar: those people have work. Press <kbd>M</kbd> for the full map.', 9);
     this.scatterPickups();
     $('fade').style.opacity = 1; setTimeout(() => ($('fade').style.opacity = 0), 50);
@@ -408,6 +485,7 @@ class Game {
   removeActor(a) { this.scene.remove(a.h.object); this.actors.splice(this.actors.indexOf(a), 1); }
 
   playerDown() {
+    if (this.interior?.onPlayerDown?.()) return; // some rooms send Alex back to a checkpoint
     this.ui.banner('WASTED', '', '#c8c8c8', 3000);
     this.view.grade.uHurt.value = 1;
     this.audio.siren(false);
@@ -703,13 +781,13 @@ class Game {
     this.objective = `${M.brief} Go to the <b>${L.name ? L.name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()) : 'marker'}</b>.`;
   }
   arriveAt(id) {
-    const room = { hotel_assault: 'hotel', warehouse_fight: 'warehouse', fight_club: 'fightclub', nightclub: 'club', basement_mission: 'basement', street_racing: 'race' }[id];
+    const room = { hotel_assault: 'hotel', warehouse_fight: 'warehouse', fight_club: 'fightclub', nightclub: 'club', basement_mission: 'basement', street_racing: 'race', laser_dodge: 'laser' }[id];
     this.markers = [];
     if (room) { this.interiors.enter(room); if (id === 'nightclub') { this.objective = 'Make a friend at <b>Club Neon</b>. Dance, buy drinks, talk. Don\'t drink too much.'; this.ui.banner('CLUB NEON', 'Have a good time. Keep it classy.', '#e0509a'); } }
   }
   abandonMission() { this.activeMission = null; this.markers = this.markers.filter((m) => m.exit); }
   nextMission() { return STORY.find((m) => !this.done[m] && !MISSIONS[m].soon); }
-  afterInterior() { if (!this.activeMission) this.pointToNext(); else if (!this.interior) this.missionMarker(this.activeMission.id); }
+  afterInterior() { if (!this.activeMission) this.pointToNext(); else if (!this.interior) this.missionMarker(this.activeMission.id); this.save(); }
   pointToNext() { const n = this.nextMission(); this.objective = n ? NEXT_HINT[n] + ' <span style="opacity:.6">(M for map)</span>' : 'Tribe Blue are finished. The city is yours.'; }
   weaponHunt() {
     const al = this.city.alleys.slice().sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)).slice(0, 6);
@@ -740,6 +818,7 @@ class Game {
     this.money += pay; this.audio.cash(); this.audio.passed?.();
     this.ui.banner('MISSION PASSED', `${title}${sub ? ' · ' + sub : ''}\n+$${pay}`, '#f0c23a', 4200);
     if (!this.interior) this.pointToNext(); else this.objective = 'Head for the <b>exit</b>.';
+    this.save(); this.ui.feed('Progress saved', '#bdbdbd');
   }
 
   // ---------------------------------------------------------------- frame
@@ -753,6 +832,8 @@ class Game {
     const slow = this.modal ? 0.0 : (this.time < (this.hitStopUntil || 0) ? 0.15 : 1) * (this.cheatSlow ? 0.4 : 1);
     const sdt = dt * slow;
     this.clock += sdt; // one game minute per real second: a full day every 24 minutes
+    this.playT = (this.playT || 0) + dt;
+    if ((this.autoSaveT = (this.autoSaveT || 0) + dt) > 30) { this.autoSaveT = 0; if (!this.interior && !this.player?.dead) this.save(); }
     this.updateWeather(sdt); this.updateDay();
     this.updatePlayer(sdt);
     for (const a of this.actors) {

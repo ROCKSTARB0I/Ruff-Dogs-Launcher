@@ -314,6 +314,17 @@
   "reclip-rampage": [
     {
       "date": "2026-12-11",
+      "title": "Laser Facility, save profiles, new race cars",
+      "items": [
+        "The last story job is open: the Vectra Laser Facility. Four sectors of lasers between the lobby and the vault: tripwires, a rotating sweep, sliding scanner walls and a pulse grid, with checkpoints between them.",
+        "Three save profiles on the start menu. The game saves itself after every mission, on the way out of a room, every 30 seconds and when you quit.",
+        "Main Menu in the pause screen now goes back to the office menu, and the office is put back together after the raid.",
+        "New street race cars, modelled from scratch: curved bodies, wheel arches, liveries with door numbers, multi-spoke wheels with brakes, wings, cages and drivers.",
+        "New engine sound: each car's cylinders fire through its own exhaust (turbo four, V8, straight six, V6), with turbo whistle, blow-off, overrun pops and tyre squeal."
+      ]
+    },
+    {
+      "date": "2026-12-11",
       "title": "Street Race",
       "items": [
         "The Street Racer's job is open: three laps of an underground car-park circuit under Southside against Viper, Nikki and Dre.",

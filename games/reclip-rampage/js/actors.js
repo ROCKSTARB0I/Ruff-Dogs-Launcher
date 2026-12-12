@@ -70,6 +70,7 @@ export class Actor {
     if (kind === 'blast') { style = 'blown'; if (dist < 2.2) head = Math.random() < 0.5; limbs = dist < 3.5 ? 1 + (Math.random() < 0.5 ? 1 : 0) : Math.random() < 0.3 ? 1 : 0; }
     else if (weapon === 'shotgun' && dist < 7) { style = 'blown'; if (zone === 'head') head = dist < 5; else if (dist < 3.5 && Math.random() < 0.35) limbs = 1; }
     else if (zone === 'head') { style = 'crumple'; if (weapon === 'sniper' || (weapon === 'minigun' && Math.random() < 0.3)) head = Math.random() < 0.7; }
+    else if (kind === 'laser') { style = Math.random() < 0.5 ? 'writhe' : 'crumple'; limbs = 1 + (Math.random() < 0.45 ? 1 : 0); head = Math.random() < 0.2; } // cut clean through
     else if (weapon === 'knife') style = 'writhe';
     else if (kind === 'melee') style = Math.random() < 0.5 ? 'crumple' : 'back';
     else if (Math.random() < 0.38) style = 'writhe';

@@ -1,6 +1,6 @@
 {
- "version": 1797031043,
- "generated": "2026-12-11T23:17:23Z",
+ "version": 1797044426,
+ "generated": "2026-12-12T03:00:26Z",
  "games": [
   {
    "id": "no-mercy",
@@ -25,8 +25,56 @@
    "size": 0,
    "files": 0,
    "web": "",
-   "art": {},
-   "cast": [],
+   "art": {
+    "cover": "art/no-mercy/cover.jpg",
+    "header": "art/no-mercy/header.jpg",
+    "hero": "art/no-mercy/hero.jpg",
+    "logo": "art/no-mercy/logo.png",
+    "icon": "art/no-mercy/icon.png",
+    "ico": "art/no-mercy/game.ico"
+   },
+   "cast": [
+    {
+     "name": "Robert Shawnson",
+     "role": "A normal man until one night took everything",
+     "group": "The Shawnsons",
+     "pieces": [
+      "art/no-mercy/cast/robert_1.svg"
+     ]
+    },
+    {
+     "name": "Scarlette Shawnson",
+     "role": "Robert's wife, a code engineer at the Navy Yard",
+     "group": "The Shawnsons",
+     "pieces": [
+      "art/no-mercy/cast/scarlette_1.svg"
+     ]
+    },
+    {
+     "name": "Anne Shawnson",
+     "role": "Their daughter, taken on the night",
+     "group": "The Shawnsons",
+     "pieces": [
+      "art/no-mercy/cast/anne_1.svg"
+     ]
+    },
+    {
+     "name": "Surgei Kivlov",
+     "role": "Heir to a Russian crime family. Calm, until he isn't",
+     "group": "The Kivlovs",
+     "pieces": [
+      "art/no-mercy/cast/surgei_1.svg"
+     ]
+    },
+    {
+     "name": "Joey",
+     "role": "Robert's friend; runs a little restaurant near Winslow Center",
+     "group": "Friends",
+     "pieces": [
+      "art/no-mercy/cast/joey_1.svg"
+     ]
+    }
+   ],
    "added": "2026-12-11"
   },
   {
@@ -801,9 +849,20 @@
    ],
    "rating": "Mature 17+",
    "color": "#c8102e",
-   "commit": "82fa1e5165baca9b9c0d46fd800519fdb4881d80",
-   "updated": "2026-12-11T23:17:22Z",
+   "commit": "f3c861bc00073e66e7050dc7a79e646f51015c31",
+   "updated": "2026-12-12T03:00:26Z",
    "notes": [
+    {
+     "date": "2026-12-11",
+     "title": "Laser Facility, save profiles, new race cars",
+     "items": [
+      "The last story job is open: the Vectra Laser Facility. Four sectors of lasers between the lobby and the vault: tripwires, a rotating sweep, sliding scanner walls and a pulse grid, with checkpoints between them.",
+      "Three save profiles on the start menu. The game saves itself after every mission, on the way out of a room, every 30 seconds and when you quit.",
+      "Main Menu in the pause screen now goes back to the office menu, and the office is put back together after the raid.",
+      "New street race cars, modelled from scratch: curved bodies, wheel arches, liveries with door numbers, multi-spoke wheels with brakes, wings, cages and drivers.",
+      "New engine sound: each car's cylinders fire through its own exhaust (turbo four, V8, straight six, V6), with turbo whistle, blow-off, overrun pops and tyre squeal."
+     ]
+    },
     {
      "date": "2026-12-11",
      "title": "Street Race",
@@ -826,9 +885,9 @@
      ]
     }
    ],
-   "news": "Street Race",
-   "size": 1827540,
-   "files": 28,
+   "news": "Laser Facility, save profiles, new race cars",
+   "size": 1897483,
+   "files": 32,
    "web": "",
    "art": {
     "cover": "art/reclip-rampage/cover.jpg",

@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { Room, MAT, POSE } from './interiors.js';
 import { makeCar } from './props.js';
+import { EngineVoice } from './enginesynth.js';
+import { makeRaceCar } from './racecar.js';
 
 const TAU = Math.PI * 2;
 const wrap = (a) => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
@@ -57,63 +59,14 @@ function signTex(text, fg, bg, w = 1024, h = 160, font = '800 110px "Avenir Next
   return canvasTex(w, h, (x) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = fg; x.fillText(text, w / 2, h / 2 + 6); });
 }
 
-// ---------------------------------------------------------------- engine sound (one per car)
-class Engine {
-  constructor(audio, loud) {
-    this.a = audio; this.ok = !!audio.ctx; if (!this.ok) return;
-    const C = audio.ctx;
-    this.o1 = C.createOscillator(); this.o1.type = 'sawtooth';
-    this.o2 = C.createOscillator(); this.o2.type = 'square';
-    this.o3 = C.createOscillator(); this.o3.type = 'sawtooth'; this.o3.detune.value = 9;
-    const shaper = C.createWaveShaper(); const curve = new Float32Array(512); for (let i = 0; i < 512; i++) { const x = i / 256 - 1; curve[i] = Math.tanh(x * 2.6); } shaper.curve = curve;
-    this.lp = C.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 600; this.lp.Q.value = 2.5;
-    this.mix = C.createGain(); this.mix.gain.value = 0.0;
-    const m1 = C.createGain(); m1.gain.value = 0.35; const m2 = C.createGain(); m2.gain.value = 0.25; const m3 = C.createGain(); m3.gain.value = 0.25;
-    this.o1.connect(m1); this.o2.connect(m2); this.o3.connect(m3); m1.connect(shaper); m2.connect(shaper); m3.connect(shaper); shaper.connect(this.lp); this.lp.connect(this.mix);
-    // tyres: band-passed noise that rises with slip
-    this.n = C.createBufferSource(); this.n.buffer = audio.noiseBuf; this.n.loop = true;
-    this.bp = C.createBiquadFilter(); this.bp.type = 'bandpass'; this.bp.frequency.value = 1500; this.bp.Q.value = 6;
-    this.sq = C.createGain(); this.sq.gain.value = 0; this.n.connect(this.bp); this.bp.connect(this.sq);
-    this.pan = C.createStereoPanner(); this.out = C.createGain(); this.out.gain.value = loud ? 0.55 : 0.4;
-    this.mix.connect(this.pan); this.sq.connect(this.pan); this.pan.connect(this.out); this.out.connect(audio.sfx);
-    const send = C.createGain(); send.gain.value = 0.25; this.out.connect(send); send.connect(audio.verbSend); // the car park rings
-    for (const o of [this.o1, this.o2, this.o3, this.n]) o.start();
-  }
-  set(rpm, throttle, slip, x, z, listener) {
-    if (!this.ok) return; const C = this.a.ctx, t = C.currentTime;
-    const f = rpm / 60 * 2; // four-cylinder: two firings per revolution
-    this.o1.frequency.setTargetAtTime(f, t, 0.03); this.o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); this.o3.frequency.setTargetAtTime(f * 1.01, t, 0.03);
-    this.lp.frequency.setTargetAtTime(380 + throttle * 2200 + rpm * 0.12, t, 0.05);
-    this.mix.gain.setTargetAtTime(0.12 + throttle * 0.22, t, 0.05);
-    this.sq.gain.setTargetAtTime(clamp((slip - 2.5) * 0.04, 0, 0.22), t, 0.04);
-    let att = 1, pan = 0;
-    if (listener) { const dx = x - listener.x, dz = z - listener.z, d = Math.hypot(dx, dz); att = 1 / (1 + d * d * 0.006); pan = clamp(dx / 25, -1, 1); }
-    this.pan.pan.setTargetAtTime(pan, t, 0.05); this.out.gain.setTargetAtTime(att * this.base(), t, 0.05);
-  }
-  base() { return this._base ?? 0.5; }
-  stop() { if (!this.ok) return; const t = this.a.ctx.currentTime; this.out.gain.setTargetAtTime(0, t, 0.1); setTimeout(() => { for (const o of [this.o1, this.o2, this.o3, this.n]) try { o.stop(); } catch (e) {} this.out.disconnect(); }, 500); }
-}
-
 // ---------------------------------------------------------------- a car: model + handling
 const GEARS = [0, 10, 17.5, 25, 32.5, 40, 99]; // upshift speeds (m/s)
 class Car {
   constructor(room, kind, color, name, isPlayer) {
     this.room = room; this.name = name; this.isPlayer = isPlayer;
-    const m = this.mesh = makeCar(kind, color); m.userData.race = true;
-    // tinted race glass, its own brake lights, a driver in the seat, wheels we can turn
-    const tint = new THREE.MeshPhysicalMaterial({ color: 0x0a0c10, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.82, clearcoat: 1 });
-    this.wheels = []; this.tails = [];
-    const brake = new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff1a1a, emissiveIntensity: 1.2 });
-    m.traverse((o) => {
-      if (!o.isMesh) return;
-      if (o.material?.transmission > 0.5) o.material = tint;
-      if (o.material?.emissive && o.material.emissive.r > 0.9 && o.material.emissive.g < 0.2) { o.material = brake; this.tails.push(o); }
-      const p = o.geometry?.parameters; if (p && o.geometry.type === 'CylinderGeometry' && (p.radiusTop === 0.36 || p.radiusTop === 0.22)) this.wheels.push(o);
-    });
-    this.brakeMat = brake;
-    this.front = this.wheels.filter((w) => w.position.x > 0); this.wheels.forEach((w) => { w.userData.z0 = w.position.z; });
-    const driver = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.7 })); driver.position.set(-0.15, 1.16, 0.38); m.add(driver);
-    const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.5), new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.8 })); shoulders.position.set(-0.2, 0.92, 0.38); m.add(shoulders);
+    const m = this.mesh = makeRaceCar({ color, ...kind });
+    m.traverse((o) => { if (o.isMesh && o !== m.userData.pool) o.castShadow = true; });
+    this.wheels = m.userData.wheels; this.brakeMat = m.userData.brakeMat;
     room.add(m);
     // racing numbers on the doors
     this.x = 0; this.z = 0; this.a = 0; this.vx = 0; this.vz = 0; this.w = 0; this.steer = 0;
@@ -126,8 +79,8 @@ class Car {
     const m = this.mesh; m.position.set(this.x, 0, this.z); m.rotation.set(0, this.a - Math.PI / 2, 0);
     // body roll and pitch from cornering and braking
     m.rotateX(clamp(-this.w * this.fwd * 0.004, -0.06, 0.06)); m.rotateZ(clamp((this.brk - this.thr * 0.5) * 0.02, -0.03, 0.03));
-    for (const w of this.wheels) { w.rotation.set(0, 0, 0); if (this.front.includes(w)) w.rotation.y = this.steer; w.rotateZ(-this.spin); }
-    this.brakeMat.emissiveIntensity = this.brk > 0.1 ? 2.6 : 0.9;
+    for (const w of this.wheels) { w.steer.rotation.y = w.front ? this.steer : 0; w.spin.rotation.z = -this.spin; }
+    this.brakeMat.emissiveIntensity = this.brk > 0.1 ? 3.2 : 0.9;
   }
   // one physics step. thr/brk in 0..1, steer -1..1 (positive = right), hb 0/1
   step(dt, thr, brk, steerIn, hb) {
@@ -311,10 +264,10 @@ export class RaceTrack extends Room {
     for (let i = 0; i < 18; i++) { const x = -34 + i * 3.6 + (Math.random() - 0.5); const type = ['civilian', 'lady', 'worker', 'civilian'][i % 4]; this.npc(type, x, SY + 9.6 + (Math.random() - 0.5) * 1.0, Math.PI + (Math.random() - 0.5) * 0.6, { name: '', club: 'crowd' }, POSE.cheer ? POSE.cheer(Math.random() * 6) : null); }
     // the field
     const field = [
-      ['sports', 0xc8102e, 'ALEX', true],
-      ['sports', 0x1a1d24, 'VIPER', false],
-      ['sedan', 0xe8e4da, 'NIKKI', false],
-      ['sports', 0x2a6cd6, 'DRE', false],
+      [{ style: 'coupe', number: 7, stripe: '#f2f0ea', rim: 0x1d1e21, spokes: 6, split: true, caliper: 0xf0c020, vent: true, sponsor: 'RUFF DOGS', shirt: 0x24324a }, 0xb80f24, 'ALEX', true],
+      [{ style: 'coupe', number: 13, flash: '#3ddc5a', rim: 0x3a3c40, spokes: 5, caliper: 0x3ddc5a, quad: true, sponsor: 'VIPER', sponsorInk: '#3ddc5a', roof: 0x0b0c0e, shirt: 0x101010 }, 0x16181c, 'VIPER', false],
+      [{ style: 'saloon', number: 21, stripe: '#e0509a', rim: 0xc9ccd0, spokes: 10, caliper: 0x2a6cd6, sponsor: 'NEON', sponsorInk: '#e0509a', shirt: 0xd8d0c4 }, 0xe6e2d8, 'NIKKI', false],
+      [{ style: 'coupe', number: 4, flash: '#f2f0ea', rim: 0xb08a3a, spokes: 6, caliper: 0xc81414, sponsor: 'SOUTHSIDE', shirt: 0x6a2a1a }, 0x1f5fc8, 'DRE', false],
     ];
     this.cars = field.map(([k, c, n, p]) => new Car(this, k, c, n, p));
     // grid: player starts 4th, rivals ahead (staggered)
@@ -328,7 +281,8 @@ export class RaceTrack extends Room {
     g.player.h.object.visible = false;
     this._goDelay = undefined; this._lastN = -1; this.driving = true; this.phase = 'intro'; this.t = 0; this.raceT = 0; this.results = []; this.lastPos = 4; this.camInit = false;
     this.lamps.forEach((m) => m.color.set(0x1a0505));
-    this.engines = this.cars.map((c) => { const e = new Engine(g.audio, c.isPlayer); e._base = c.isPlayer ? 0.55 : 0.32; return e; });
+    const layouts = { ALEX: 'i4turbo', VIPER: 'v8', NIKKI: 'i6', DRE: 'v6' };
+    this.engines = this.cars.map((c) => new EngineVoice(g.audio, layouts[c.name], c.isPlayer ? 0.62 : 0.4));
     this.hud = document.createElement('div'); this.hud.id = 'raceHud'; this.hud.innerHTML = `
       <div class="rh-pos"><b id="rhPos">4</b><span id="rhPosSuf">th</span><i>/4</i></div>
       <div class="rh-lap">LAP <b id="rhLap">1</b>/${LAPS}</div><div class="rh-time" id="rhTime">0:00.00</div>
@@ -403,7 +357,7 @@ export class RaceTrack extends Room {
     order.forEach((c, i) => { if (!c.finished) c.pos = i + 1; else c.pos = c.place; });
     // carry Alex with his car (lights, audio and the radar follow him)
     g.player.x = P.x; g.player.z = P.z; g.player.h.object.position.set(P.x, 0, P.z);
-    this.engines.forEach((e, i) => { const c = this.cars[i]; e.set(c.rpm, c.thr, c.slip, c.x, c.z, { x: P.x, z: P.z }); });
+    this.engines.forEach((e, i) => { const c = this.cars[i]; e.set(c.rpm, c.thr * (c.shiftT > 0 ? 0.15 : 1), c.slip, Math.abs(c.fwd), c.x, c.z, { x: P.x, z: P.z }); });
     this.updateSparks(dt);
     this.updateHud();
   }

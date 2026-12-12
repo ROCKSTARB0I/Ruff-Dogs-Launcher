@@ -1,0 +1,7 @@
+[
+  {"name": "Robert Shawnson", "role": "A normal man until one night took everything", "group": "The Shawnsons", "pieces": ["robert_1.svg"]},
+  {"name": "Scarlette Shawnson", "role": "Robert's wife, a code engineer at the Navy Yard", "group": "The Shawnsons", "pieces": ["scarlette_1.svg"]},
+  {"name": "Anne Shawnson", "role": "Their daughter, taken on the night", "group": "The Shawnsons", "pieces": ["anne_1.svg"]},
+  {"name": "Surgei Kivlov", "role": "Heir to a Russian crime family. Calm, until he isn't", "group": "The Kivlovs", "pieces": ["surgei_1.svg"]},
+  {"name": "Joey", "role": "Robert's friend; runs a little restaurant near Winslow Center", "group": "Friends", "pieces": ["joey_1.svg"]}
+]
