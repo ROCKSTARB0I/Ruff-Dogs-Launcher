@@ -1,6 +1,6 @@
 {
- "version": 1797101122,
- "generated": "2026-12-12T18:45:22Z",
+ "version": 1797292726,
+ "generated": "2026-12-14T23:58:46Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,42 +259,18 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "86eaad3088dd025c7a9f91aac92e92b6141bee98",
-   "updated": "2026-12-12T03:34:36Z",
+   "commit": "76d1e95141766b927d20b26ed89dbcc063556e71",
+   "updated": "2026-12-14T23:53:34Z",
    "notes": [
     {
-     "date": "2026-12-12",
-     "title": "Update",
+     "date": "2026-12-14",
+     "title": "v63: the bar, manor guards, cellar and garage",
      "items": [
-      "V57 live",
-      "V57 club music (2 of 2)",
-      "V57 club music (1 of 2)",
-      "V57 thumbnails",
-      "V57 maps"
-     ]
-    },
-    {
-     "date": "2026-12-09",
-     "title": "Update",
-     "items": [
-      "People react when you throw things at them",
-      "Picked-up props keep their physics (no more flinging off the map when dropped)",
-      "V53 maps: diner TV, bench moved off the hardware door",
-      "Townsfolk, shoppers, wildlife, TV power + spatial sound, finger fix",
-      "Maps",
-      "Fix VR freezing on the loading screen (menu crash with unconnected controllers, controllers that connect early)"
-     ]
-    },
-    {
-     "date": "2026-12-04",
-     "title": "Update",
-     "items": [
-      "Working TV with a remote and 24 original channels",
-      "TV channel sounds (2/2)",
-      "TV channel sounds (1/2)",
-      "Camp and city map pictures",
-      "Camp Blackwater and Downtown maps",
-      "Realistic rigged hands, body, head and neck; shop with 10 gloves and 28 accessories (seen in multiplayer); Camp Blackwater and Downtown maps"
+      "New map: a roadhouse bar with bikers, couples and townies, and a live rock band playing four original songs.",
+      "Ravenscourt Manor now has armed guards patrolling the whole estate, a wine cellar you can reach from inside or outside, and a garage of vintage cars.",
+      "Gore all over the body: stumps, guts, chest wounds, hand damage and blood pooling on the floor.",
+      "Better body physics: realistic choking that grips the neck, steadier throws, and people get back up.",
+      "Smoother play: maps load faster, fewer hitches, and the game no longer uses more memory every time you change maps."
      ]
     },
     {
@@ -327,9 +303,9 @@
      ]
     }
    ],
-   "news": "V57 live",
-   "size": 108557939,
-   "files": 236,
+   "news": "v63: the bar, manor guards, cellar and garage",
+   "size": 136917695,
+   "files": 370,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
     "cover": "art/gore-lab/cover.jpg",
