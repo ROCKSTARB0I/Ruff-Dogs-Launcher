@@ -1,9 +1,9 @@
 {
-"version":25,
+"version":26,
 "files":{
 "app.js":"df6f3ae56de6da0ab6f7fce7a60e256a337fb66d",
 "bridge.js":"a08eb117f9beaa881e376d7dec1368a31bcbee5e",
-"catalog.json":"86071b79c963f1937760f2e1534b52fd9a7b4ebb",
+"catalog.json":"396873e63a26ddfa91411dcd391ab2898a37d0b4",
 "config.json":"547a659321b648600a8e240894c964df326e1067",
 "index.html":"2ef08913256e2953ab4a185642f48ce1ae554e05",
 "style.css":"a971eca9519623f37fc6c75c602fce1d513fd65a",
@@ -119,7 +119,7 @@
 "manifests/asylumvr.json":"81815ad862555359ac188d188f7dbd41b80abb88",
 "manifests/brutalist-vr.json":"1135506328d4d940558f2f1bff322ae428781bdd",
 "manifests/ghost-hunters-tv.json":"17a21e75aedbcba1fddfd76654e3c9103747f263",
-"manifests/gore-lab.json":"2ac89657c433408fd46ec914bee00514a10506df",
+"manifests/gore-lab.json":"56eb3865e48094eedd47b15e7169fe6cb05b8ff1",
 "manifests/granny-vr.json":"05b47e3bb03a1316cb9098b0b0860919a3ca15ff",
 "manifests/halloweenvr.json":"1360e8609632b63b18e33e1b3265dca995e6b063",
 "manifests/infiltrate.json":"53caa34091da7a2faf528f0d7e4d9413ab95a997",

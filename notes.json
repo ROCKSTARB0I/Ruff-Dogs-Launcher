@@ -201,6 +201,15 @@
  "gore-lab": [
   {
    "date": "2026-12-14",
+   "title": "v64: fixes from playtesting",
+   "items": [
+    "Fixed people in the bar losing a leg and leaving their shoes on the floor when you looked at them from across the room.",
+    "Beating someone's face until it comes off now takes a proper beating instead of being nearly impossible (about a dozen good punches on the default gore setting; never on Medium).",
+    "Your wallet is now in your left breast pocket."
+   ]
+  },
+  {
+   "date": "2026-12-14",
    "title": "v63: the bar, manor guards, cellar and garage",
    "items": [
     "New map: a roadhouse bar with bikers, couples and townies, and a live rock band playing four original songs.",

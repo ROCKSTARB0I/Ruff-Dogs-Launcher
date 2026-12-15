@@ -1,6 +1,6 @@
 {
- "version": 1797292726,
- "generated": "2026-12-14T23:58:46Z",
+ "version": 1797294747,
+ "generated": "2026-12-15T00:32:27Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,9 +259,27 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "76d1e95141766b927d20b26ed89dbcc063556e71",
-   "updated": "2026-12-14T23:53:34Z",
+   "commit": "f390d2244aa3a8f3f316df3b4d20ece4cfba305a",
+   "updated": "2026-12-15T00:30:33Z",
    "notes": [
+    {
+     "date": "2026-12-15",
+     "title": "Update",
+     "items": [
+      "V64 live",
+      "Bar crowd legs fixed at a distance, faces come off easier, wallet in the left breast pocket",
+      "Maps (version tags)"
+     ]
+    },
+    {
+     "date": "2026-12-14",
+     "title": "v64: fixes from playtesting",
+     "items": [
+      "Fixed people in the bar losing a leg and leaving their shoes on the floor when you looked at them from across the room.",
+      "Beating someone's face until it comes off now takes a proper beating instead of being nearly impossible (about a dozen good punches on the default gore setting; never on Medium).",
+      "Your wallet is now in your left breast pocket."
+     ]
+    },
     {
      "date": "2026-12-14",
      "title": "v63: the bar, manor guards, cellar and garage",
@@ -303,8 +321,8 @@
      ]
     }
    ],
-   "news": "v63: the bar, manor guards, cellar and garage",
-   "size": 136917695,
+   "news": "V64 live",
+   "size": 136918527,
    "files": 370,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
