@@ -1,9 +1,9 @@
 {
-"version":26,
+"version":27,
 "files":{
 "app.js":"df6f3ae56de6da0ab6f7fce7a60e256a337fb66d",
 "bridge.js":"a08eb117f9beaa881e376d7dec1368a31bcbee5e",
-"catalog.json":"396873e63a26ddfa91411dcd391ab2898a37d0b4",
+"catalog.json":"6b27d92ef161aad73f6816b888b2a0f5ac295a3d",
 "config.json":"547a659321b648600a8e240894c964df326e1067",
 "index.html":"2ef08913256e2953ab4a185642f48ce1ae554e05",
 "style.css":"a971eca9519623f37fc6c75c602fce1d513fd65a",
@@ -127,7 +127,7 @@
 "manifests/manhuntvr.json":"669f588ce3be3d22a95e49f104f8c1307090d3af",
 "manifests/overdrive.json":"913598bb9ca160075b2dc292cad5cd2723f4527d",
 "manifests/postal2-vr.json":"75b0915fffa6fbfa634ae5f8e1fd9c0f28968697",
-"manifests/reclip-rampage.json":"dcdff2d69467506bba448ebbc504d8c56b82a78c",
+"manifests/reclip-rampage.json":"bc5fb57eb71115f6951335337599bdd9fd11070f",
 "manifests/run-or-get-shot.json":"cc828c6449b3560cd134eecc1721635518266bf8",
 "manifests/the-bad-company.json":"b0ea96ab6d834dc18d2ffd35f4d260d5cc2905da"
 }

@@ -268,8 +268,8 @@ export class Apartment extends Room {
     const g = this.g, S = g.side;
     const story = g.STORY.filter((k) => g.done[k]).length, h = Math.floor((g.playT || 0) / 3600), m = Math.floor(((g.playT || 0) % 3600) / 60);
     const st = Object.values(S.strangers || {}).filter((v) => v && v.done).length;
-    this.panel('LAPTOP', `<div class="hint" style="font-size:15px;line-height:1.8;margin-bottom:10px">Story <b>${story}/${g.STORY.length}</b> · Strangers <b>${st}</b> · Rampages <b>${S.rampages.length}/5</b><br>Ammo caches <b>${S.caches.length}/15</b> · Bounties <b>${S.bounties || 0}</b> · Played <b>${h ? h + ' h ' : ''}${m} min</b></div>` + this.row('SAVE GAME', 'Profile ' + ((g.playSlot ?? 0) + 1), 'save', 'SAVE'),
-      () => { g.save(); g.ui.feed('Game saved', '#7dff9b'); g.audio.ui(1500); this.laptop(); });
+    this.panel('LAPTOP', `<div class="hint" style="font-size:15px;line-height:1.8;margin-bottom:10px">Story <b>${story}/${g.STORY.length}</b> · Strangers <b>${st}</b> · Rampages <b>${S.rampages.length}/5</b><br>Ammo caches <b>${S.caches.length}/15</b> · Bounties <b>${S.bounties || 0}</b> · Played <b>${h ? h + ' h ' : ''}${m} min</b></div>` + this.row('SAVE GAME', 'Profile ' + ((g.playSlot ?? 0) + 1), 'save', 'SAVE') + this.row('JOBS & PROGRESS', 'Hit contracts, mission replays, challenges, stats', 'hustle', 'OPEN'),
+      (a) => { if (a === 'hustle') { g.closeModal(); return g.hustle.open(); } g.save(); g.ui.feed('Game saved', '#7dff9b'); g.audio.ui(1500); this.laptop(); });
   }
   fridge() {
     const g = this.g;

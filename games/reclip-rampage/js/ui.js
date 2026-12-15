@@ -251,8 +251,8 @@ export class UI {
     const lg = $('legend');
     const SD = g.side || {}, st = Object.values(SD.strangers || {}).filter((v) => v && v.done).length;
     lg.innerHTML = '<h3>RECLIP CITY</h3>' + bl.filter((b) => !b.hint).map((b) => `<div class="li ${b.done ? 'done' : ''}"><i style="background:${b.c}"></i><span><b>${b.name}</b>${b.sub ? ' · <span style="opacity:.6">' + b.sub + '</span>' : ''}</span></div>`).join('') +
-      `<div class="hint" style="margin-top:14px;line-height:1.7">Ammo caches <b>${(SD.caches || []).length}/15</b>${SD.apt ? ' · apartment unlocked' : ' · find all 15 for an apartment'}<br>Rampages <b>${(SD.rampages || []).length}/5</b> · Strangers <b>${st}/6</b> · Bounties <b>${SD.bounties || 0}</b></div>` +
-      '<div class="hint" style="margin-top:12px">Yellow = mission · red ? = stranger · bigger blip = next story mission<br>M or Esc to close</div>';
+      `<div class="hint" style="margin-top:14px;line-height:1.7">Ammo caches <b>${(SD.caches || []).length}/15</b>${SD.apt ? ' · apartment unlocked' : ' · find all 15 for an apartment'}<br>Rampages <b>${(SD.rampages || []).length}/5</b> · Strangers <b>${st}/6</b> · Bounties <b>${SD.bounties || 0}</b>${g.hustle?.unlocked() ? `<br>Corners held <b>${Object.values(SD.hustle?.turf || {}).filter((v) => v === 'ours').length}/8</b> · Completion <b>${g.hustle.completion().pct}%</b>` : ''}</div>` +
+      '<div class="hint" style="margin-top:12px">Yellow = mission · red ? = stranger · blue T = Tribe Blue corner · green T = yours · red ! = crime · bigger blip = next story mission<br>M or Esc to close</div>';
     $('bigmap').classList.remove('hidden');
   }
 

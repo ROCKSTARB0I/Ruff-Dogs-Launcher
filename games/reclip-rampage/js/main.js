@@ -15,6 +15,7 @@ import { LaserFacility } from './laser.js';
 import { Side } from './strangers.js';
 import { Apartment } from './apartment.js';
 import { Story2, STORY_MORE, MORE_MISSIONS, MORE_HINTS } from './story2.js';
+import { Hustle } from './hustle.js';
 
 // Alex's wardrobe, after the original's cheat menu (plus the fight-club look, and the office clothes he wears in the opening)
 export const OUTFITS = {
@@ -94,6 +95,7 @@ class Game {
     this.interiors.rooms.apartment = new Apartment(this);
     this.sideMgr = new Side(this);
     this.story2 = new Story2(this);
+    this.hustle = new Hustle(this);
     this.MISSION_TITLES = Object.fromEntries(Object.entries(MISSIONS).map(([k, v]) => [k, v.title]));
     fill.style.width = '100%'; await wait(60);
     this.ui = new UI(this);

@@ -1,6 +1,6 @@
 {
- "version": 1797294747,
- "generated": "2026-12-15T00:32:27Z",
+ "version": 1797295080,
+ "generated": "2026-12-15T00:38:00Z",
  "games": [
   {
    "id": "no-mercy",
@@ -850,9 +850,22 @@
    ],
    "rating": "Mature 17+",
    "color": "#c8102e",
-   "commit": "5bdb3d55bcba8358c3f1eb51f989bb13cbfa81ad",
-   "updated": "2026-12-12T18:45:22Z",
+   "commit": "7c8616fd1a8e27d8627b3233fb773c6c3769918c",
+   "updated": "2026-12-15T00:38:00Z",
    "notes": [
+    {
+     "date": "2026-12-14",
+     "title": "Turf wars, street crimes, hit contracts, medals and challenges",
+     "items": [
+      "Turf wars: Tribe Blue hold eight corners of the city (blue T on the map, a blue ring and flag in the street). Walk into a ring to start a three-wave gang war. Win and the corner is yours, paying out every 3 minutes. Hold all eight and the pay doubles.",
+      "Tribe Blue hit back: every few minutes one of your corners comes under attack. Get there inside 90 seconds and fight them off, or lose it.",
+      "Street crimes pop up near you (red ! on the radar): muggings, armed hold-ups, robbers legging it through the streets, and police pinned down by Tribe Blue. Stop them for cash.",
+      "Hit contracts: three targets at a time, each with a bonus condition worth +60%: fast, untouched, quiet, or with a blade.",
+      "Mission replays: replay any finished story mission (except Club Neon) for a bronze, silver or gold medal and a best time. Replays pay a medal bonus.",
+      "27 challenges with cash rewards, a stats page and a completion percentage.",
+      "Press J anywhere for jobs, replays, challenges and stats. It's also on the pause menu (PROGRESS) and the apartment laptop."
+     ]
+    },
     {
      "date": "2026-12-12",
      "title": "Acts II and III, strangers, ammo caches, an apartment, checkpoints",
@@ -901,9 +914,9 @@
      ]
     }
    ],
-   "news": "Acts II and III, strangers, ammo caches, an apartment, checkpoints",
-   "size": 2048717,
-   "files": 37,
+   "news": "Turf wars, street crimes, hit contracts, medals and challenges",
+   "size": 2088493,
+   "files": 38,
    "web": "",
    "art": {
     "cover": "art/reclip-rampage/cover.jpg",
