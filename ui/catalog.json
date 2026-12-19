@@ -1,6 +1,6 @@
 {
- "version": 1797648911,
- "generated": "2026-12-19T02:55:11Z",
+ "version": 1797710662,
+ "generated": "2026-12-19T20:04:22Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,19 +259,18 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "fb6bafb8fced0c6511a6039773fb1283625d7d47",
-   "updated": "2026-12-19T02:52:01Z",
+   "commit": "54ade9463b6918d2df68ff9c94eae03c3644ac2b",
+   "updated": "2026-12-19T20:02:17Z",
    "notes": [
     {
      "date": "2026-12-19",
-     "title": "Update",
+     "title": "v68: a pause menu that fits, and a tutorial you can't get stuck in",
      "items": [
-      "V66 live",
-      "Mod Kit (guide, mod checker, example mod)",
-      "Maps (cache tags)",
-      "Mods (mod.io MODS app on the phone, mod maps, props, music) and a better spawn gun",
-      "V65 live",
-      "Phone, card, real bills, hotel, grips, cheats"
+      "The pause menu fits on the screen again: QUIT TO MAIN MENU and CHEATS were falling off the bottom.",
+      "CHANGE MAP opens its own page with every map listed by name. Nothing loads while you look; pick one and it loads once, then you're straight back in.",
+      "SETTINGS has its own page (music, volume, height, reloading, gore), and long lists like the shop turn pages.",
+      "Tutorial: if every dummy in a room dies before you finish the lesson, a fresh one is sent in, and lost weapons, grenades and barrels go back on the table.",
+      "On the Quest app, Gore Lab now starts straight in VR, with the content warning on the loading screen."
      ]
     },
     {
@@ -329,9 +328,9 @@
      ]
     }
    ],
-   "news": "V66 live",
-   "size": 139388803,
-   "files": 386,
+   "news": "v68: a pause menu that fits, and a tutorial you can't get stuck in",
+   "size": 139400037,
+   "files": 387,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
     "cover": "art/gore-lab/cover.jpg",
