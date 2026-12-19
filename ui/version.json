@@ -1,9 +1,9 @@
 {
-"version":27,
+"version":28,
 "files":{
 "app.js":"df6f3ae56de6da0ab6f7fce7a60e256a337fb66d",
 "bridge.js":"a08eb117f9beaa881e376d7dec1368a31bcbee5e",
-"catalog.json":"6b27d92ef161aad73f6816b888b2a0f5ac295a3d",
+"catalog.json":"2b41856037216c461c10d9a8c023844060e755a0",
 "config.json":"547a659321b648600a8e240894c964df326e1067",
 "index.html":"2ef08913256e2953ab4a185642f48ce1ae554e05",
 "style.css":"a971eca9519623f37fc6c75c602fce1d513fd65a",
@@ -113,6 +113,15 @@
 "art/the-bad-company/header.png":"547c3d3b5f9c998aad94b45ea51e58fdeef79741",
 "art/the-bad-company/hero.png":"43152e2528204d682f8cae7430eb1ceaeabdb012",
 "art/the-bad-company/icon.png":"83c6cde2c2c0e06dda3b697d9d0ba9de392d4126",
+"art/the-box/cover.jpg":"96ca3884a925f473152c856ac9e96deb492f679c",
+"art/the-box/game.ico":"35a5d1c33a64743a25c99c7486e1d903d11c2d4b",
+"art/the-box/header.jpg":"1088baee6db886fd7db814344c8ea5118525ea3a",
+"art/the-box/hero.jpg":"19b9efe294c87c0f027b8ba834b9960141b26108",
+"art/the-box/icon.jpg":"56179edc7bc1662ce30384cfae4657fc92dea4f5",
+"art/the-box/logo.png":"4ea7df7210c85e4de6af85508b74818c45af9499",
+"art/the-box/shot1.jpg":"5f1954a498b9096dc3785702464e024e68b35066",
+"art/the-box/shot2.jpg":"e38c7f9e6776f4e61e3f351b8e5f9ff994b7934c",
+"art/the-box/shot3.jpg":"dcce50f25f1eaaad8b27a8a02caa74e59a37e8f9",
 "brand/dog.png":"580408860e979a0c6b5063886dd30bf59cc9fefb",
 "brand/logo-mark.png":"a6f602f90e4870149125425a802fc13a23a19da5",
 "brand/logo-wide.png":"f2bbe937cb2f84b8b46aabc1fffc5c3947d643e2",
@@ -129,6 +138,7 @@
 "manifests/postal2-vr.json":"75b0915fffa6fbfa634ae5f8e1fd9c0f28968697",
 "manifests/reclip-rampage.json":"bc5fb57eb71115f6951335337599bdd9fd11070f",
 "manifests/run-or-get-shot.json":"cc828c6449b3560cd134eecc1721635518266bf8",
-"manifests/the-bad-company.json":"b0ea96ab6d834dc18d2ffd35f4d260d5cc2905da"
+"manifests/the-bad-company.json":"b0ea96ab6d834dc18d2ffd35f4d260d5cc2905da",
+"manifests/the-box.json":"cba4c7a484458715989bb6ad604529b2c4ef4e87"
 }
 }

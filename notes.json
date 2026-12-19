@@ -1,5 +1,18 @@
 {
   "_note": "Update notes shown under What's new. Newest first. When a game gets an update, add an entry at the top: date (YYYY-MM-DD), a short title and plain-English items. Then run tools/sync.py and tools/publish.py. Days with no entry here fall back to the game's GitHub commit messages.",
+  "the-box": [
+    {
+      "date": "2026-12-18",
+      "title": "New game: THE BOX",
+      "items": [
+        "A side-on ragdoll sandbox with realistic people: different builds, faces, hair and clothes, and every one of them has a name.",
+        "Bodies bleed from every wound, bones break, limbs come off where you cut or blast them, and heads can be crushed or shot apart.",
+        "Four guns, five melee weapons, grenades, explosive barrels and heavy objects, plus Blade, Hammer, Shoot, Explode, Pin, Heal and Remove tools.",
+        "Hover over anyone to see their injuries, blood level and pulse.",
+        "Gore can be turned off in Help."
+      ]
+    }
+  ],
   "run-or-get-shot": [
     {
       "date": "2026-11-04",

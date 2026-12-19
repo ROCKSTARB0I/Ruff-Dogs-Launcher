@@ -1,6 +1,6 @@
 {
- "version": 1797295080,
- "generated": "2026-12-15T00:38:00Z",
+ "version": 1797643211,
+ "generated": "2026-12-19T01:20:11Z",
  "games": [
   {
    "id": "no-mercy",
@@ -927,6 +927,53 @@
     "ico": "art/reclip-rampage/game.ico"
    },
    "added": "2026-12-08"
+  },
+  {
+   "id": "the-box",
+   "title": "THE BOX",
+   "repo": "",
+   "tagline": "A concrete room, a crowd of people, and everything you need to take them apart.",
+   "about": "THE BOX is a side-on physics sandbox. Every person in it is a full ragdoll with a skeleton, muscles, a heartbeat and five litres of blood, and they try to stay on their feet until you stop them. Shoot them, cut them, crush them, blow them up or nail them to the wall: bullets go in and come out the other side, bones break, limbs come off where you hit them, heads burst, and the blood stays on the walls and pools on the floor. Pistols, rifles, a shotgun, a hunting rifle, a katana, a fire axe, grenades, explosive barrels, anvils and steel balls, plus tools to heal anyone who still has a head. Every person, weapon and sound is drawn or synthesised by the game itself.",
+   "genres": [
+    "Sandbox",
+    "Action"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature 17+",
+   "color": "#e0352b",
+   "commit": "1f356851dda82aa3db649da89aff2926da409743",
+   "updated": "2026-12-19T01:20:11Z",
+   "notes": [
+    {
+     "date": "2026-12-18",
+     "title": "New game: THE BOX",
+     "items": [
+      "A side-on ragdoll sandbox with realistic people: different builds, faces, hair and clothes, and every one of them has a name.",
+      "Bodies bleed from every wound, bones break, limbs come off where you cut or blast them, and heads can be crushed or shot apart.",
+      "Four guns, five melee weapons, grenades, explosive barrels and heavy objects, plus Blade, Hammer, Shoot, Explode, Pin, Heal and Remove tools.",
+      "Hover over anyone to see their injuries, blood level and pulse.",
+      "Gore can be turned off in Help."
+     ]
+    }
+   ],
+   "news": "New game: THE BOX",
+   "size": 211605,
+   "files": 7,
+   "web": "",
+   "art": {
+    "cover": "art/the-box/cover.jpg",
+    "header": "art/the-box/header.jpg",
+    "hero": "art/the-box/hero.jpg",
+    "logo": "art/the-box/logo.png",
+    "icon": "art/the-box/icon.jpg",
+    "shot1": "art/the-box/shot1.jpg",
+    "shot2": "art/the-box/shot2.jpg",
+    "shot3": "art/the-box/shot3.jpg",
+    "ico": "art/the-box/game.ico"
+   },
+   "added": "2026-12-18"
   }
  ]
 }

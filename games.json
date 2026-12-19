@@ -303,6 +303,27 @@
     "DESIGN.md",
     "tools/"
    ]
+  },
+  {
+   "id": "the-box",
+   "title": "THE BOX",
+   "source": "bundled",
+   "repo": "",
+   "folder": "the-box",
+   "tagline": "A concrete room, a crowd of people, and everything you need to take them apart.",
+   "about": "THE BOX is a side-on physics sandbox. Every person in it is a full ragdoll with a skeleton, muscles, a heartbeat and five litres of blood, and they try to stay on their feet until you stop them. Shoot them, cut them, crush them, blow them up or nail them to the wall: bullets go in and come out the other side, bones break, limbs come off where you hit them, heads burst, and the blood stays on the walls and pools on the floor. Pistols, rifles, a shotgun, a hunting rifle, a katana, a fire axe, grenades, explosive barrels, anvils and steel balls, plus tools to heal anyone who still has a head. Every person, weapon and sound is drawn or synthesised by the game itself.",
+   "genres": [
+    "Sandbox",
+    "Action"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature 17+",
+   "color": "#e0352b",
+   "exclude": [
+    "tools/"
+   ]
   }
  ]
 }

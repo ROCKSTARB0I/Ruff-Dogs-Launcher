@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE BOX</title>
+<style>
+  :root { --red:#e0352b; --red2:#ff4a3d; --ink:#0b0b0c; --panel:rgba(13,13,15,.9); --panel2:rgba(22,22,25,.96); --line:rgba(255,255,255,.08); --pale:#ecebe6; --dim:#97958f;
+    --cond:"Bahnschrift","Avenir Next Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#000; overflow:hidden; color:var(--pale); font:15px/1.4 var(--cond); user-select:none; -webkit-user-select:none; }
+  #view { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:crosshair; touch-action:none; }
+  #view.grab { cursor:grab; } #view.grabbing { cursor:grabbing; } #view.pan { cursor:move; } #view.none { cursor:none; }
+  .hidden { display:none !important; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  button:focus-visible { outline:2px solid var(--red); outline-offset:1px; }
+  svg.i { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .k { display:inline-grid; place-items:center; min-width:17px; height:17px; padding:0 4px; border-radius:3px; background:rgba(255,255,255,.12); font-size:11px; font-weight:700; color:#d8d6d0; }
+  .btn { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 12px; border-radius:4px; background:rgba(255,255,255,.06); font-size:14px; font-weight:600; white-space:nowrap; }
+  .btn:hover { background:rgba(255,255,255,.14); }
+  .btn.on { background:var(--red); color:#fff; } .btn.on .k { background:rgba(0,0,0,.25); color:#fff; }
+  .btn.ico { padding:0 10px; }
+  .sep { width:1px; align-self:stretch; margin:6px 4px; background:var(--line); }
+
+  /* top bar */
+  #top { position:fixed; left:0; right:0; top:0; height:56px; display:flex; align-items:center; gap:10px; padding:0 14px; pointer-events:none; background:linear-gradient(#000d, #0000); z-index:2; }
+  #top > * { pointer-events:auto; }
+  .mark { display:flex; align-items:baseline; gap:10px; margin-right:auto; }
+  .mark b { font:900 26px/1 "Arial Black", Impact, var(--cond); letter-spacing:.02em; color:#fff; }
+  .mark b i { font-style:normal; color:var(--red); }
+  .mark span { font-size:13px; color:var(--dim); }
+  .grp { display:flex; gap:3px; padding:3px; background:var(--panel); border:1px solid var(--line); border-radius:6px; }
+
+  /* spawn menu */
+  #spawn { position:fixed; left:12px; top:64px; bottom:96px; width:262px; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:6px; z-index:2; transition:transform .2s; }
+  #spawn.shut { transform:translateX(calc(-100% - 14px)); }
+  #spawn header { display:flex; align-items:center; justify-content:space-between; padding:10px 12px 6px; }
+  #spawn header h4 { margin:0; font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:#fff; }
+  #spawn header small { color:var(--dim); font-size:12px; }
+  #cats { display:grid; grid-template-columns:repeat(5, 1fr); gap:3px; padding:0 10px 8px; border-bottom:1px solid var(--line); }
+  #cats button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 0 5px; border-radius:4px; font-size:11px; font-weight:600; color:var(--dim); }
+  #cats button svg.i { width:20px; height:20px; }
+  #cats button:hover { background:rgba(255,255,255,.08); color:#fff; }
+  #cats button.on { background:rgba(224,53,43,.18); color:#fff; box-shadow:inset 0 -2px 0 var(--red); }
+  #items { flex:1; overflow:auto; display:grid; grid-template-columns:1fr 1fr; align-content:start; gap:6px; padding:10px; }
+  #items button { position:relative; display:flex; flex-direction:column; align-items:stretch; padding:0; border-radius:5px; background:rgba(255,255,255,.04); border:1px solid transparent; overflow:hidden; text-align:left; }
+  #items button:hover { background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.12); }
+  #items button.on { border-color:var(--red); background:rgba(224,53,43,.14); }
+  #items img { display:block; width:100%; height:78px; object-fit:contain; background:radial-gradient(ellipse at 50% 60%, #2a2a2e, #141416 75%); }
+  #items .nm { padding:5px 7px 6px; font-size:13px; font-weight:600; line-height:1.15; }
+  #items .pl { position:absolute; top:4px; right:4px; padding:2px 7px; border-radius:10px; background:rgba(0,0,0,.65); border:1px solid rgba(255,255,255,.18); font-size:11px; font-weight:700; color:#e6e4de; opacity:.85; }
+  #items .pl:hover { background:var(--red); border-color:var(--red); opacity:1; }
+  #items .pl.on { background:var(--red); border-color:var(--red); }
+  #items .hd { position:absolute; top:4px; left:4px; padding:2px 7px; border-radius:10px; background:rgba(224,53,43,.85); font-size:11px; font-weight:700; color:#fff; display:none; }
+  #items button.held .hd { display:block; }
+  #paused-tag { position:fixed; left:50%; top:100px; transform:translateX(-50%); padding:6px 16px; border-radius:18px; background:rgba(0,0,0,.75); border:1px solid rgba(255,255,255,.2); color:#fff; font-size:14px; font-weight:700; letter-spacing:.04em; z-index:2; cursor:pointer; }
+  #spawn footer { padding:8px 12px 10px; border-top:1px solid var(--line); font-size:12px; color:var(--dim); }
+  #spawn footer label { display:flex; align-items:center; gap:7px; cursor:pointer; color:#c9c7c1; font-size:13px; }
+  #spawn input[type=checkbox] { accent-color:var(--red); width:16px; height:16px; }
+  #spawn-tab { position:fixed; left:12px; top:64px; z-index:2; }
+
+  /* tools */
+  #dock { position:fixed; left:50%; bottom:12px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; max-width:calc(100vw - 24px); z-index:2; }
+  #tools { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:5px; }
+  #tools button { flex-direction:column; gap:2px; min-width:64px; min-height:54px; padding:6px 8px 5px; position:relative; }
+  #tools button svg.i { width:22px; height:22px; }
+  #tools button .k { position:absolute; top:3px; right:3px; min-width:15px; height:15px; font-size:10px; }
+  #tools button span.l { font-size:12px; }
+  #hint { max-width:640px; padding:6px 14px; border-radius:20px; background:rgba(0,0,0,.6); font-size:14px; color:#e6e4de; text-align:center; }
+  #hint:empty { display:none; }
+
+  /* camera */
+  #camw { position:fixed; right:12px; bottom:12px; display:flex; align-items:center; gap:3px; padding:3px; background:var(--panel); border:1px solid var(--line); border-radius:6px; z-index:2; }
+  #camw .z { min-width:46px; text-align:center; font-size:13px; font-weight:700; color:#c9c7c1; }
+  #follow-tag { position:fixed; left:50%; top:62px; transform:translateX(-50%); padding:5px 12px; border-radius:16px; background:rgba(224,53,43,.85); color:#fff; font-size:13px; font-weight:700; z-index:2; pointer-events:auto; cursor:pointer; }
+
+  /* inspector */
+  #info { position:fixed; right:12px; top:64px; width:250px; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:12px 14px; pointer-events:none; z-index:2; }
+  #info h3 { margin:0; font-size:19px; color:#fff; }
+  #info .meta { margin:2px 0; font-size:13px; color:var(--dim); }
+  #info .st { margin:8px 0 6px; font-weight:700; color:#8fd18a; }
+  #info .st.dead { color:var(--red); } #info .st.warn { color:#f0b24a; }
+  #info .bar { height:6px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; }
+  #info .bar i { display:block; height:100%; background:#a3171b; }
+  #info ul { list-style:none; margin:8px 0 0; padding:8px 0 0; border-top:1px solid var(--line); font-size:13px; }
+  #info li { display:flex; justify-content:space-between; gap:8px; padding:1px 0; }
+  #info li span { color:var(--dim); }
+  #info li b { font-weight:600; text-align:right; color:#f0b9a0; }
+  #info li b.x { color:var(--red); }
+
+  /* context menu */
+  #ctx { position:fixed; min-width:190px; padding:5px; background:var(--panel2); border:1px solid rgba(255,255,255,.12); border-radius:6px; box-shadow:0 10px 30px rgba(0,0,0,.6); z-index:6; }
+  #ctx h5 { margin:2px 8px 5px; font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--dim); }
+  #ctx button { display:flex; width:100%; align-items:center; gap:9px; min-height:34px; padding:0 9px; border-radius:4px; font-size:14px; font-weight:600; text-align:left; }
+  #ctx button:hover { background:rgba(255,255,255,.1); }
+  #ctx button.bad:hover { background:rgba(224,53,43,.3); }
+  #ctx button .k { margin-left:auto; }
+
+  /* settings + help */
+  .modal { position:fixed; inset:0; display:grid; place-items:center; background:rgba(0,0,0,.6); z-index:5; }
+  .modal .card { width:min(680px, calc(100vw - 32px)); max-height:calc(100vh - 32px); overflow:auto; background:#111113; border:1px solid var(--line); border-radius:8px; padding:22px 24px; }
+  .modal h2 { margin:0 0 4px; font:900 32px/1 "Arial Black", Impact, var(--cond); }
+  .modal h2 i { font-style:normal; color:var(--red); }
+  .modal h3 { margin:16px 0 8px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
+  .modal p { margin:6px 0 10px; color:#c9c7c1; }
+  .keys { display:grid; grid-template-columns:1fr 1fr; gap:6px 22px; font-size:14px; }
+  .keys div { display:flex; justify-content:space-between; gap:10px; padding:3px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+  .keys span { color:#bdbbb5; } .keys b { color:#fff; font-weight:700; text-align:right; }
+  .row { display:flex; flex-wrap:wrap; gap:18px; align-items:center; margin:0 0 6px; font-size:14px; color:#c9c7c1; }
+  .row select, .row input[type=range] { font:inherit; font-size:15px; accent-color:var(--red); }
+  .row select { background:#1d1d20; color:#fff; border:1px solid var(--line); border-radius:3px; padding:6px 8px; min-height:36px; }
+  .go-btn { min-height:42px; margin-top:16px; padding:0 22px; background:var(--red); color:#fff; border-radius:4px; font-weight:700; font-size:16px; }
+
+  #title { position:fixed; inset:0; z-index:9; display:grid; place-items:center; background:radial-gradient(ellipse at 50% 45%, #1a1212 0%, #050505 70%); cursor:pointer; transition:opacity .6s; }
+  #title.gone { opacity:0; pointer-events:none; }
+  #title .t { text-align:center; }
+  #title h1 { margin:0; font:900 clamp(64px, 14vw, 190px)/.9 "Arial Black", Impact, var(--cond); letter-spacing:-.01em; color:#f1efe9; text-shadow:0 0 60px rgba(224,53,43,.25); }
+  #title h1 i { font-style:normal; color:var(--red); }
+  #title p { margin:14px 0 0; color:var(--dim); font-size:17px; }
+  #title .go { display:inline-block; margin-top:34px; padding:12px 26px; border:1px solid rgba(255,255,255,.25); border-radius:3px; font-weight:700; letter-spacing:.04em; color:#fff; animation:pulse 1.6s ease-in-out infinite; }
+  #title .by { position:absolute; left:0; right:0; bottom:22px; text-align:center; font-size:13px; color:#6d6b66; }
+  @keyframes pulse { 50% { border-color:var(--red); } }
+  @media (prefers-reduced-motion: reduce) { #title .go { animation:none; } #title, #spawn { transition:none; } }
+  @media (max-width: 980px) { #info { display:none; } .mark span { display:none; } .btn .lbl { display:none; } }
+  @media (max-width: 760px) { #spawn { width:210px; } #tools button { min-width:48px; } #tools span.l { display:none; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="top">
+  <div class="mark"><b>THE B<i>O</i>X</b><span>a Ruff Dogs sandbox</span></div>
+  <div class="grp">
+    <button class="btn" id="b-pause" title="Pause / resume (Space)"></button>
+    <button class="btn" id="b-slow" title="Slow motion (T)"></button>
+  </div>
+  <div class="grp">
+    <button class="btn" id="b-clean" title="Wipe away the blood and mess (C)"></button>
+    <button class="btn" id="b-reset" title="Start over with fresh people"></button>
+    <button class="btn" id="b-clear" title="Take everything out of the box"></button>
+  </div>
+  <div class="grp">
+    <button class="btn ico" id="b-mute" title="Sound on/off (M)"></button>
+    <button class="btn ico" id="b-settings" title="Settings"></button>
+    <button class="btn ico" id="b-help" title="Controls (H)"></button>
+  </div>
+</div>
+
+<div id="spawn">
+  <header><h4>Spawn</h4><button class="btn ico" id="spawn-hide" title="Hide this menu (Tab)"></button></header>
+  <div id="cats"></div>
+  <div id="items"></div>
+  <footer><label><input type="checkbox" id="keep"> Keep placing after a click</label></footer>
+</div>
+<button class="btn hidden" id="spawn-tab" title="Show the spawn menu (Tab)"></button>
+
+<div id="info" class="hidden"></div>
+<div id="ctx" class="hidden"></div>
+<div id="follow-tag" class="hidden" title="Click to stop following"></div>
+<div id="paused-tag" class="hidden" title="Click to resume">PAUSED · Space to resume</div>
+
+<div id="dock">
+  <div id="hint"></div>
+  <div id="tools"></div>
+</div>
+
+<div id="camw">
+  <button class="btn ico" id="c-out" title="Zoom out (−)"></button>
+  <span class="z" id="c-z">100%</span>
+  <button class="btn ico" id="c-in" title="Zoom in (+)"></button>
+  <button class="btn ico" id="c-fit" title="Show the whole box (Z)"></button>
+</div>
+
+<div id="settings" class="modal hidden">
+  <div class="card">
+    <h2>Settings</h2>
+    <h3>Gore</h3>
+    <div class="row"><label>Blood and gore <select id="gore"><option value="1">Full</option><option value="0">Off (no blood or chunks)</option></select></label></div>
+    <h3>Sound</h3>
+    <div class="row"><label>Volume <input id="vol" type="range" min="0" max="100"></label></div>
+    <button class="go-btn" id="settings-close">Done</button>
+  </div>
+</div>
+
+<div id="help" class="modal hidden">
+  <div class="card">
+    <h2>THE B<i>O</i>X</h2>
+    <p>A concrete test chamber, a few people, and everything you need to ruin their day. Bodies bleed, break and come apart where you hit them.</p>
+    <h3>Do things</h3>
+    <div class="keys">
+      <div><span>Use the current tool</span><b>Left click</b></div>
+      <div><span>Pick a tool</span><b>1 – 8</b></div>
+      <div><span>Options for a person or object</span><b>Right click it</b></div>
+      <div><span>Delete what's under the cursor</span><b>Delete</b></div>
+    </div>
+    <h3>A weapon in your hand</h3>
+    <div class="keys">
+      <div><span>Take one</span><b>Click it in the spawn menu</b></div>
+      <div><span>Fire, swing, stab, throw</span><b>Left click</b></div>
+      <div><span>Aim at a point</span><b>Right drag</b></div>
+      <div><span>Turn it / flip it</span><b>Wheel or Q / E · R</b></div>
+      <div><span>Drop or throw it / pick one up</span><b>G</b></div>
+      <div><span>Put it away</span><b>Esc or 1 – 8</b></div>
+      <div><span>Put it in the box instead</span><b>Place on its card</b></div>
+    </div>
+    <h3>Camera</h3>
+    <div class="keys">
+      <div><span>Look around</span><b>WASD or arrows</b></div>
+      <div><span>Drag the view</span><b>Drag empty space</b></div>
+      <div><span>Zoom</span><b>Wheel or + / −</b></div>
+      <div><span>Follow a person</span><b>V over them</b></div>
+      <div><span>Show the whole box</span><b>Z</b></div>
+      <div><span>Hide the spawn menu</span><b>Tab</b></div>
+    </div>
+    <h3>Time</h3>
+    <div class="keys">
+      <div><span>Pause</span><b>Space</b></div>
+      <div><span>Slow motion</span><b>T</b></div>
+      <div><span>Clean up blood</span><b>C</b></div>
+      <div><span>Sound on / off</span><b>M</b></div>
+    </div>
+    <button class="go-btn" id="help-close">Into the box</button>
+  </div>
+</div>
+
+<div id="title">
+  <div class="t">
+    <h1>THE B<i>O</i>X</h1>
+    <p>Nobody gets out.</p>
+    <span class="go">CLICK TO ENTER</span>
+  </div>
+  <div class="by">Ruff Dogs Studios · Mature 17+ · contains graphic violence and gore</div>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/human.js"></script>
+<script src="js/props.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
