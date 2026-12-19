@@ -37,12 +37,12 @@ const vec3 EYE = vec3(0.27, 0.04, 0.55);
 float faceD(vec3 p) {
   vec3 q = vec3(abs(p.x), p.yz);
   float d = sdE(p - vec3(0, 0.32, -0.12), vec3(0.66, 0.74, 0.88));
-  d = smin(d, sdE(p - vec3(0, -0.12, 0.1), vec3(0.56, 0.72, 0.66)), 0.2);
-  d = smin(d, sdE(p - vec3(0, -0.62, 0.16), vec3(0.44, 0.36, 0.5)), 0.2);
+  d = smin(d, sdE(p - vec3(0, -0.12, 0.1), vec3(0.51, 0.72, 0.66)), 0.2);
+  d = smin(d, sdE(p - vec3(0, -0.62, 0.16), vec3(0.4, 0.36, 0.5)), 0.2);
   d = smin(d, sdE(p - vec3(0, -0.86, 0.45), vec3(0.19, 0.13, 0.15)), 0.14);
-  d = smin(d, sdE(q - vec3(0.42, -0.66, -0.05), vec3(0.12, 0.16, 0.2)), 0.12);
+  d = smin(d, sdE(q - vec3(0.38, -0.66, -0.05), vec3(0.11, 0.15, 0.2)), 0.12);
   d = smin(d, sdE(q - vec3(0.4, -0.08, 0.44), vec3(0.17, 0.12, 0.16)), 0.12);
-  d = smax(d, -sdE(q - vec3(0.4, -0.44, 0.52), vec3(0.14, 0.16, 0.1)), 0.1);
+  d = smax(d, -sdE(q - vec3(0.38, -0.42, 0.5), vec3(0.12, 0.13, 0.08)), 0.14);
   d = smin(d, sdE(p - vec3(0, 0.2, 0.6), vec3(0.47, 0.09, 0.12)), 0.12);
   d = smax(d, -sdE(q - vec3(0.27, 0.05, 0.67), vec3(0.16, 0.1, 0.13)), 0.07);
   d = smax(d, -sdE(q - vec3(0.57, 0.22, 0.27), vec3(0.1, 0.16, 0.12)), 0.1);
@@ -51,9 +51,9 @@ float faceD(vec3 p) {
   d = smin(d, sdE(q - vec3(0.06, -0.355, 0.775), vec3(0.042, 0.034, 0.04)), 0.045);
   d = smax(d, -sdE(q - vec3(0.042, -0.395, 0.78), vec3(0.022, 0.013, 0.03)), 0.01);
   d = smax(d, -sdCap(p, vec3(0, -0.41, 0.82), vec3(0, -0.5, 0.79), 0.012), 0.012);
-  d = smin(d, sdE(p - vec3(0, -0.525, 0.715), vec3(0.16, 0.034, 0.06)), 0.05);
-  d = smin(d, sdE(p - vec3(0, -0.598, 0.69), vec3(0.14, 0.04, 0.06)), 0.05);
-  d = smax(d, -sdE(p - vec3(0.01, -0.556, 0.77), vec3(0.12, 0.022, 0.09)), 0.012);
+  d = smin(d, sdE(p - vec3(0, -0.525, 0.715), vec3(0.135, 0.034, 0.06)), 0.05);
+  d = smin(d, sdE(p - vec3(0, -0.598, 0.69), vec3(0.12, 0.04, 0.06)), 0.05);
+  d = smax(d, -sdE(p - vec3(0.01, -0.556, 0.77), vec3(0.1, 0.02, 0.09)), 0.012);
   d = smin(d, sdE(q - vec3(0.66, 0.02, -0.08), vec3(0.07, 0.2, 0.13)), 0.05);
   float up = max(length(q - EYE) - 0.133, -((p.y - EYE.y) + 0.014));
   float lo = max(length(q - EYE) - 0.131, (p.y - EYE.y) + 0.052);
@@ -90,13 +90,15 @@ const vec3 LS = vec3(-0.18, 0.08, 0.24), LE = vec3(-0.31, 0.055, 0.47), LW = vec
 vec2 body(vec3 p) {
   // hoodie
   float h = sdE(p - vec3(0, 0.095, 0.34), vec3(0.17, 0.095, 0.17));
-  h = smin(h, sdE(p - vec3(0, 0.08, 0.54), vec3(0.15, 0.08, 0.15)), 0.08);
+  h = smin(h, sdE(p - vec3(0, 0.083, 0.54), vec3(0.165, 0.083, 0.16)), 0.1);
   h = smin(h, sdE(vec3(abs(p.x), p.yz) - vec3(0.15, 0.082, 0.25), vec3(0.075, 0.068, 0.085)), 0.06);
-  h = smin(h, sdE(p - vec3(0, 0.045, 0.11), vec3(0.15, 0.045, 0.1)) + (fbm3(p * 40.0) - 0.5) * 0.02, 0.05);
+  h = smin(h, sdE(p - vec3(0.02, 0.05, 0.1), vec3(0.17, 0.05, 0.11)) + (fbm3(p * 30.0) - 0.5) * 0.035, 0.05);
   h = smin(h, sdCapT(p, RS, RE, 0.05, 0.043), 0.05); h = smin(h, sdCapT(p, RE, RW, 0.043, 0.037), 0.03);
   h = smin(h, sdCapT(p, LS, LE, 0.05, 0.043), 0.05); h = smin(h, sdCapT(p, LE, LW, 0.043, 0.037), 0.02);
-  h = smin(h, sdE(p - vec3(0, 0.09, 0.72), vec3(0.18, 0.08, 0.1)), 0.05);
-  h += (fbm3(p * vec3(9.0, 6.0, 26.0)) - 0.5) * 0.014 - (1.0 - abs(noise(p * vec3(7.0, 5.0, 30.0)) * 2.0 - 1.0)) * 0.004;
+  h = smin(h, sdE(p - vec3(0, 0.085, 0.7), vec3(0.175, 0.078, 0.1)), 0.08);
+  h += (fbm3(p * vec3(7.0, 5.0, 11.0)) - 0.5) * 0.03 + (fbm3(p * vec3(16.0, 9.0, 34.0)) - 0.5) * 0.012 - (1.0 - abs(noise(p * vec3(9.0, 6.0, 24.0)) * 2.0 - 1.0)) * 0.006;
+  h = min(h, sdCap(p, vec3(-0.03, 0.195, 0.19), vec3(-0.05, 0.188, 0.36), 0.003));
+  h = min(h, sdCap(p, vec3(0.03, 0.195, 0.19), vec3(0.06, 0.188, 0.33), 0.003));
   vec2 r = vec2(h, 3.0);
   // jeans
   float j = sdE(p - vec3(0, 0.085, 0.77), vec3(0.17, 0.08, 0.1));
@@ -150,9 +152,9 @@ float headBlood(vec3 l) {
   return m;
 }
 float poolMask(vec3 p) {
-  vec2 c = p.xz - vec2(0.2, 0.0);
-  float r = length(c * vec2(0.85, 1.0)) + (fbm3(vec3(p.xz * 6.0, 1.0)) - 0.5) * 0.18;
-  float m = smoothstep(0.31, 0.29, r);
+  vec2 c = p.xz - vec2(0.18, 0.02) + vec2(fbm3(vec3(p.xz * 2.5, 7.0)), fbm3(vec3(p.xz * 2.5, 11.0))) * 0.16 - 0.08;
+  float r = length(c * vec2(0.8, 1.0)) + (fbm3(vec3(p.xz * 3.5, 1.0)) - 0.5) * 0.2;
+  float m = smoothstep(0.34, 0.33, r);
   float sat = smoothstep(0.035, 0.03, length(p.xz - vec2(0.48, -0.2)) + (noise(vec3(p.xz * 40.0, 2.0)) - 0.5) * 0.02);
   sat = max(sat, smoothstep(0.022, 0.018, length(p.xz - vec2(-0.05, -0.33))));
   sat = max(sat, smoothstep(0.05, 0.045, length(p.xz - vec2(-0.5, 0.66)) + (noise(vec3(p.xz * 30.0, 5.0)) - 0.5) * 0.03));
@@ -176,12 +178,12 @@ void main() {
   if (t < 6.0) {
     vec3 p = ro + rd * t, n = nrm(p), v = -rd;
     float m = h.y;
-    vec3 alb = vec3(0.5); float spec = 0.03, gloss = 30.0, sss = 0.0, wet = 0.0;
+    vec3 alb = vec3(0.5); float spec = 0.03, gloss = 30.0, sss = 0.0, wet = 0.0, specK = 1.0;
     vec3 l = toHead(p);
     if (m == 1.0) {
       // dead skin: grey-yellow pallor, blotches, blood settled purple underneath, blue lips, dark sockets
       float mot = fbm(p * 60.0);
-      alb = mix(vec3(0.42, 0.37, 0.33), vec3(0.33, 0.33, 0.35), smoothstep(0.35, 0.7, mot));
+      alb = mix(vec3(0.24, 0.205, 0.18), vec3(0.19, 0.19, 0.2), smoothstep(0.35, 0.7, mot));
       alb = mix(alb, vec3(0.62, 0.58, 0.42), smoothstep(0.55, 0.8, fbm(p * 23.0 + 3.0)) * 0.5);
       float liv = smoothstep(0.075, 0.025, p.y) * smoothstep(0.35, -0.3, n.y);
       alb = mix(alb, vec3(0.42, 0.17, 0.26), liv * 0.85);
@@ -192,13 +194,23 @@ void main() {
         float sock = smoothstep(0.22, 0.06, length((q - vec3(0.27, -0.01, 0.6)) * vec3(0.8, 1.3, 1.0)));
         alb = mix(alb, vec3(0.3, 0.19, 0.22), sock * 0.75);
         alb = mix(alb, vec3(0.45, 0.28, 0.34), smoothstep(0.12, 0.0, length(l - vec3(0, -0.32, 0.88))) * 0.5);
+        vec2 bq = vec2(q.x - 0.27, l.y - (0.2 + 0.05 * (1.0 - pow((q.x - 0.3) / 0.2, 2.0))));
+        float brow = smoothstep(0.035, 0.012, abs(bq.y)) * smoothstep(0.19, 0.12, abs(bq.x)) * step(0.4, l.z);
+        brow *= 0.55 + 0.6 * noise(vec3(q.x * 90.0 + l.y * 40.0, l.y * 20.0, 1.0));
+        alb = mix(alb, vec3(0.03, 0.02, 0.013), clamp(brow, 0.0, 1.0) * 0.9);
+        float hy = mix(0.5, -0.35, smoothstep(0.45, -0.45, l.z)) - abs(l.x) * 0.15;
+        float fringe = smoothstep(0.1, -0.02, hy - l.y + (noise(vec3(l.x * 50.0, l.z * 50.0, 3.0)) - 0.5) * 0.12);
+        alb = mix(alb, vec3(0.04, 0.026, 0.016), fringe * 0.85);
+        alb = mix(alb, vec3(0.34, 0.2, 0.2), smoothstep(0.3, 0.0, length((q - vec3(0.12, -0.2, 0.75)) * vec3(1.0, 1.5, 1.0))) * 0.35);
+        alb = mix(alb, vec3(0.22, 0.22, 0.27), smoothstep(0.22, 0.05, length((l - vec3(0, -0.6, 0.65)) * vec3(0.8, 1.2, 1.0))) * 0.4);
+        specK = 0.6 + 0.9 * smoothstep(0.4, 0.7, fbm3(l * 6.0));
         float lash = smoothstep(0.012, 0.0, abs(length(q - EYE) - 0.134)) * (smoothstep(0.03, 0.0, abs(l.y - EYE.y + 0.014)) + smoothstep(0.03, 0.0, abs(l.y - EYE.y + 0.052)) * 0.5);
         alb = mix(alb, vec3(0.03, 0.02, 0.015), clamp(lash, 0.0, 1.0) * 0.8);
         alb = mix(alb, vec3(0.38, 0.22, 0.3), smoothstep(0.2, 0.0, abs(q.x - 0.7)) * 0.6);
         float vein = smoothstep(0.03, 0.0, abs(fbm3(l * 4.0 + 7.0) - 0.5)) * smoothstep(0.25, 0.5, q.x) * smoothstep(-0.1, 0.25, l.y);
         alb = mix(alb, vec3(0.32, 0.36, 0.48), vein * 0.35);
         float bl = headBlood(l);
-        alb = mix(alb, mix(vec3(0.09, 0.006, 0.005), vec3(0.06, 0.018, 0.01), smoothstep(0.4, 0.9, fbm3(l * 20.0))), bl);
+        alb = mix(alb, mix(vec3(0.05, 0.004, 0.003), vec3(0.035, 0.012, 0.007), smoothstep(0.4, 0.9, fbm3(l * 20.0))), bl);
         wet = bl;
       } else {
         // hands: purple fingertips, a smear of blood
@@ -206,7 +218,7 @@ void main() {
         float hb = smoothstep(0.55, 0.75, fbm3(p * 40.0)) * smoothstep(0.3, 0.0, length(p - RW));
         alb = mix(alb, vec3(0.08, 0.006, 0.005), hb); wet = hb;
       }
-      spec = 0.07; gloss = 45.0; sss = 1.0;
+      spec = 0.07 * specK; gloss = 45.0; sss = 1.0;
       // pores and fine creases
       float e = 0.0005; vec3 pp = p * 900.0;
       vec3 g = vec3(noise(pp + vec3(e * 900.0, 0, 0)) - noise(pp - vec3(e * 900.0, 0, 0)), noise(pp + vec3(0, e * 900.0, 0)) - noise(pp - vec3(0, e * 900.0, 0)), noise(pp + vec3(0, 0, e * 900.0)) - noise(pp - vec3(0, 0, e * 900.0)));
@@ -217,9 +229,11 @@ void main() {
       alb = mix(vec3(0.36, 0.35, 0.32), vec3(0.2, 0.18, 0.16), ir); alb = mix(alb, vec3(0.42, 0.44, 0.46), 0.35);
       spec = 0.25; gloss = 120.0;
     } else if (m == 3.0) {
-      alb = vec3(0.045, 0.075, 0.16) * (0.8 + 0.4 * fbm3(p * 300.0));
-      float soak = smoothstep(0.55, 0.38, length((p - vec3(0.08, 0.08, 0.16)) * vec3(1.0, 1.0, 1.4)) + (fbm3(p * 18.0) - 0.5) * 0.2);
-      alb = mix(alb, vec3(0.035, 0.006, 0.005), soak * 0.92); wet = soak * 0.12;
+      alb = vec3(0.028, 0.042, 0.09) * (0.75 + 0.5 * fbm3(p * 260.0)) * (0.85 + 0.3 * fbm3(p * 30.0));
+      float soak = smoothstep(0.2, 0.08, length((p - vec3(0.1, 0.07, 0.17)) * vec3(1.0, 1.6, 1.25)) + (fbm(p * 16.0) - 0.5) * 0.22);
+      soak = max(soak, smoothstep(0.05, 0.0, p.y - 0.035) * smoothstep(0.3, 0.1, length(p.xz - vec2(0.18, 0.2))));
+      soak = max(soak, smoothstep(0.62, 0.72, fbm(p * 22.0 + 4.0)) * smoothstep(0.42, 0.15, length(p.xz - vec2(0.05, 0.25))) * 0.8);
+      alb = mix(alb, vec3(0.016, 0.007, 0.006), soak * 0.95); wet = soak * 0.05;
       spec = 0.02; gloss = 12.0;
       float rib = smoothstep(0.03, 0.0, abs(length(p.xz - RW.xz) - 0.045)) + smoothstep(0.03, 0.0, abs(length(p.xz - LW.xz) - 0.045));
       alb *= 1.0 - rib * 0.25;
@@ -231,10 +245,10 @@ void main() {
     } else if (m == 8.0) {
       alb = vec3(0.45, 0.4, 0.3); spec = 0.2; gloss = 80.0;
     } else if (m == 7.0) {
-      float str = noise(vec3(l.x * 60.0, l.y * 6.0, l.z * 60.0));
-      alb = vec3(0.04, 0.026, 0.016) * (0.6 + 0.8 * str);
+      float str = noise(vec3(l.x * 140.0, l.y * 9.0, l.z * 140.0)) * 0.6 + noise(vec3(l.x * 40.0, l.y * 4.0, l.z * 40.0)) * 0.4;
+      alb = vec3(0.035, 0.022, 0.013) * (0.45 + 1.0 * str);
       float bl = headBlood(l); alb = mix(alb, vec3(0.1, 0.008, 0.006), bl * 0.8);
-      spec = 0.25; gloss = 80.0; wet = 0.5;
+      spec = 0.12 * str; gloss = 40.0; wet = bl * 0.6;
     } else {
       // concrete, dark stains, his hair spread out, the pool
       float c = fbm(p * 18.0), c2 = fbm3(p * 160.0);
@@ -246,13 +260,13 @@ void main() {
       alb = mix(alb, vec3(0.035, 0.022, 0.014) * (0.5 + strands), hairFloor * smoothstep(0.3, 0.6, strands + 0.2));
       float pm = poolMask(p);
       float rim = pm * smoothstep(0.8, 1.0, 1.0 - pm) ;
-      alb = mix(alb, vec3(0.055, 0.004, 0.003), pm);
+      alb = mix(alb, vec3(0.026, 0.003, 0.002), pm);
       float edge = smoothstep(0.02, 0.0, abs(pm - 0.5) - 0.0);
       alb = mix(alb, vec3(0.05, 0.022, 0.01), clamp(edge * 0.7 + rim, 0.0, 1.0));
       wet = pm; spec = 0.02; gloss = 8.0;
-      n = normalize(n + vec3(fbm3(p * 120.0) - 0.5, 0.0, fbm3(p * 120.0 + 5.0) - 0.5) * 0.15 * (1.0 - pm));
+      n = normalize(n + vec3(fbm3(p * 120.0) - 0.5, 0.0, fbm3(p * 120.0 + 5.0) - 0.5) * 0.15 * (1.0 - pm) + vec3(fbm3(p * 14.0) - 0.5, 0.0, fbm3(p * 14.0 + 3.0) - 0.5) * 0.25 * pm);
     }
-    spec = mix(spec, 0.9, wet); gloss = mix(gloss, 600.0, wet);
+    spec = mix(spec, 1.2, wet); gloss = mix(gloss, 260.0, wet);
     vec3 L = F - p; float dist = length(L); L /= dist;
     float sh = shadow(p + n * 0.002, L, dist);
     float occ = ao(p, n);
@@ -263,11 +277,11 @@ void main() {
     vec3 H = normalize(L + v);
     float fr = 0.04 + 0.96 * pow(1.0 - clamp(dot(H, v), 0.0, 1.0), 5.0);
     float sp = pow(clamp(dot(n, H), 0.0, 1.0), gloss) * (gloss + 8.0) / 25.0 * spec * fr * 6.0;
-    vec3 fdir = normalize(uTa - F); float cone = pow(clamp(dot(-L, fdir), 0.0, 1.0), 14.0);
+    vec3 fdir = normalize(uTa - F); float cone = pow(clamp(dot(-L, fdir), 0.0, 1.0), 26.0);
     float fall = 1.6 / (dist * dist) * (0.15 + 0.85 * cone);
     col = (alb * dif + vec3(sp)) * fall * sh;
     col += alb * vec3(0.012, 0.014, 0.02) * occ;
-    col *= mix(0.55, 1.0, occ);
+    col *= mix(0.3, 1.0, occ);
   }
   col = aces(col * uExp);
   col = pow(col, vec3(1.0 / 2.2));
@@ -275,7 +289,7 @@ void main() {
 }`;
   const VS = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }';
 
-  const CAM = { ro: [-0.5, 1.12, 0.98], ta: [0.03, 0.04, 0.36], up: [-0.3, 1, -0.9], foc: 1.5, exp: 1.0 };
+  const CAM = { ro: [-0.52, 1.34, 0.98], ta: [0.05, 0.05, 0.22], up: [-0.55, 1, -0.7], foc: 2.35, exp: 2.6 };
   window.SAM_CAM = CAM;
   window.renderSam3D = (W = 720, H = 720, cam = CAM) => {
     try {

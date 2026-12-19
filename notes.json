@@ -226,6 +226,17 @@
  "gore-lab": [
   {
    "date": "2026-12-19",
+   "title": "v70: three new maps, nastier gore sounds",
+   "items": [
+    "Three new maps: Mercy General hospital, the subway station and the meat packing plant.",
+    "New wet, crunchy gore sounds for cuts, stabs, smashes and breaking bones.",
+    "Snapping a neck now has its own sickening crack.",
+    "A cut-off head now has a torn neck under it, not a smooth ball.",
+    "Fixed bodies lying on their front or side showing the floor through their ribs."
+   ]
+  },
+  {
+   "date": "2026-12-19",
    "title": "v69.1: Quest app fix",
    "items": [
     "Fixed the Quest app getting stuck at the start: the intro no longer waits for sound that hasn't started yet."

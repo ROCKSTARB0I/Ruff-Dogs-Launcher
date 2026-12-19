@@ -1,6 +1,6 @@
 {
- "version": 1797713554,
- "generated": "2026-12-19T20:52:34Z",
+ "version": 1797715937,
+ "generated": "2026-12-19T21:32:17Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,9 +259,20 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "041b3c665c16d4accd1b276fe36c9ed5bbf45b55",
-   "updated": "2026-12-19T20:32:35Z",
+   "commit": "afbdb68c2ee9b1d7c349d0ecbcfa1ec8971026f4",
+   "updated": "2026-12-19T21:30:20Z",
    "notes": [
+    {
+     "date": "2026-12-19",
+     "title": "v70: three new maps, nastier gore sounds",
+     "items": [
+      "Three new maps: Mercy General hospital, the subway station and the meat packing plant.",
+      "New wet, crunchy gore sounds for cuts, stabs, smashes and breaking bones.",
+      "Snapping a neck now has its own sickening crack.",
+      "A cut-off head now has a torn neck under it, not a smooth ball.",
+      "Fixed bodies lying on their front or side showing the floor through their ribs."
+     ]
+    },
     {
      "date": "2026-12-19",
      "title": "v69.1: Quest app fix",
@@ -311,20 +322,11 @@
       "Your body is scaled to your real height, grips hold firmly, and you can reach things on the floor.",
       "Getting drunk is easier, faces come off a little easier, and DO NOT CLICK is now CHEATS with an infinite money option."
      ]
-    },
-    {
-     "date": "2026-12-14",
-     "title": "v64: fixes from playtesting",
-     "items": [
-      "Fixed people in the bar losing a leg and leaving their shoes on the floor when you looked at them from across the room.",
-      "Beating someone's face until it comes off now takes a proper beating instead of being nearly impossible (about a dozen good punches on the default gore setting; never on Medium).",
-      "Your wallet is now in your left breast pocket."
-     ]
     }
    ],
-   "news": "v69.1: Quest app fix",
-   "size": 139400804,
-   "files": 387,
+   "news": "v70: three new maps, nastier gore sounds",
+   "size": 139793074,
+   "files": 394,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
     "cover": "art/gore-lab/cover.jpg",
@@ -945,8 +947,8 @@
    ],
    "rating": "Mature 17+",
    "color": "#ff8fb8",
-   "commit": "66d12d2af13a564b3e3263ae65ad5b90551434f7",
-   "updated": "2026-12-19T20:52:34Z",
+   "commit": "82aa75d478ca5bc8cc07c933310dfa21bdccdd02",
+   "updated": "2026-12-19T21:32:17Z",
    "notes": [
     {
      "date": "2026-12-19",
@@ -960,7 +962,7 @@
     }
    ],
    "news": "New game: Billy Bobby",
-   "size": 2163035,
+   "size": 2220944,
    "files": 26,
    "web": "",
    "art": {

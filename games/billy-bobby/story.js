@@ -8,10 +8,10 @@ const DAYS = {
   1: { card: 'hello!', music: 'friends', face: 'billy', todo: [['feed', 'feed Billy'], ['catch', 'play catch'], ['bath', 'bath time'], ['talk', 'get to know him']] },
   2: { card: 'shopping day!', music: 'shopping', face: 'billy-happy', todo: [['shop', 'go shopping'], ['gift', 'give him a present'], ['seek', 'hide and seek'], ['feed', 'lunch']], page: 1 },
   3: { card: 'garden day', music: 'garden', face: 'billy', todo: [['garden', 'plant a flower'], ['photo', 'take a picture'], ['bath', 'bath time'], ['feed', 'feed Billy']], page: 2 },
-  4: { card: 'sick day', music: 'lullaby', face: 'billy-sick', todo: [['soup', 'make soup'], ['medicine', 'medicine'], ['book', 'read him a story'], ['feed', 'snack time']], page: 3 },
+  4: { card: 'sick day', music: 'sickday', face: 'billy-sick', todo: [['soup', 'make soup'], ['medicine', 'medicine'], ['book', 'read him a story'], ['feed', 'snack time']], page: 3 },
   5: { card: 'the rules', music: 'rules', face: 'billy', todo: [['truth', 'answer his questions'], ['behind', 'hide and seek'], ['present', 'his present for you'], ['bath', 'bath time'], ['feed', 'feed Billy']], page: 4 },
-  6: { card: "don't go", music: 'friends', face: 'billy', todo: [['sit', 'sit with him'], ['hide', 'hide'], ['bath', 'clean him'], ['feed', 'feed him']], page: 5 },
-  7: { card: 'forever', music: 'title', face: 'billy', todo: [] },
+  6: { card: "don't go", music: 'dontgo', face: 'billy', todo: [['sit', 'sit with him'], ['hide', 'hide'], ['bath', 'clean him'], ['feed', 'feed him']], page: 5 },
+  7: { card: 'forever', music: 'forever', face: 'billy', todo: [] },
 };
 const ACTICON = { feed: 'cookie', talk: 'talk', shop: 'bag', gift: 'gift', sleep: 'moon', catch: 'basket', bath: 'bath', seek: 'wardrobe', garden: 'sprout', photo: 'camera', soup: 'soup', medicine: 'medicine', book: 'book', truth: 'eye', behind: 'wardrobe', present: 'drawing', sit: 'candle', hide: 'box' };
 const ACTLABEL = { feed: 'feed', talk: 'talk', shop: 'shop', gift: 'give present', sleep: 'tuck in', catch: 'catch', bath: 'bath', seek: 'hide & seek', garden: 'garden', photo: 'photo', soup: 'cook soup', medicine: 'medicine', book: 'story time', truth: 'questions', behind: 'hide & seek', present: 'his present', sit: 'sit with him', hide: 'hide' };
@@ -577,6 +577,23 @@ function samPhoto(dead) {
 }
 /* Sam. a real flash photo isn't detailed, it's close, crooked, mostly dark, wet where the flash hits,
    a little blurred, and badly compressed. your eye does the rest. */
+// the cheap camera the 3D render goes through: tilted, a little shaken, flash hotspot, colour cast, grain, date
+function cheapCamera(src) {
+  const N = 600, c = document.createElement('canvas'); c.width = c.height = N; const o = c.getContext('2d');
+  let sd = 9127; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const put = (dx, dy, a, filt, op) => { o.save(); o.globalAlpha = a; if (filt) o.filter = filt; if (op) o.globalCompositeOperation = op; o.translate(N / 2 + dx, N / 2 + dy); o.rotate(-.06); o.scale(1.07, 1.07); o.drawImage(src, -N / 2, -N / 2, N, N); o.restore() };
+  o.fillStyle = '#000'; o.fillRect(0, 0, N, N);
+  put(0, 0, 1, 'blur(.6px) contrast(1.08) saturate(.9)'); put(2.2, 1, .12, 'blur(1.2px)');
+  put(-2, 0, .1, 'sepia(1) saturate(8) hue-rotate(-40deg)', 'screen'); put(2, 0, .07, 'sepia(1) saturate(8) hue-rotate(170deg)', 'screen');
+  const hs = o.createRadialGradient(N * .45, N * .4, N * .05, N * .45, N * .45, N * .78); hs.addColorStop(0, 'rgba(255,245,230,.07)'); hs.addColorStop(.5, 'rgba(0,0,0,0)'); hs.addColorStop(1, 'rgba(0,0,0,.7)'); o.fillStyle = hs; o.fillRect(0, 0, N, N);
+  const id = o.getImageData(0, 0, N, N), d = id.data;
+  for (let n = 0; n < d.length; n += 4) { const v = (Math.random() - .5) * 20; d[n] = clamp(d[n] * 1.03 + v + 2, 0, 255); d[n + 1] = clamp(d[n + 1] * .99 + v + 1, 0, 255); d[n + 2] = clamp(d[n + 2] * .92 + v * .8 + 3, 0, 255) }
+  o.putImageData(id, 0, 0);
+  for (let n = 0; n < 30; n++) { o.fillStyle = `rgba(${R() < .5 ? '230,220,200' : '0,0,0'},${.15 + R() * .3})`; o.fillRect(R() * N, R() * N, 1 + R() * 2, 1 + R() * 2) }
+  o.fillStyle = '#ff8c2a'; o.font = 'bold 22px "Courier New",monospace'; o.shadowColor = '#ff5a00'; o.shadowBlur = 6; o.fillText("'19  06  07", 385, 575); o.shadowBlur = 0;
+  return c;
+}
+
 function deadPhoto() {
   const W = 320, H = 320, mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c };
   let seed = 4471; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -585,6 +602,8 @@ function deadPhoto() {
   const tex = (w, h, base, spread, purple) => { const t = mk(w, h), q = t.getContext('2d'); q.fillStyle = base; q.fillRect(0, 0, w, h); const id = q.getImageData(0, 0, w, h), d = id.data; for (let n = 0; n < d.length; n += 4) { const v = (R() - .5) * spread; d[n] += v; d[n + 1] += v; d[n + 2] += v } q.putImageData(id, 0, 0); if (purple) for (let n = 0; n < purple; n++) { q.fillStyle = `rgba(90,60,${100 + R() * 40},${.08 + R() * .12})`; q.beginPath(); q.ellipse(R() * w, R() * h, 6 + R() * 20, 4 + R() * 14, R() * 3, 0, 7); q.fill() } return g.createPattern(t, 'repeat') };
   // a real 3D render of him (sam3d.js); the old painting is only for computers without WebGL
   const R3 = window.renderSam3D ? renderSam3D(720, 720) : null;
+  const WARP = R3 ? .07 : .32;
+  if (R3) return cheapCamera(R3);
   if (R3) { g.imageSmoothingQuality = 'high'; g.drawImage(R3, 0, 0, W, H) } else {
   // concrete
   g.fillStyle = tex(128, 128, '#1c1915', 26); g.fillRect(0, 0, W, H);
@@ -657,7 +676,7 @@ function deadPhoto() {
   // nothing in a real photo is a clean curve: warp every pixel with smooth noise
   { const src = g.getImageData(0, 0, W, H), dst = g.createImageData(W, H), A = src.data, B = dst.data;
     const nz = []; for (let n = 0; n < 6; n++) nz.push([R() * 6.28, .02 + R() * .05, .02 + R() * .05, 1 + R() * 2.2]);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let dx = 0, dy = 0; for (const [ph, fx, fy, am] of nz) { dx += Math.sin(x * fx + y * fy * .7 + ph) * am * .32; dy += Math.cos(y * fy + x * fx * .6 + ph * 1.3) * am * .32 }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let dx = 0, dy = 0; for (const [ph, fx, fy, am] of nz) { dx += Math.sin(x * fx + y * fy * .7 + ph) * am * WARP; dy += Math.cos(y * fy + x * fx * .6 + ph * 1.3) * am * WARP }
       const sx = clamp(Math.round(x + dx), 0, W - 1), sy = clamp(Math.round(y + dy), 0, H - 1), si = (sy * W + sx) * 4, di = (y * W + x) * 4; B[di] = A[si]; B[di + 1] = A[si + 1]; B[di + 2] = A[si + 2]; B[di + 3] = 255 }
     g.putImageData(dst, 0, 0) }
   if (!R3) {
@@ -792,6 +811,7 @@ async function behindYou() {
     $('hint').textContent = ['not here.', 'not here either.', 'not here.', '...'][n - 1] || '...';
     if (n === 2) SFX.breath(); if (n === 3) SFX.step(0); if (n >= 4) r();
   }));
+  Music.tapeStop(1.4); await wait(1500);
   stopMusic(); mini.style.transition = 'filter 3s'; mini.style.filter = 'brightness(.3)';
   await wait(1500); SFX.whisper(); $('hint').textContent = '...behind you.'; await wait(2600);
   await new Promise(r => { const b = document.createElement('button'); b.className = 'pill'; b.textContent = 'turn around'; b.style.cssText = 'position:absolute;left:50%;top:260px;transform:translateX(-50%)'; b.onclick = e => { e.stopPropagation(); r() }; mini.append(b) });
@@ -854,6 +874,7 @@ async function hideFromHim() {
     else { $('hint').textContent = 'not there.'; await wait(500) }
   }
   clearInterval(iv);
+  if (caught) Music.skip(9);
   if (caught) { spots[mine].insertAdjacentHTML('beforeend', `<img src="${IMG('billy')}" alt="">`); SFX.sting(); $('hint').textContent = 'FOUND YOU.'; await wait(1600) }
   closeMini(); playMusic(DAYS[save.day].music); done('hide');
   face('billy');
@@ -865,7 +886,7 @@ async function hideFromHim() {
 async function finale() {
   busy++; $('acts').innerHTML = ''; $('todo').innerHTML = '';
   if (!skipCardOnce) await dayCard(7); skipCardOnce = false;
-  face('billy'); playMusic('title', .92);
+  face('billy'); playMusic('forever', .92);
   await say("it's the last day, {name}.", { speed: 55 });
   await say("Sam's last day was Day 7 too.", { speed: 55 });
   if (save.pages.length >= 5) await say('you read Sam\'s notes. all of them. so you know.', { speed: 50 });
