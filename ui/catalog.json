@@ -1,6 +1,6 @@
 {
- "version": 1797710662,
- "generated": "2026-12-19T20:04:22Z",
+ "version": 1797710981,
+ "generated": "2026-12-19T20:09:41Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,9 +259,16 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "54ade9463b6918d2df68ff9c94eae03c3644ac2b",
-   "updated": "2026-12-19T20:02:17Z",
+   "commit": "e5e135de8aa8f05469f2932d69806ffaef526245",
+   "updated": "2026-12-19T20:08:11Z",
    "notes": [
+    {
+     "date": "2026-12-19",
+     "title": "v69: no dying in the tutorial",
+     "items": [
+      "You can't die in the tutorial any more: you still get hurt, but your health stops at 25 instead of reaching zero."
+     ]
+    },
     {
      "date": "2026-12-19",
      "title": "v68: a pause menu that fits, and a tutorial you can't get stuck in",
@@ -317,19 +324,10 @@
       "Better body physics: realistic choking that grips the neck, steadier throws, and people get back up.",
       "Smoother play: maps load faster, fewer hitches, and the game no longer uses more memory every time you change maps."
      ]
-    },
-    {
-     "date": "2026-11-30",
-     "title": "Realistic burning",
-     "items": [
-      "Fire now spreads across bodies in patches: skin reddens, blisters, splits open and chars to a cracked black crust.",
-      "Clothes scorch and burn through in holes, and embers glow in the cracks while a body is on fire.",
-      "New burned faces, and proper skeletons with a sculpted skull, ribs and spine."
-     ]
     }
    ],
-   "news": "v68: a pause menu that fits, and a tutorial you can't get stuck in",
-   "size": 139400037,
+   "news": "v69: no dying in the tutorial",
+   "size": 139400170,
    "files": 387,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {

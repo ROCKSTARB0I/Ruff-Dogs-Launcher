@@ -214,6 +214,13 @@
  "gore-lab": [
   {
    "date": "2026-12-19",
+   "title": "v69: no dying in the tutorial",
+   "items": [
+    "You can't die in the tutorial any more: you still get hurt, but your health stops at 25 instead of reaching zero."
+   ]
+  },
+  {
+   "date": "2026-12-19",
    "title": "v68: a pause menu that fits, and a tutorial you can't get stuck in",
    "items": [
     "The pause menu fits on the screen again: QUIT TO MAIN MENU and CHEATS were falling off the bottom.",
