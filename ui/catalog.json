@@ -1,6 +1,6 @@
 {
- "version": 1797710981,
- "generated": "2026-12-19T20:09:41Z",
+ "version": 1797712468,
+ "generated": "2026-12-19T20:34:28Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,9 +259,16 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "e5e135de8aa8f05469f2932d69806ffaef526245",
-   "updated": "2026-12-19T20:08:11Z",
+   "commit": "041b3c665c16d4accd1b276fe36c9ed5bbf45b55",
+   "updated": "2026-12-19T20:32:35Z",
    "notes": [
+    {
+     "date": "2026-12-19",
+     "title": "v69.1: Quest app fix",
+     "items": [
+      "Fixed the Quest app getting stuck at the start: the intro no longer waits for sound that hasn't started yet."
+     ]
+    },
     {
      "date": "2026-12-19",
      "title": "v69: no dying in the tutorial",
@@ -313,21 +320,10 @@
       "Beating someone's face until it comes off now takes a proper beating instead of being nearly impossible (about a dozen good punches on the default gore setting; never on Medium).",
       "Your wallet is now in your left breast pocket."
      ]
-    },
-    {
-     "date": "2026-12-14",
-     "title": "v63: the bar, manor guards, cellar and garage",
-     "items": [
-      "New map: a roadhouse bar with bikers, couples and townies, and a live rock band playing four original songs.",
-      "Ravenscourt Manor now has armed guards patrolling the whole estate, a wine cellar you can reach from inside or outside, and a garage of vintage cars.",
-      "Gore all over the body: stumps, guts, chest wounds, hand damage and blood pooling on the floor.",
-      "Better body physics: realistic choking that grips the neck, steadier throws, and people get back up.",
-      "Smoother play: maps load faster, fewer hitches, and the game no longer uses more memory every time you change maps."
-     ]
     }
    ],
-   "news": "v69: no dying in the tutorial",
-   "size": 139400170,
+   "news": "v69.1: Quest app fix",
+   "size": 139400804,
    "files": 387,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {

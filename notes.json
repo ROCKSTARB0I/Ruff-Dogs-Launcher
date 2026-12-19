@@ -214,6 +214,13 @@
  "gore-lab": [
   {
    "date": "2026-12-19",
+   "title": "v69.1: Quest app fix",
+   "items": [
+    "Fixed the Quest app getting stuck at the start: the intro no longer waits for sound that hasn't started yet."
+   ]
+  },
+  {
+   "date": "2026-12-19",
    "title": "v69: no dying in the tutorial",
    "items": [
     "You can't die in the tutorial any more: you still get hurt, but your health stops at 25 instead of reaching zero."
