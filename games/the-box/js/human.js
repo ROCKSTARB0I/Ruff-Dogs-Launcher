@@ -16,48 +16,119 @@ const LN = ['Walker', 'Novak', 'Reyes', 'Okafor', 'Hartley', 'Kim', 'Brennan', '
 const TOPC = ['#2b2f36', '#e8e6e1', '#7a1f24', '#2f4f7a', '#3f5d3a', '#8a8a86', '#c8a23a', '#16181c', '#5a3d6b', '#a94c2c', '#d9d3c4', '#35556b', '#6b2a3f'];
 const PANTC = { jeans: ['#2c3e5c', '#1f2a3d', '#3b4f6e', '#22252b', '#4a5b74'], chinos: ['#b59a6e', '#8a7a5c', '#5b5440', '#3a3f46'], joggers: ['#4a4c52', '#26282d', '#6b6d72', '#2a3446'],
   slacks: ['#26272b', '#3a3f46', '#4b4337', '#1d2230'], shorts: ['#b59a6e', '#2c3e5c', '#3a3a3a', '#6b6250', '#7a8a6a'], leggings: ['#141416', '#2a2a2e'], skirt: ['#1d1d22', '#7a1f24', '#2f4f7a', '#5a4b3a'], cargo: ['#5b5440', '#2f3b52', '#3a3a3a', '#6b5a3a'] };
-const SHOEC = { sneaker: ['#f1f1ee', '#151515', '#8a1d1d', '#2c2f36', '#c8c8c2'], boot: ['#3b2a1e', '#6b4a2c', '#1d1a17'], dress: ['#151515', '#3b2a1e', '#2a1c14'] };
+const SHOEC = { sneaker: ['#f1f1ee', '#151515', '#8a1d1d', '#2c2f36', '#c8c8c2'], boot: ['#3b2a1e', '#6b4a2c', '#1d1a17'], dress: ['#151515', '#3b2a1e', '#2a1c14'], sandal: ['#3b2a1e', '#5a3a22', '#141414'] };
 
+const CAMO = { wood: ['#4f5a3a', '#6b6a45', '#2f3324', '#7d7353'], desert: ['#c2a878', '#a88a5a', '#7a6545', '#dcc9a0'], urban: ['#6b6d70', '#3a3c40', '#9a9c9e', '#24262a'] };
+const BRIGHT = ['#d8262c', '#1f5fd8', '#f2c21a', '#1d9a55', '#f07a1a', '#7a2fd0', '#e8e8e4', '#141416', '#0fa3b8'];
+const DYE = ['#e0218a', '#2fd04a', '#2a7fff', '#ff3b1f', '#f4e04a', '#b04aff', '#f2f2ea'];
+const MALE = ['man', 'big', 'worker', 'suit'];
+const JOBS = ['worker', 'suit', 'doctor', 'cop', 'soldier', 'firefighter', 'chef', 'prisoner', 'mechanic', 'farmer', 'punk', 'athlete', 'tourist'];
 function look(kind) {
-  const fem = kind === 'woman' ? true : ['man', 'big', 'worker', 'suit'].includes(kind) ? false : chance(.5);
+  if (kind === 'random' && chance(.4)) kind = pick(JOBS);   // "Anyone" is sometimes someone with a job
+  const fem = kind === 'woman' ? true : MALE.includes(kind) ? false : chance(.5);
   const L = { kind, fem };
   L.height = fem ? rand(158, 177) : rand(168, 194);
-  L.build = kind === 'big' ? rand(1.24, 1.38) : rand(.9, 1.12);
-  L.belly = kind === 'big' ? rand(.8, 1.2) : Math.max(0, rand(-.6, .5));
+  L.build = kind === 'big' ? rand(1.24, 1.38) : kind === 'soldier' || kind === 'athlete' ? rand(1, 1.14) : rand(.9, 1.12);
+  L.belly = kind === 'big' ? rand(.8, 1.2) : kind === 'athlete' || kind === 'soldier' ? -.6 : kind === 'chef' || kind === 'tourist' ? rand(-.2, .9) : Math.max(0, rand(-.6, .5));
   L.skin = pick(SKIN).slice();
-  L.age = kind === 'elder' ? rand(68, 86) | 0 : rand(19, 57) | 0;
+  L.age = kind === 'elder' ? rand(68, 86) | 0 : kind === 'punk' || kind === 'athlete' || kind === 'soldier' ? rand(18, 34) | 0 : kind === 'tourist' || kind === 'farmer' ? rand(24, 72) | 0 : rand(19, 57) | 0;
   L.eye = pick(EYES);
   const dark = L.skin[0] < 175;
   L.hairC = L.age > 60 ? pick(GREY) : dark ? pick(HAIR.slice(0, 3)) : pick(HAIR);
   L.hair = fem ? pick(['long', 'bob', 'pony', 'bun', 'long', 'curly']) : pick(['short', 'short', 'side', 'buzz', 'curly', 'bald', 'short']);
+  if (dark && chance(.18)) L.hair = 'afro';
   if (L.age > 60 && !fem && chance(.55)) L.hair = 'bald';
   L.beard = !fem && chance(.42) ? pick(['stubble', 'full', 'goatee', 'mustache', 'stubble']) : null;
   L.brow = fem ? .8 : 1.15;
-  const o = L.o = { top: 'tee', topC: pick(TOPC), topC2: null, sleeve: 1, bot: 'jeans', botC: '#2c3e5c', shoe: 'sneaker', shoeC: '#f1f1ee', hat: null, tie: null };
+  // botC null: picked below from the trouser kind's colours
+  const o = L.o = { top: 'tee', topC: pick(TOPC), topC2: null, sleeve: 1, bot: 'jeans', botC: null, shoe: 'sneaker', shoeC: null, hat: null, tie: null };
   switch (kind) {
     case 'worker':
       o.top = 'vest'; o.topC = pick(['#e3ee3a', '#ff7a1a']); o.topC2 = pick(['#3a3f46', '#6a2a2a', '#2f4f7a', '#8a8a86']); o.sleeve = chance(.5) ? 1 : 2;
-      o.bot = 'cargo'; o.shoe = 'boot'; o.hat = 'hardhat'; o.hatC = pick(['#f2c21a', '#f0f0ec', '#e8571c', '#2f6fd8']); break;
+      o.bot = 'cargo'; o.shoe = 'boot'; o.hat = 'hardhat'; o.hatC = pick(['#f2c21a', '#f0f0ec', '#e8571c', '#2f6fd8']); if (chance(.4)) o.glove = '#c9a26a'; break;
     case 'suit':
       o.top = 'suit'; o.topC = pick(['#1d2230', '#2a2a2c', '#3b3f46', '#2b2118', '#24324a']); o.topC2 = pick(['#f2f2ee', '#dfe8f2']); o.tie = pick(['#7a1f24', '#1f3f7a', '#2b2b2b', '#5a3d6b', '#2f5a3a']);
-      o.sleeve = 2; o.bot = 'slacks'; o.botC = o.topC; o.shoe = 'dress'; break;
+      o.sleeve = 2; o.bot = 'slacks'; o.botC = o.topC; o.shoe = 'dress'; if (chance(.2)) o.glasses = 'specs'; break;
     case 'doctor':
       o.top = 'scrubs'; o.topC = pick(['#3a7d8c', '#4f6fa8', '#5a8a6a', '#2f5f7a']); o.sleeve = 1; o.bot = 'scrubs'; o.botC = o.topC; o.shoe = 'sneaker';
-      if (chance(.6)) o.coat = '#f1f2f0'; break;
+      if (chance(.6)) o.coat = '#f1f2f0'; if (chance(.3)) o.glasses = 'specs'; if (chance(.25)) o.glove = '#9ec3e6'; break;
     case 'elder':
       o.top = pick(['sweater', 'cardigan']); o.topC = pick(['#7a6a55', '#5a6b7a', '#8a5a4a', '#6b7a5a', '#a08f74']); o.topC2 = '#e8e4da'; o.sleeve = 2;
-      o.bot = 'slacks'; o.botC = pick(['#5b5440', '#4a4a4a', '#3a4250']); o.shoe = 'dress'; break;
+      o.bot = 'slacks'; o.botC = pick(['#5b5440', '#4a4a4a', '#3a4250']); o.shoe = 'dress'; if (chance(.6)) o.glasses = 'specs';
+      if (!fem && chance(.35)) { o.hat = 'flat'; o.hatC = pick(['#5a4a3a', '#4a4f55', '#6b5f4a']); } break;
+    case 'cop': {
+      const navy = pick(['#1c2640', '#232a36', '#1a1f2b']);
+      o.top = 'uniform'; o.topC = chance(.5) ? navy : pick(['#9db8d6', '#c9d6e3']); o.sleeve = chance(.55) ? 2 : 1; o.marks = 'badge';
+      if (o.topC !== navy && chance(.6)) o.tie = navy;
+      o.bot = 'slacks'; o.botC = navy; o.shoe = 'boot'; o.shoeC = '#141414'; o.duty = true;
+      o.hat = chance(.75) ? 'police' : null; o.hatC = navy; if (chance(.25)) o.glasses = 'shades'; break;
+    }
+    case 'soldier': {
+      const c = pick(Object.keys(CAMO));
+      o.top = 'fatigues'; o.topC = CAMO[c][0]; o.pat = 'camo'; o.patC = CAMO[c]; o.sleeve = 2;
+      o.bot = 'cargo'; o.botC = CAMO[c][0]; o.botPat = 'camo'; o.shoe = 'boot'; o.shoeC = c === 'desert' ? '#a8865a' : '#1d1a17';
+      o.hat = chance(.8) ? 'helmet' : 'beanie'; o.hatC = o.hat === 'helmet' ? CAMO[c][1] : CAMO[c][2];
+      if (chance(.5)) o.glove = '#26241f'; o.duty = true;
+      if (!fem) { L.hair = pick(['buzz', 'buzz', 'short', 'bald']); if (L.beard && chance(.6)) L.beard = 'stubble'; }
+      else L.hair = pick(['bun', 'pony']); break;
+    }
+    case 'firefighter':
+      o.top = 'turnout'; o.topC = pick(['#c9a64a', '#b89a56', '#2a2a2a']); o.marks = 'reflect'; o.sleeve = 2;
+      o.bot = 'turnout'; o.botC = o.topC; o.shoe = 'boot'; o.shoeC = '#141414';
+      o.hat = 'fire'; o.hatC = pick(['#c81e1e', '#f2c21a', '#1b1b1b', '#f0f0ec']); o.glove = '#6b4f2a'; break;
+    case 'chef':
+      o.top = 'chef'; o.topC = chance(.85) ? '#f4f4f0' : '#1d1d20'; o.topC2 = o.topC === '#f4f4f0' ? '#2a2a2a' : '#e8e8e4'; o.marks = 'buttons2'; o.sleeve = chance(.6) ? 2 : 1;
+      o.bot = 'slacks'; o.botC = '#2a2a2c'; if (chance(.6)) { o.botPat = 'check'; o.botC = '#e8e6e0'; } o.shoe = 'dress';
+      o.hat = chance(.75) ? 'toque' : null; o.hatC = '#f6f6f2'; o.apron = chance(.5) ? '#f2f2ee' : null; break;
+    case 'prisoner':
+      o.top = 'jumpsuit'; o.topC = pick(['#e8651c', '#ee7a22', '#d9561a']); o.sleeve = chance(.6) ? 1 : 2; o.marks = 'number'; o.num = String(rand(10000, 99999) | 0);
+      o.bot = 'jumpsuit'; o.botC = o.topC; o.shoe = 'sneaker'; o.shoeC = pick(['#f1f1ee', '#e4e0d4']);
+      if (!fem) L.hair = pick(['buzz', 'buzz', 'bald', 'short']); break;
+    case 'mechanic':
+      o.top = 'jumpsuit'; o.topC = pick(['#2f4f7a', '#3a3f46', '#5a4a3a', '#2d5a3a', '#7a1f24']); o.sleeve = chance(.5) ? 2 : 1; o.marks = 'patch';
+      o.bot = 'jumpsuit'; o.botC = o.topC; o.shoe = 'boot'; o.grime = true;
+      if (chance(.4)) { o.hat = 'cap'; o.hatC = pick(['#1d1d20', '#7a1f24', '#2f4f7a']); } if (chance(.3)) o.glove = '#1e1e1e'; break;
+    case 'farmer':
+      o.top = 'flannel'; o.topC = pick(['#8a2424', '#2f4f7a', '#3f5d3a', '#6a5a2a']); o.topC2 = '#1a1a1a'; o.sleeve = chance(.5) ? 2 : 1;
+      o.bot = 'jeans'; o.botC = pick(['#3b5a86', '#2c3e5c', '#4a5b74']); o.bib = true; o.shoe = 'boot';
+      if (chance(.65)) { o.hat = 'straw'; o.hatC = '#d8b86a'; } else if (chance(.5)) { o.hat = 'cap'; o.hatC = pick(['#3f5d3a', '#7a1f24', '#c8a23a']); } break;
+    case 'punk':
+      o.top = 'leather'; o.topC = '#151517'; o.topC2 = pick(['#e8e6e1', '#7a1f24', '#141416', '#c8c8c2']); o.sleeve = 2;
+      o.bot = chance(.7) ? 'jeans' : 'leggings'; o.botC = pick(['#141416', '#22252b', '#1f2a3d']); o.ripped = o.bot === 'jeans'; o.shoe = 'boot'; o.shoeC = '#141414';
+      L.hair = pick(['mohawk', 'mohawk', 'buzz', fem ? 'bob' : 'side']); L.dye = pick(DYE); if (L.hair !== 'mohawk' && chance(.6)) L.hairC = L.dye;
+      if (chance(.3)) o.glasses = 'shades'; break;
+    case 'athlete':
+      o.top = pick(['jersey', 'jersey', 'tank']); o.topC = pick(BRIGHT); o.topC2 = pick(BRIGHT.filter(c => c !== o.topC)); o.sleeve = o.top === 'tank' ? 0 : 1;
+      o.marks = 'number'; o.num = String(rand(1, 99) | 0); o.bot = 'shorts'; o.botC = pick(['#141416', o.topC, '#e8e8e4']); o.stripe = o.topC2;
+      o.shoe = 'sneaker'; o.shoeC = pick(BRIGHT); if (chance(.45)) { o.hat = 'headband'; o.hatC = o.topC2; }
+      if (!fem) L.hair = pick(['buzz', 'short', 'short', 'bald', 'curly']); else L.hair = pick(['pony', 'bun', 'pony']); break;
+    case 'tourist':
+      o.top = 'hawaiian'; o.topC = pick(['#1f8ab8', '#e0473a', '#f0b429', '#2da36a', '#f2efe6']); o.pat = 'floral'; o.sleeve = 1;
+      o.patC = pick([['#f7f3e8', '#f2c21a', '#e0218a'], ['#1d6b3a', '#f7f3e8', '#ff8a3a'], ['#d8262c', '#f7f3e8', '#2a7fff']]);
+      o.bot = 'shorts'; o.botC = pick(['#c9b28a', '#b59a6e', '#e8e2d2', '#7a8a6a']); o.shoe = 'sandal'; o.shoeC = '#5a3a22';
+      if (chance(.7)) { o.hat = pick(['sunhat', 'cap', 'straw']); o.hatC = o.hat === 'straw' ? '#d8b86a' : pick(['#f2efe6', '#2f4f7a', '#c8a23a', '#d8262c']); }
+      if (chance(.6)) o.glasses = 'shades'; break;
     default:
-      o.top = pick(['tee', 'tee', 'long', 'hoodie', 'tank', 'polo', 'sweater', 'jacket', 'flannel']);
-      o.sleeve = o.top === 'tank' ? 0 : ['tee', 'polo'].includes(o.top) ? 1 : 2;
+      o.top = pick(['tee', 'tee', 'long', 'hoodie', 'tank', 'polo', 'sweater', 'jacket', 'flannel', 'track', 'hawaiian', 'leather', 'tee', 'hoodie'].concat(fem ? ['dress', 'dress'] : []));
+      o.sleeve = o.top === 'tank' ? 0 : ['tee', 'polo', 'hawaiian'].includes(o.top) ? 1 : o.top === 'dress' ? pick([0, 1]) : 2;
       if (o.top === 'jacket') { o.topC = pick(['#2a2622', '#3b2a1e', '#2c3e5c', '#4a5a3a', '#1a1a1c']); o.topC2 = pick(TOPC); }
       if (o.top === 'flannel') { o.topC = pick(['#8a2424', '#2f4f7a', '#3f5d3a', '#6a5a2a']); o.topC2 = '#1a1a1a'; }
       if (o.top === 'hoodie') o.topC2 = '#e8e6e1';
-      o.bot = fem ? pick(['jeans', 'jeans', 'skirt', 'leggings', 'shorts', 'slacks']) : pick(['jeans', 'jeans', 'chinos', 'joggers', 'shorts', 'jeans']);
-      o.shoe = pick(['sneaker', 'sneaker', 'boot', 'dress']);
+      if (o.top === 'track') { o.topC = pick(['#1d2a5a', '#141416', '#7a1f24', '#1d6b3a', '#5a3d6b']); o.stripe = pick(['#f2f2ee', '#f2c21a']); }
+      if (o.top === 'hawaiian') { o.topC = pick(['#1f8ab8', '#e0473a', '#f0b429', '#2da36a']); o.pat = 'floral'; o.patC = ['#f7f3e8', '#f2c21a', '#e0218a']; }
+      if (o.top === 'leather') { o.topC = pick(['#151517', '#3b2418', '#2a1c14']); o.topC2 = pick(TOPC); }
+      if (o.top === 'dress') { o.topC = pick(['#7a1f24', '#1d1d22', '#2f4f7a', '#3f5d3a', '#c8a23a', '#d97a9a', '#e8e6e1', '#5a3d6b']); o.bot = 'skirt'; o.botC = o.topC; o.skirtL = rand(36, 52); }
+      else if (o.top === 'track') { o.bot = 'joggers'; o.botC = o.topC; }
+      else o.bot = fem ? pick(['jeans', 'jeans', 'skirt', 'leggings', 'shorts', 'slacks']) : pick(['jeans', 'jeans', 'chinos', 'joggers', 'shorts', 'jeans', 'cargo']);
+      o.shoe = o.bot === 'shorts' && chance(.3) ? 'sandal' : pick(['sneaker', 'sneaker', 'boot', 'dress']);
+      if (o.shoe === 'sandal') o.shoeC = '#3b2a1e';
+      if (chance(.14)) { o.hat = 'cap'; o.hatC = pick(TOPC); } else if (chance(.08)) { o.hat = 'beanie'; o.hatC = pick(TOPC); }
+      if (chance(.15)) o.glasses = chance(.3) ? 'shades' : 'specs';
+      if (chance(.04)) { L.hair = 'mohawk'; L.dye = pick(DYE); }
   }
-  if (!PANTC[o.bot]) { /* scrubs */ } else if (kind !== 'suit') o.botC = pick(PANTC[o.bot]);
-  o.shoeC = pick(SHOEC[o.shoe]);
+  if (o.hat && ['afro', 'mohawk'].includes(L.hair)) o.hat = null;
+  if (!o.botC) o.botC = pick(PANTC[o.bot] || ['#2c3e5c']);
+  if (!o.shoeC) o.shoeC = pick(SHOEC[o.shoe]);
   L.name = (fem ? pick(FN) : pick(MN)) + ' ' + pick(LN);
   return L;
 }

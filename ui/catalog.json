@@ -1,6 +1,6 @@
 {
- "version": 1797644708,
- "generated": "2026-12-19T01:45:08Z",
+ "version": 1797645823,
+ "generated": "2026-12-19T02:03:43Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,16 +259,31 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "f390d2244aa3a8f3f316df3b4d20ece4cfba305a",
-   "updated": "2026-12-15T00:30:33Z",
+   "commit": "5a44ada9f38a8c37ffd8083a52d628b017b26b3c",
+   "updated": "2026-12-19T02:02:54Z",
    "notes": [
     {
-     "date": "2026-12-15",
+     "date": "2026-12-19",
      "title": "Update",
      "items": [
-      "V64 live",
-      "Bar crowd legs fixed at a distance, faces come off easier, wallet in the left breast pocket",
-      "Maps (version tags)"
+      "V65 live",
+      "Phone, card, real bills, hotel, grips, cheats",
+      "Hotel map, bar and map updates",
+      "Hotel map, bill images"
+     ]
+    },
+    {
+     "date": "2026-12-18",
+     "title": "v65: the hotel, phone, card and real money",
+     "items": [
+      "New map: THE ALDERMERE, a 20-floor hotel with a basement garage, lobby, restaurant, ballroom, pool and spa, every guest floor different, a penthouse and a rooftop helipad. Ride the lift between floors.",
+      "Suite 1313 hides two armed criminals with cash, drugs and a table of pipe bombs that go off in a chain.",
+      "A phone in your right breast pocket: take real photos into its photo library, install apps, play WORM and EYEBALL FLAP, and search in the browser.",
+      "Pay by credit card or phone: tap it on the card reader at the bar.",
+      "Real-looking bills from $1 to $100, pinched between your thumb and finger.",
+      "The bar menu is a real paper menu, and you pay from your wallet with change going back in.",
+      "Your body is scaled to your real height, grips hold firmly, and you can reach things on the floor.",
+      "Getting drunk is easier, faces come off a little easier, and DO NOT CLICK is now CHEATS with an infinite money option."
      ]
     },
     {
@@ -309,21 +324,11 @@
       "Blood soaks into skin and clothes around wounds and slowly spreads.",
       "Severed limbs end in torn flesh and broken bone, and gibs are ragged chunks of meat."
      ]
-    },
-    {
-     "date": "2026-10-31",
-     "title": "New sounds and better faces",
-     "items": [
-      "Realistic weapon, impact and punch sounds.",
-      "More realistic dummies with sculpted noses.",
-      "New explosions.",
-      "Fixed the choke grab on necks."
-     ]
     }
    ],
-   "news": "V64 live",
-   "size": 136918527,
-   "files": 370,
+   "news": "V65 live",
+   "size": 138535018,
+   "files": 383,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
     "cover": "art/gore-lab/cover.jpg",
@@ -943,8 +948,8 @@
    ],
    "rating": "Mature 17+",
    "color": "#e0352b",
-   "commit": "dfff8606ba5f58f493d0b255f94808cb2b192c13",
-   "updated": "2026-12-19T01:45:08Z",
+   "commit": "6e2864fd7bab252a0a68bd3341e69dc7b45dd22e",
+   "updated": "2026-12-19T02:03:43Z",
    "notes": [
     {
      "date": "2026-12-18",
@@ -959,7 +964,7 @@
     }
    ],
    "news": "New game: THE BOX",
-   "size": 236447,
+   "size": 243762,
    "files": 7,
    "web": "",
    "art": {

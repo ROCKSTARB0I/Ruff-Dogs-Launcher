@@ -1,12 +1,12 @@
 {
 "id":"the-box",
-"commit":"dfff8606ba5f58f493d0b255f94808cb2b192c13",
+"commit":"6e2864fd7bab252a0a68bd3341e69dc7b45dd22e",
 "base":"https://raw.githubusercontent.com/ROCKSTARB0I/Ruff-Dogs-Launcher/main/games/the-box/",
 "files":{
 "index.html":"e9313cded9ff2ed27b33e910226a9b13112f9fa8",
 "js/core.js":"c39827ec12e75de533a914fa1744a331455e0709",
 "js/fx.js":"923006a690ed13bd0d1e4ef9d9cb3f93f60ee18c",
-"js/human.js":"dd4c5aa0a8ef29c936df59e98d2a8b2fc1411641",
+"js/human.js":"98afbe0bf2628def664da5817d74f84607756bf2",
 "js/main.js":"192ebb7a8b9a22b3e5d4e3c262f3dfc39b13d28e",
 "js/props.js":"d443eb8dc91560c774e95d88b3cf1d5c08d732e5",
 "js/render.js":"1e565157c79768c2b20eaf903f2ae67532b87146"
@@ -15,7 +15,7 @@
 "index.html":16145,
 "js/core.js":16373,
 "js/fx.js":30172,
-"js/human.js":33097,
+"js/human.js":40412,
 "js/main.js":47818,
 "js/props.js":21321,
 "js/render.js":71521
