@@ -226,6 +226,7 @@ function collide() {
       if (C.y0 > A.y1 || C.y1 < A.y0) continue;
       if (A.body === C.body && A.group === C.group) continue;
       if (A.ghost || C.ghost) continue;
+      if ((A.sinks && C.kind === 'flesh') || (C.sinks && A.kind === 'flesh')) continue;   // a running chainsaw goes in
       pair(A, C);
     }
   }

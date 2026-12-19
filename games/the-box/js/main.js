@@ -107,9 +107,9 @@ const TOOLS = [
 ];
 const CATS = [
   { id: 'people', name: 'People', ic: 'people', items: [['random', 'Anyone'], ['man', 'Man'], ['woman', 'Woman'], ['big', 'Heavyset'], ['worker', 'Builder'], ['suit', 'Businessman'], ['doctor', 'Doctor'], ['elder', 'Pensioner']] },
-  { id: 'guns', name: 'Guns', ic: 'guns', items: [['pistol', 'Pistol'], ['rifle', 'Assault rifle'], ['shotgun', 'Shotgun'], ['hunting', 'Hunting rifle']] },
-  { id: 'melee', name: 'Melee', ic: 'melee', items: [['knife', 'Kitchen knife'], ['katana', 'Katana'], ['axe', 'Fire axe'], ['bat', 'Baseball bat'], ['sledge', 'Sledgehammer']] },
-  { id: 'boom', name: 'Explosive', ic: 'explosives', items: [['grenade', 'Grenade'], ['barrel', 'Explosive barrel']] },
+  { id: 'guns', name: 'Guns', ic: 'guns', items: [['pistol', 'Pistol'], ['revolver', 'Revolver'], ['smg', 'SMG'], ['rifle', 'Assault rifle'], ['shotgun', 'Shotgun'], ['hunting', 'Hunting rifle'], ['minigun', 'Minigun'], ['flamer', 'Flamethrower']] },
+  { id: 'melee', name: 'Melee', ic: 'melee', items: [['knife', 'Kitchen knife'], ['machete', 'Machete'], ['katana', 'Katana'], ['axe', 'Fire axe'], ['bat', 'Baseball bat'], ['crowbar', 'Crowbar'], ['sledge', 'Sledgehammer'], ['chainsaw', 'Chainsaw']] },
+  { id: 'boom', name: 'Explosive', ic: 'explosives', items: [['grenade', 'Grenade'], ['rpg', 'Rocket launcher'], ['barrel', 'Explosive barrel']] },
   { id: 'things', name: 'Objects', ic: 'things', items: [['crate', 'Wooden crate'], ['ball', 'Steel ball'], ['anvil', 'Anvil'], ['block', 'Concrete block'], ['plank', 'Plank'], ['spikes', 'Spike bed']] },
 ];
 const PEOPLE = new Set(CATS[0].items.map(i => i[0]));
@@ -118,7 +118,10 @@ const PEOPLE = new Set(CATS[0].items.map(i => i[0]));
 const HOLD = {
   pistol: { u: .14, gy: 7, use: 'fire' }, rifle: { u: .34, gy: 10, use: 'fire' }, shotgun: { u: .14, gy: 5, use: 'fire' }, hunting: { u: .17, gy: 6, use: 'fire' },
   knife: { u: .17, gy: 0, use: 'stab' }, katana: { u: .12, gy: 0, use: 'slash', k: 1.25 }, axe: { u: .12, gy: 0, use: 'chop', k: 1.2 }, bat: { u: .12, gy: 0, use: 'chop', k: 1.3 },
-  sledge: { u: .1, gy: 0, use: 'chop', k: 1.05 }, grenade: { u: 0, gy: 0, use: 'throw' },
+  sledge: { u: .1, gy: 0, use: 'chop', k: 1.05 },
+  revolver: { u: .1, gy: 7, use: 'fire' }, smg: { u: .17, gy: 8, use: 'fire' }, minigun: { u: .21, gy: 12, use: 'fire' }, rpg: { u: .38, gy: 10, use: 'fire' },
+  flamer: { u: .24, gy: 8, use: 'fire' }, machete: { u: .12, gy: 0, use: 'slash', k: 1.35 }, crowbar: { u: .12, gy: 0, use: 'chop', k: 1.3 },
+  chainsaw: { u: .14, gy: -9, use: 'run' }, grenade: { u: 0, gy: 0, use: 'throw' },
 };
 
 // ---------- spawning ----------
@@ -214,7 +217,11 @@ function driveHand() {
   if (b.removed || !b.segs[0] || b.segs[0].gone) { S.hand = null; updateUI(); return; }
   const s = b.segs[0], a = s.a, c = s.b, T = handTarget();
   if (a === c) { steer(a, T.x, T.y); return; }
-  const ang = handAngle(), u = HOLD[b.prop].u;
+  // turn toward the angle you want at an arm's pace, and over the top: a flip never drives the weapon through the floor
+  const want = handAngle(), cur = Math.atan2(c.y - a.y, c.x - a.x), u = HOLD[b.prop].u;
+  let d = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+  if (Math.abs(d) > 2.2 && Math.sin(cur + d / 2) > 0) d -= Math.sign(d) * Math.PI * 2;
+  const ang = cur + clamp(d, -.15, .15);
   const len = Math.hypot(c.x - a.x, c.y - a.y) || 1, dx = Math.cos(ang), dy = Math.sin(ang);
   // a swing whips the far end round faster than the hand itself can move
   const fast = h.swing ? (h.swing.k || 1.6) : h.thrust ? 2.2 : 1, hf = h.thrust ? 2.2 : 1.3;
@@ -229,6 +236,7 @@ function handTick(dt) {
   if (h.aimFrom && Math.hypot(S.mouse.x - h.aimFrom.x, S.mouse.y - h.aimFrom.y) > 12) S.ang = Math.atan2(S.mouse.y - h.aimFrom.y, S.mouse.x - h.aimFrom.x);
   const b = h.body;
   if (b.gun && b.gun.auto && S.mouse.down && !S.placing) shootHand();
+  if (b.saw && (S.mouse.down || keys.f) && !S.placing) b.saw.run = Math.max(b.saw.run, .12);
 }
 function shootHand() {
   const b = S.hand.body;
@@ -244,27 +252,29 @@ function takeInHand(key, existing) {
     const x = clamp(m.x || W / 2, 30, W - 30), y = clamp(m.y || H / 2, 30, H - 30);
     b = B.makeProp(key, x, y, S.ang); B.addBody(b); B.sfx('spawn', .5, x);
   }
-  for (const p of b.parts) if (p.pin) B.pin(p, false);
+  for (const p of b.parts) { if (p.pin) B.pin(p, false); if (p.fr0 == null) p.fr0 = p.fr; p.fr = 0; }   // the hand lifts it: no dragging along the floor
   if (S.drag && S.drag.seg.body === b) S.drag = null;
   S.hand = { body: b, key: b.prop, recoil: 0, swing: null, thrust: null, aimFrom: null, fromWorld: !!existing };
   updateUI();
 }
 function putAway() { const h = S.hand; if (!h) return; if (h.fromWorld) { dropHand(); return; } S.hand = null; if (!h.body.removed) B.removeBody(h.body); updateUI(); }
+function letGo(b) { for (const p of b.parts) if (p.fr0 != null) { p.fr = p.fr0; p.fr0 = null; } if (b.saw) b.segs[0].sinks = false; }
 function dropHand() {
   const h = S.hand; if (!h) return;
-  S.hand = null;
+  S.hand = null; letGo(h.body);
   // it keeps the speed the hand gave it, so a flick throws it
   B.sfx('swish', .4, h.body.parts[0].x); updateUI();
 }
 function useHand() {
   const h = S.hand, b = h.body, how = HOLD[b.prop].use;
   if (how === 'fire') { shootHand(); return; }
+  if (how === 'run') { b.saw.run = Math.max(b.saw.run, .3); return; }
   if (how === 'throw') {
     if (!b.fuse) { B.activate(b); updateUI(); return; }
     // second click: let it fly
     const p = b.parts[0], vx = (p.x - p.px) / B.h, vy = (p.y - p.py) / B.h, sp = Math.hypot(vx, vy);
     const f = faceOf(S.ang), tx = sp > 350 ? vx * 1.4 : f * 900, ty = sp > 350 ? vy * 1.4 : -520;
-    p.px = p.x - tx * B.h; p.py = p.y - ty * B.h; S.hand = null; B.sfx('swish', .6, p.x); updateUI(); return;
+    p.px = p.x - tx * B.h; p.py = p.y - ty * B.h; S.hand = null; letGo(b); B.sfx('swish', .6, p.x); updateUI(); return;
   }
   if (h.swing || h.thrust) return;
   b.stroke = ++strokes;
@@ -428,7 +438,8 @@ function follow(b) { cam.follow = b; if (cam.tz < 1.8) cam.tz = 2.2; updateUI();
 
 // ---------- right-click menu ----------
 function actName(b) {
-  if (b.gun) return 'Fire';
+  if (b.gun) return b.gun.rocket ? 'Fire a rocket' : b.gun.flame ? 'Fire it' : 'Fire';
+  if (b.saw) return 'Start it';
   if (b.prop === 'grenade') return b.fuse ? null : 'Pull the pin';
   if (b.explosive) return b.boom ? null : 'Set it off';
   return null;
@@ -574,7 +585,7 @@ function hint() {
   if (S.placing) t = `Click in the box to place: ${CATS.flatMap(c => c.items).find(i => i[0] === S.placing)[1]}. Shift-click for more · right-click or Esc to cancel.`;
   else if (S.hand) {
     const b = S.hand.body, n = b.name.toLowerCase(), use = HOLD[b.prop].use;
-    const what = use === 'fire' ? `click to fire${b.gun.auto ? ' (hold for full auto)' : ''}` : use === 'throw' ? (b.fuse ? 'click again to throw it!' : 'click to pull the pin') : use === 'stab' ? 'click to stab, or swing it fast' : 'click to swing, or swing it fast';
+    const what = use === 'fire' ? (b.gun.spin ? 'hold to spin up and fire' : b.gun.flame ? 'hold to spray fire' : b.gun.rocket ? 'click to fire a rocket' : `click to fire${b.gun.auto ? ' (hold for full auto)' : ''}`) : use === 'run' ? 'hold to run the chain, then push it into someone' : use === 'throw' ? (b.fuse ? 'click again to throw it!' : 'click to pull the pin') : use === 'stab' ? 'click to stab, or swing it fast' : 'click to swing, or swing it fast';
     t = `${b.name} in your hand: ${what} · right-drag to aim · wheel/Q/E turn, R flip · G drop · Esc put away`;
   }
   else if (h && h.gun) t = `Holding the ${h.name.toLowerCase()}: F or right-click to fire${h.gun.auto ? ' (hold for full auto)' : ''} · wheel or Q/E to aim, R to turn around.`;
@@ -586,7 +597,7 @@ function hint() {
   cv.className = S.hand && !S.placing && !(S.pan && S.pan.moved > 4) ? 'none' : S.pan && S.pan.moved > 4 ? 'pan' : S.tool === 'hand' && !S.placing ? (S.drag ? 'grabbing' : B.segAt(S.mouse.x, S.mouse.y, 8) ? 'grab' : '') : '';
 }
 const STATUS = b => !b.alive ? 'Dead' : !b.conscious ? 'Unconscious' : b.pain > 45 ? 'In agony' : b.mode === 'stand' ? 'Standing' : b.stun > 0 ? 'Stunned' : 'Down';
-const CAUSE = { head: 'head destroyed', brain: 'fatal head injury', decapitated: 'decapitated', 'cut in half': 'cut in half', 'torn apart': 'torn apart', heart: 'chest trauma', organs: 'internal injuries', 'blood loss': 'bled out' };
+const CAUSE = { head: 'head destroyed', brain: 'fatal head injury', decapitated: 'decapitated', 'cut in half': 'cut in half', 'torn apart': 'torn apart', heart: 'chest trauma', organs: 'internal injuries', 'blood loss': 'bled out', burned: 'burned to death' };
 let infoT = 0;
 function info(dt) {
   infoT -= dt; if (infoT > 0) return; infoT = .15;
@@ -623,7 +634,7 @@ let acc = 0, last = performance.now(), fireHeld = 0;
 function tick() {
   B.step();
   B.applyHits();
-  for (const b of world.bodies.slice()) { if (b.type === 'human') B.updateHuman(b, B.DT); else B.updateProp(b, B.DT); }
+  for (const b of world.bodies.slice()) { if (b.type === 'human') { B.updateHuman(b, B.DT); B.updateBurning(b, B.DT); } else B.updateProp(b, B.DT); }
   B.updateFx(B.DT);
   // automatic fire while F or the right button is held
   handTick(B.DT);

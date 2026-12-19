@@ -143,6 +143,8 @@ B.flash = (x, y, r, life = .06) => fx.push({ k: 'flash', x, y, r, t: 0, life });
 B.tracer = (x1, y1, x2, y2) => fx.push({ k: 'tracer', x: x1, y: y1, x2, y2, t: 0, life: .07 });
 B.casing = (x, y, vx, vy, big) => fx.push({ k: 'shell', x, y, vx, vy, a: rand(0, 6), va: rand(-30, 30), t: 0, life: 8, big, clinked: 0 });
 B.flames = (x, y, n = 6, s = 1) => { for (let i = 0; i < n; i++) fx.push({ k: 'fire', x: x + rand(-20, 20) * s, y: y + rand(-20, 20) * s, vx: rand(-100, 100) * s, vy: rand(-220, -40) * s, r: rand(14, 34) * s, t: 0, life: rand(.25, .6) }); };
+// burning fuel from the flamethrower: it slows, rises, spreads along the floor and burns what it touches
+B.flameJet = (x, y, vx, vy, src) => fx.push({ k: 'flame', x, y, vx, vy, r: 3, t: 0, life: rand(.42, .6), src, hits: 0, n: 0, seed: Math.random() });
 function updFx(dt) {
   for (let i = fx.length - 1; i >= 0; i--) {
     const f = fx[i]; f.t += dt;
@@ -151,6 +153,17 @@ function updFx(dt) {
     else if (f.k === 'smoke') { f.x += f.vx * dt; f.y += f.vy * dt; f.r += dt * 14; f.vx *= .99; }
     else if (f.k === 'dust') { f.vy += 500 * dt; f.x += f.vx * dt; f.y += f.vy * dt; }
     else if (f.k === 'fire') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy -= 200 * dt; }
+    else if (f.k === 'flame') {
+      const drag = 1 - 2.2 * dt; f.vx *= drag; f.vy = f.vy * drag - 300 * dt;
+      f.x += f.vx * dt; f.y += f.vy * dt; f.r = 3 + 30 * Math.pow(f.t / f.life, .7);
+      if (f.y > H - 5) { f.y = H - 5; f.vy = -Math.abs(f.vy) * .15; f.vx *= 1.04; }
+      if (f.x < 4 || f.x > W - 4) { f.x = clamp(f.x, 4, W - 4); f.vx *= -.2; }
+      if (f.t > .02 && f.hits < 3 && (f.n++ & 1) === 0) {
+        const hit = B.segAt(f.x, f.y, f.r * .3, g => g.body !== f.src);
+        if (hit) { B.burnAt(hit.seg, f.x, f.y); f.hits++; f.vx *= .35; f.vy *= .35; }
+      }
+      if (f.t > f.life * .75 && Math.random() < .03) B.smoke(f.x + rand(-6, 6), f.y - f.r * .9, 1, 6, .55);
+    }
     else if (f.k === 'shell') {
       f.vy += B.GRAV * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.va * dt;
       if (f.y > H - 1.5) { f.y = H - 1.5; if (f.vy > 120 && f.clinked < 3) { B.sfx('shell', .25, f.x); f.clinked++; } f.vy *= -.35; f.vx *= .6; f.va *= .6; }
@@ -252,6 +265,16 @@ B.drawFx = ctx => {
     else if (f.k === 'smoke') { const c = f.dark ? 40 : 150; ctx.fillStyle = `rgba(${c},${c},${c + 4},${.35 * k})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
     else if (f.k === 'dust') { ctx.fillStyle = `rgba(150,148,140,${k})`; ctx.fillRect(f.x, f.y, f.r, f.r); }
     else if (f.k === 'flash') { const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); g.addColorStop(0, `rgba(255,250,220,${k})`); g.addColorStop(.3, `rgba(255,200,90,${.8 * k})`); g.addColorStop(1, 'rgba(255,120,30,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+    else if (f.k === 'flame') {
+      const a = f.t / f.life, r = f.r;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+      if (a < .15) { g.addColorStop(0, `rgba(190,215,255,${.9 * k})`); g.addColorStop(.5, `rgba(110,150,255,${.45 * k})`); }
+      else { g.addColorStop(0, `rgba(255,${235 - a * 90 | 0},${150 - a * 130 | 0},${.85 * k})`); g.addColorStop(.45, `rgba(255,${120 - a * 60 | 0},20,${.55 * k})`); }
+      g.addColorStop(1, 'rgba(120,20,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(f.x, f.y, r * (1 + .3 * Math.sin(f.seed * 9 + f.t * 30)), r * .85, 0, 0, 7); ctx.fill();
+      ctx.restore();
+    }
     else if (f.k === 'fire') { const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); g.addColorStop(0, `rgba(255,240,180,${k})`); g.addColorStop(.4, `rgba(255,140,40,${.7 * k})`); g.addColorStop(1, 'rgba(120,30,10,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
     else if (f.k === 'tracer') { ctx.strokeStyle = `rgba(255,236,170,${.7 * k})`; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x2, f.y2); ctx.stroke(); }
     else if (f.k === 'shell') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.fillStyle = '#c9a046'; ctx.fillRect(-1.6, -.8, f.big ? 5 : 3.2, f.big ? 1.6 : 1.3); ctx.restore(); }
@@ -321,6 +344,15 @@ B.sfx = (name, vol = 1, x = null, o = {}) => {
     case 'rifle': { const d = out(x, .9); nz(d, t, .26, 'bandpass', 3200, 600, .7, 1.2 * vol); tone(d, t, .12, 'sine', 140, 40, 1 * vol); nz(d, t, .04, 'highpass', 6000, 4000, .7, .7 * vol); break; }
     case 'shotgun': { const d = out(x, 1); nz(d, t, .45, 'lowpass', 2400, 200, .7, 1.4 * vol); tone(d, t, .22, 'sine', 110, 35, 1.2 * vol); break; }
     case 'hunting': { const d = out(x, 1.1); nz(d, t, .5, 'bandpass', 2200, 300, .6, 1.5 * vol); tone(d, t, .25, 'sine', 120, 30, 1.3 * vol); nz(d, t, .06, 'highpass', 6000, 4000, .7, .8 * vol); break; }
+    case 'revolver': { const d = out(x, 1); nz(d, t, .34, 'bandpass', 2000, 300, .7, 1.4 * vol); tone(d, t, .2, 'sine', 120, 35, 1.2 * vol); nz(d, t, .05, 'highpass', 5500, 3500, .7, .7 * vol); break; }
+    case 'smg': { const d = out(x, .7); nz(d, t, .13, 'bandpass', 3400, 900, .8, .9 * vol); tone(d, t, .07, 'sine', 180, 60, .6 * vol); break; }
+    case 'minigun': { const d = out(x, .6); nz(d, t, .09, 'bandpass', 2800, 1100, .9, .85 * vol); tone(d, t, .05, 'sine', 150, 70, .55 * vol); break; }
+    case 'whir': { const d = out(x, .2), p = o.p ?? 1; tone(d, t, .1, 'sawtooth', 50 + p * 130, 52 + p * 135, .05 * vol, .01); tone(d, t, .1, 'sine', 380 + p * 700, 390 + p * 720, .045 * vol, .01); break; }
+    case 'rocket': { const d = out(x, 1); nz(d, t, .9, 'bandpass', 600, 2600, 1.2, 1.1 * vol, .01); nz(d, t, .25, 'lowpass', 1500, 200, .7, 1 * vol); tone(d, t, .3, 'sine', 90, 40, .8 * vol); break; }
+    case 'flame': { const d = out(x, .4); nz(d, t, .2, 'lowpass', 700, 500, .8, .6 * vol, .03); nz(d, t, .18, 'bandpass', 2400, 1800, 2, .16 * vol, .03); break; }
+    case 'fire': { const d = out(x, .3); for (let i = 0; i < 3; i++) nz(d, t + rand(0, .2), .02, 'highpass', 3000, 2500, 1, .22 * vol); nz(d, t, .3, 'lowpass', 400, 300, 1, .22 * vol, .05); break; }
+    case 'saw': { const d = out(x, .2); tone(d, t, .1, 'sawtooth', 95, 100, .14 * vol, .005); tone(d, t, .1, 'square', 190, 200, .04 * vol, .005); nz(d, t, .09, 'bandpass', 1800, 1800, 3, .07 * vol, .005); break; }
+    case 'grind': { const d = out(x, .3); tone(d, t, .1, 'sawtooth', 78, 70, .17 * vol, .005); nz(d, t, .1, 'bandpass', 900, 600, 2, .6 * vol, .005); nz(d, t, .09, 'highpass', 3500, 3000, 1, .25 * vol, .005); break; }
     case 'hit': { const d = out(x, .2); nz(d, t, .09, 'lowpass', 900, 200, 1, .9 * vol); tone(d, t, .07, 'sine', 120, 50, .6 * vol); break; }
     case 'squish': { const d = out(x, .25); nz(d, t, rand(.12, .24), 'bandpass', rand(500, 900), 160, 4, .9 * vol); nz(d, t + .03, .12, 'lowpass', 600, 150, 1, .5 * vol); break; }
     case 'splat': { const d = out(x, .2); nz(d, t, .1, 'bandpass', rand(400, 800), 200, 3, .7 * vol); break; }

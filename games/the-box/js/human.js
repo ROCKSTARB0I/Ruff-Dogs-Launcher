@@ -177,7 +177,7 @@ B.hurt = (seg, dmg, type, x, y, dx = 0, dy = 0, o = {}) => {
   if (!seg || seg.gone || seg.kind !== 'flesh' || dmg <= 0) return;
   const b = seg.body, name = seg.name;
   const gore = B.settings ? B.settings.gore : 1;
-  seg.dmg += dmg;
+  seg.dmg += type === 'burn' ? dmg * .25 : dmg;      // burns hurt and kill slowly, they don't break things
   const loc = local(seg, x, y);
   const off = loc.o * .55, big = name === 'chest' || name === 'abdomen' || name === 'head';
   if (type === 'bullet') {
@@ -196,10 +196,12 @@ B.hurt = (seg, dmg, type, x, y, dx = 0, dy = 0, o = {}) => {
   } else if (type === 'cut') {
     const ang = Math.atan2(dy, dx) - Math.atan2(loc.uy, loc.ux);
     const deep = seg.cut + dmg > seg.cutAt * .5;
-    addWound(seg, { type: 'cut', t: loc.t, o: off * .4, size: Math.min(7, loc.r * rand(1.1, 1.6)), ang, deep, bleed: (3 + dmg * .25) * gore, jet: .2 });
+    // a chainsaw tears a ragged channel rather than leaving a row of neat slices
+    if (o.saw) { if (chance(.3)) addWound(seg, { type: 'gash', t: loc.t, o: off * .4, size: Math.min(3, loc.r * rand(.5, .8)), ang: rand(-1, 1), bleed: (6 + dmg * .4) * gore, jet: .4 }); }
+    else addWound(seg, { type: 'cut', t: loc.t, o: off * .4, size: Math.min(7, loc.r * rand(1.1, 1.6)), ang, deep, bleed: (3 + dmg * .25) * gore, jet: .2 });
     B.blood(x, y, dx * 200, dy * 200 - 60, Math.round(5 + dmg * .4 * gore), 90, 1.4);
     if (b.type === 'human') spray(b, seg, x, y, 2 + (dmg / 8 | 0), 30);
-    B.sfx('slice', .8, x);
+    if (!o.saw) B.sfx('slice', .8, x);
   } else if (type === 'blunt') {
     if (dmg > 6) addWound(seg, { type: 'bruise', t: loc.t, o: off, size: Math.min(5, loc.r * clamp(.4 + dmg * .015, .4, 1)), bleed: 0 });
     if (dmg > 24) {
@@ -208,6 +210,10 @@ B.hurt = (seg, dmg, type, x, y, dx = 0, dy = 0, o = {}) => {
       if (b.type === 'human') spray(b, seg, x, y, 3, 30);
       B.sfx('squish', clamp(dmg / 80, .2, 1), x);
     }
+  } else if (type === 'burn') {
+    seg.char = Math.min(1, (seg.char || 0) + dmg * .03);
+    if (chance(.1) && seg.wounds.filter(w => w.type === 'burn').length < 3) addWound(seg, { type: 'burn', t: rand(.1, .9), o: rand(-1, 1) * loc.r * .5, size: Math.min(5, loc.r * rand(.5, 1)), bleed: 0 });
+    if (b.type === 'human') { b.burnTot = (b.burnTot || 0) + dmg; if (b.alive && b.burnTot > 300) B.kill(b, 'burned'); }
   } else if (type === 'blast') {
     addWound(seg, { type: 'burn', t: rand(.1, .9), o: rand(-1, 1) * loc.r * .5, size: Math.min(6, loc.r * rand(.6, 1.2)), bleed: 0 });
     if (dmg > 25) { addWound(seg, { type: 'gash', t: rand(.1, .9), o: rand(-1, 1) * loc.r * .4, size: Math.min(3, loc.r * rand(.3, .6)), ang: rand(-1, 1), bleed: (4 + dmg * .1) * gore, jet: .2 }); spat(seg, x, y, 4, loc.r * 2); }
@@ -330,7 +336,8 @@ B.pulp = seg => {
 
 B.heal = b => {
   if (b.type !== 'human') return;
-  for (const s of b.segs) { s.wounds = []; s.spats = []; s.dmg = 0; s.cut = 0; if (s.stumpA) s.stumpA.bleed = 0; if (s.broken) s.broken = false; }
+  b.burning = 0; b.burnTot = 0;
+  for (const s of b.segs) { s.wounds = []; s.spats = []; s.dmg = 0; s.cut = 0; s.char = 0; if (s.stumpA) s.stumpA.bleed = 0; if (s.broken) s.broken = false; }
   for (const j of b.joints) { j.s = 1; j.lim = .5; j.min = j.min0; j.max = j.max0; }
   for (const st of b.stumps) st.bleed = 0;
   b.blood = 1; b.pain = b.shock = b.stun = 0; b.pale = 0; b.ex = 0;

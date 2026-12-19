@@ -1,9 +1,9 @@
 {
-"version":28,
+"version":29,
 "files":{
 "app.js":"df6f3ae56de6da0ab6f7fce7a60e256a337fb66d",
 "bridge.js":"a08eb117f9beaa881e376d7dec1368a31bcbee5e",
-"catalog.json":"2b41856037216c461c10d9a8c023844060e755a0",
+"catalog.json":"9c96b42ce4fb081269ad9e1f97fe690a0bc13b50",
 "config.json":"547a659321b648600a8e240894c964df326e1067",
 "index.html":"2ef08913256e2953ab4a185642f48ce1ae554e05",
 "style.css":"a971eca9519623f37fc6c75c602fce1d513fd65a",
@@ -139,6 +139,6 @@
 "manifests/reclip-rampage.json":"bc5fb57eb71115f6951335337599bdd9fd11070f",
 "manifests/run-or-get-shot.json":"cc828c6449b3560cd134eecc1721635518266bf8",
 "manifests/the-bad-company.json":"b0ea96ab6d834dc18d2ffd35f4d260d5cc2905da",
-"manifests/the-box.json":"cba4c7a484458715989bb6ad604529b2c4ef4e87"
+"manifests/the-box.json":"884ada52acb8af5c2c90c1776959433f6affc5f3"
 }
 }

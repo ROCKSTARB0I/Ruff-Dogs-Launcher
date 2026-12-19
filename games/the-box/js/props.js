@@ -25,24 +25,35 @@ const GUNS = {
   rifle: { label: 'Assault rifle', len: 84, m: [1.6, 1.2], dmg: 72, pen: 4, spread: .02, pellets: 1, auto: true, cool: .095, kick: 1.1, snd: 'rifle', big: true },
   shotgun: { label: 'Shotgun', len: 82, m: [1.6, 1.4], dmg: 20, pen: 1, spread: .075, pellets: 9, auto: false, cool: .75, kick: 3, snd: 'shotgun', big: true },
   hunting: { label: 'Hunting rifle', len: 104, m: [1.8, 1.3], dmg: 150, pen: 6, spread: .002, pellets: 1, auto: false, cool: 1.1, kick: 2.6, snd: 'hunting', big: true },
+  revolver: { label: 'Revolver', len: 30, m: [.8, .6], dmg: 92, pen: 3, spread: .008, pellets: 1, auto: false, cool: .42, kick: 2.2, snd: 'revolver' },
+  smg: { label: 'SMG', len: 48, m: [1.3, 1], dmg: 32, pen: 2, spread: .045, pellets: 1, auto: true, cool: .062, kick: .55, snd: 'smg' },
+  // six barrels that have to spin up before it fires, then about thirty rounds a second
+  minigun: { label: 'Minigun', len: 124, m: [8, 6], dmg: 44, pen: 3, spread: .05, pellets: 1, auto: true, cool: .034, kick: .3, snd: 'minigun', big: true, spin: true, r: 5.5 },
+  rpg: { label: 'Rocket launcher', len: 112, m: [3.4, 3], auto: false, cool: 1.4, kick: 1.6, snd: 'rocket', big: true, rocket: true, r: 5.5 },
+  flamer: { label: 'Flamethrower', len: 84, m: [3.4, 1.4], auto: true, cool: .016, kick: 0, snd: 'flame', big: true, flame: true, r: 4.5 },
 };
 B.GUNS = GUNS;
 
 B.ITEMS = {
   pistol: 'Pistol', rifle: 'Assault rifle', shotgun: 'Shotgun', hunting: 'Hunting rifle', katana: 'Katana', axe: 'Fire axe', knife: 'Kitchen knife', bat: 'Baseball bat', sledge: 'Sledgehammer',
+  revolver: 'Revolver', smg: 'SMG', minigun: 'Minigun', rpg: 'Rocket launcher', flamer: 'Flamethrower', chainsaw: 'Chainsaw', machete: 'Machete', crowbar: 'Crowbar', rocket: 'Rocket',
   grenade: 'Grenade', barrel: 'Explosive barrel', crate: 'Wooden crate', ball: 'Steel ball', anvil: 'Anvil', block: 'Concrete block', plank: 'Plank', spikes: 'Spike bed',
 };
 
 B.makeProp = (type, x, y, ang = 0) => {
   const b = B.newBody('prop'); b.prop = type; b.name = B.ITEMS[type] || type; b.f = 1;
   if (GUNS[type]) {
-    const g = GUNS[type]; const s = stick(b, x, y, g.len, g.m[0], g.m[1], g.big ? 4 : 3.4, 'metal', ang);
+    const g = GUNS[type]; const s = stick(b, x, y, g.len, g.m[0], g.m[1], g.r || (g.big ? 4 : 3.4), 'metal', ang);
     b.gun = Object.assign({ cd: 0, type }, g); b.item = true;
   } else if (type === 'katana') { const s = stick(b, x, y, 100, 1.1, .6, 2.2, 'metal', ang); s.sharp = .26; b.item = true; b.blade = { stab: true }; }
   else if (type === 'knife') { const s = stick(b, x, y, 32, .3, .2, 1.8, 'metal', ang); s.sharp = .4; b.item = true; b.blade = { stab: true }; }
   else if (type === 'axe') { const s = stick(b, x, y, 80, .8, 2.6, 3, 'metal', ang); s.sharp = .82; b.item = true; b.blade = {}; }
   else if (type === 'bat') { const s = stick(b, x, y, 84, .5, 1.1, 3.6, 'wood', ang); s.rb = 4.2; b.item = true; b.blunt = 1.4; }
   else if (type === 'sledge') { const s = stick(b, x, y, 90, 1, 7, 3, 'metal', ang); s.rb = 6; b.item = true; b.blunt = 2.2; }
+  else if (type === 'machete') { const s = stick(b, x, y, 62, .35, .35, 2.1, 'metal', ang); s.sharp = .3; b.item = true; b.blade = {}; }
+  else if (type === 'crowbar') { const s = stick(b, x, y, 74, .9, 1.1, 2.2, 'metal', ang); s.rb = 2.8; b.item = true; b.blunt = 1.5; }
+  else if (type === 'chainsaw') { const s = stick(b, x, y, 80, 4.6, 1, 4, 'metal', ang); s.ra = 6.5; s.rb = 3; s.sharp = .45; b.item = true; b.blade = {}; b.saw = { run: 0, ph: 0, snd: 0, bite: 0 }; }
+  else if (type === 'rocket') { const p = B.part(b, x, y, 1.2); p.fr = .2; B.seg(b, p, p, 3.5, 3.5, 'metal', { mu: .3 }); b.rocket = { dx: Math.cos(ang), dy: Math.sin(ang), t: 0, from: null }; }
   else if (type === 'grenade') { const p = B.part(b, x, y, .6); p.bounce = .3; p.fr = .3; B.seg(b, p, p, 5.5, 5.5, 'metal', { mu: .5 }); b.item = true; b.fuse = 0; }
   else if (type === 'ball') { const p = B.part(b, x, y, 40); p.bounce = .25; p.fr = .02; B.seg(b, p, p, 17, 17, 'metal', { mu: .3 }); b.roll = 0; }
   else if (type === 'crate') box(b, x, y, 64, 64, 22, 'wood', 3, .6);
@@ -57,11 +68,32 @@ B.makeProp = (type, x, y, ang = 0) => {
 
 // ---------- shooting ----------
 B.fire = b => {
-  const g = b.gun; if (!g || g.cd > 0) return false;
+  const g = b.gun; if (!g) return false;
+  if (g.spin) { g.want = .15; if ((g.spinv || 0) < .8) return false; }
+  if (g.cd > 0) return false;
   g.cd = g.cool;
   const s = b.segs[0], a = s.a, m = s.b;
   let dx = m.x - a.x, dy = m.y - a.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
   const ox = m.x + dx * 3, oy = m.y + dy * 3;
+  if (g.flame) {
+    // a jet of burning fuel: it carries the nozzle's own speed, slows, rises and sets fire to what it touches
+    const mvx = (m.x - m.px) / B.h * .5, mvy = (m.y - m.py) / B.h * .5;
+    for (let i = 0; i < 2; i++) {
+      const sp = rand(-.07, .07), c = Math.cos(sp), sn = Math.sin(sp), v = rand(700, 950);
+      B.flameJet(ox + dx * 4, oy + dy * 4, (dx * c - dy * sn) * v + mvx, (dx * sn + dy * c) * v + mvy, b);
+    }
+    if (B.world.time > (g.sndT || 0)) { g.sndT = B.world.time + .13; B.sfx('flame', .9, ox); }
+    return true;
+  }
+  if (g.rocket) {
+    const r = B.makeProp('rocket', m.x + dx * 12, m.y + dy * 12, Math.atan2(dy, dx)); r.rocket.from = b; B.addBody(r);
+    const p = r.parts[0], v0 = 1500; p.px = p.x - dx * v0 * B.h; p.py = p.y - dy * v0 * B.h;
+    B.flash(ox, oy, 40); B.flash(a.x - dx * 14, a.y - dy * 14, 60, .1);
+    B.smoke(a.x - dx * 16, a.y - dy * 16, 10, 18, .15); B.smoke(ox, oy, 3, 10, .2);
+    const k = g.kick * 900 * B.h; a.px += dx * k; a.py += dy * k; m.px += dx * k; m.py += dy * k + k * .6;
+    B.sfx('rocket', 1, ox); B.shake = Math.max(B.shake || 0, 7);
+    return true;
+  }
   for (let i = 0; i < g.pellets; i++) {
     const sp = rand(-g.spread, g.spread), c = Math.cos(sp), sn = Math.sin(sp);
     B.shoot(ox, oy, dx * c - dy * sn, dx * sn + dy * c, g, b, g.pellets > 1);
@@ -89,7 +121,7 @@ B.shoot = (x, y, dx, dy, g, src, pellet) => {
       const exit = { x: hx + dx * ht.chord, y: hy + dy * ht.chord };
       const through = pen > 1 && e > 18;
       let pop = false;
-      if (s.name === 'head') { const tot = (headHits.get(s) || 0) + e; headHits.set(s, tot); pop = (g.type === 'hunting' && chance(.85)) || (g.type === 'rifle' && chance(.3)) || (g.type === 'shotgun' && (B.shotHead = (B.shotHead || 0) + e) > 75 && chance(.7)); }
+      if (s.name === 'head') { const tot = (headHits.get(s) || 0) + e; headHits.set(s, tot); pop = (g.type === 'hunting' && chance(.85)) || (g.type === 'revolver' && chance(.35)) || (g.type === 'rifle' && chance(.3)) || (g.type === 'shotgun' && (B.shotHead = (B.shotHead || 0) + e) > 75 && chance(.7)); }
       B.hurt(s, e, 'bullet', hx, hy, dx, dy, { exit: through ? exit : null, pop });
       push(s, ht.u, dx, dy, e * (g.type === 'hunting' ? 2.2 : 1.1));
       e *= (s.name === 'chest' || s.name === 'abdomen' || s.name === 'head') ? .5 : .68; pen--;
@@ -141,7 +173,10 @@ B.explode = (x, y, power = 1) => {
       if (s.gone) continue;
       const cx = (s.a.x + s.b.x) / 2, cy = (s.a.y + s.b.y) / 2, d = Math.hypot(cx - x, cy - y);
       if (d > R) continue;
-      if (s.kind === 'flesh') { const dmg = Math.pow(1 - d / R, 1.4) * 150 * power; if (dmg > 3) B.hurt(s, dmg, 'blast', cx, cy, (cx - x) / d, (cy - y) / d); }
+      if (s.kind === 'flesh') {
+        const dmg = Math.pow(1 - d / R, 1.4) * 150 * power; if (dmg > 3) B.hurt(s, dmg, 'blast', cx, cy, (cx - x) / d, (cy - y) / d);
+        if (d < R * .45 && b.type === 'human') b.burning = Math.max(b.burning || 0, rand(1.5, 3.5));
+      }
       if (b.explosive && !b.boom && b.boomed !== true) chained.push(b);
       if (b.prop === 'grenade' && !b.fuse) b.fuse = rand(.05, .3);
     }
@@ -221,10 +256,99 @@ B.updateProp = (b, dt) => {
     if (b.boom <= 0 && !b.boomed) { b.boomed = true; const c = b.corners; const x = (c[0].x + c[2].x) / 2, y = (c[0].y + c[2].y) / 2; B.removeBody(b); B.explode(x, y, 1.15); }
   }
   if (b.prop === 'ball') { const p = b.parts[0]; b.roll += (p.x - p.px) / 17; }
+  if (b.gun && b.gun.spin) {
+    const g = b.gun;
+    if (g.want > 0) { g.want -= dt; g.spinv = Math.min(1, (g.spinv || 0) + dt / .5); } else g.spinv = Math.max(0, (g.spinv || 0) - dt / 1.4);
+    g.rot = (g.rot || 0) + g.spinv * dt * 50;
+    if (g.spinv > .03) { g.whir = (g.whir || 0) - dt; if (g.whir <= 0) { g.whir = .08; B.sfx('whir', .4 + g.spinv * .5, b.parts[0].x, { p: g.spinv }); } }
+  }
+  if (b.saw) updateSaw(b, dt);
+  if (b.rocket) updateRocket(b, dt);
+};
+
+// ---------- chainsaw: while it runs, the chain chews through whatever the bar is pressed into ----------
+function updateSaw(b, dt) {
+  const w = b.saw;
+  const s = b.segs[0], now = B.world.time;
+  if (w.run <= 0) { w.bite = 0; s.sinks = false; return; }
+  w.run -= dt; w.ph += dt * 90; s.sinks = true;
+  let dx = s.b.x - s.a.x, dy = s.b.y - s.a.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+  let bite = 0;
+  for (let i = 0; i < 6; i++) {
+    const t = .42 + i * .11, x = s.a.x + dx * L * t, y = s.a.y + dy * L * t;
+    const hit = B.segAt(x, y, 3.5, g => g.body !== b && g.kind === 'flesh');
+    if (!hit) continue;
+    const g = hit.seg; bite++;
+    if ((g.sawT || 0) > now) continue;
+    g.sawT = now + .07;
+    const side = chance(.5) ? 1 : -1;
+    B.hurt(g, rand(5, 8), 'cut', x, y, -dy * side, dx * side, { saw: true });
+    B.blood(x, y, -dy * side * rand(150, 420) + dx * 120, -dy * 60 - rand(80, 260), 6, 200, 1.7);
+    if (chance(.12)) B.gib(x, y, -dy * side * rand(200, 400), rand(-350, -100), chance(.25) ? 'bone' : 'flesh', rand(1, 2));
+    // the chain kicks and drags what it's chewing along the bar
+    s.b.px += rand(-.25, .25); s.b.py += rand(-.25, .25);
+    g.a.px -= dx * .04; g.a.py -= dy * .04;
+  }
+  w.bite = bite;
+  // meat and bone drag on the chain: it sinks in slowly instead of sliding through
+  if (bite) for (const p of [s.a, s.b]) { p.px += (p.x - p.px) * .3; p.py += (p.y - p.py) * .3; }
+  w.snd -= dt; if (w.snd <= 0) { w.snd = .085; B.sfx(bite ? 'grind' : 'saw', .8, s.a.x); }
+}
+
+// ---------- rockets fly straight and go off against the first thing in their way ----------
+function updateRocket(b, dt) {
+  const R = b.rocket, p = b.parts[0]; R.t += dt;
+  const sp = Math.min(3000, 1500 + R.t * 3000);
+  const vx = (p.x - p.px) / B.h, vy = (p.y - p.py) / B.h, v = Math.hypot(vx, vy) || 1;
+  R.dx = vx / v; R.dy = vy / v;
+  p.px = p.x - R.dx * sp * B.h; p.py = p.y - R.dy * sp * B.h;
+  B.smoke(p.x - R.dx * 10, p.y - R.dy * 10, 1, 6, .12);
+  if (chance(.5)) B.spark(p.x - R.dx * 9, p.y - R.dy * 9, -R.dx, -R.dy, 1);
+  const look = sp * dt * 1.2 + 8;
+  let hitD = null;
+  for (const h of B.raycast(p.x, p.y, R.dx, R.dy, look, b)) {
+    if (h.seg.gone || (h.seg.body === R.from && R.t < .3)) continue;
+    hitD = h.dist; break;
+  }
+  const wd = B.rayWall(p.x, p.y, R.dx, R.dy);
+  if (wd < look && (hitD === null || wd < hitD)) hitD = wd;
+  if (hitD === null && R.t < 6) return;
+  const ex = p.x + R.dx * (hitD || 0), ey = p.y + R.dy * (hitD || 0);
+  B.removeBody(b); B.explode(ex, ey, 1.25);
+  for (let i = 0; i < 8; i++) B.gib(ex, ey, rand(-500, 500), rand(-600, 0), 'metal', 1.2);
+}
+
+// ---------- fire ----------
+// something touched by flame: people catch fire, barrels and grenades cook off
+B.burnAt = (seg, x, y) => {
+  const b = seg.body, now = B.world.time;
+  if (b.explosive && !b.boom && chance(.04)) b.boom = rand(.3, .9);
+  if (b.prop === 'grenade' && !b.fuse && chance(.03)) b.fuse = .4;
+  if (seg.kind !== 'flesh' || (seg.burnT || 0) > now) return;
+  seg.burnT = now + .08;
+  b.burning = Math.min(9, Math.max(b.burning || 0, 2.5) + .5);      // fuel sticks: once it catches, it keeps going
+  B.hurt(seg, 1.8, 'burn', x, y);
+};
+// a person on fire: flames all over, slow burns, screaming
+B.updateBurning = (b, dt) => {
+  if (!(b.burning > 0)) return;
+  b.burning = Math.max(0, b.burning - dt);
+  b.fireT = (b.fireT || 0) - dt;
+  if (b.fireT > 0) return;
+  b.fireT = .045;
+  const segs = b.segs.filter(s => !s.gone && s.kind === 'flesh'); if (!segs.length) { b.burning = 0; return; }
+  const s = pick(segs), t = Math.random(), x = s.a.x + (s.b.x - s.a.x) * t, y = s.a.y + (s.b.y - s.a.y) * t;
+  const k = Math.min(1, b.burning / 4);
+  B.flames(x, y - 4, 1, .3 + k * .3);
+  if (chance(.1)) B.smoke(x, y - 10, 1, 9, .6);
+  if ((s.burnT || 0) < B.world.time) { s.burnT = B.world.time + .25; B.hurt(s, 1.4 + k * 1.6, 'burn', x, y); }
+  b.burnSnd = (b.burnSnd || 0) - .045; if (b.burnSnd <= 0) { b.burnSnd = .3; B.sfx('fire', .25 + k * .5, x); }
+  if (b.alive && b.conscious && b.voiceT <= 0 && chance(.3)) { b.voiceT = rand(.6, 1.3); B.sfx('scream', .9, x, { fem: b.L.fem }); }
 };
 
 B.activate = b => {
   if (b.gun) return B.fire(b);
+  if (b.saw) { b.saw.run = 3; return true; }
   if (b.prop === 'grenade' && !b.fuse) { b.fuse = 3; B.sfx('pin', 1, b.parts[0].x); return true; }
   if (b.explosive && !b.boom) { b.boom = .02; return true; }
   return false;
