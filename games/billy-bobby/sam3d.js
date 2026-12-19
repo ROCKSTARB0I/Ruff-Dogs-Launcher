@@ -37,10 +37,10 @@ const vec3 EYE = vec3(0.27, 0.04, 0.55);
 float faceD(vec3 p) {
   vec3 q = vec3(abs(p.x), p.yz);
   float d = sdE(p - vec3(0, 0.32, -0.12), vec3(0.66, 0.74, 0.88));
-  d = smin(d, sdE(p - vec3(0, -0.12, 0.1), vec3(0.51, 0.72, 0.66)), 0.2);
-  d = smin(d, sdE(p - vec3(0, -0.62, 0.16), vec3(0.4, 0.36, 0.5)), 0.2);
-  d = smin(d, sdE(p - vec3(0, -0.86, 0.45), vec3(0.19, 0.13, 0.15)), 0.14);
-  d = smin(d, sdE(q - vec3(0.38, -0.66, -0.05), vec3(0.11, 0.15, 0.2)), 0.12);
+  d = smin(d, sdE(p - vec3(0, -0.1, 0.1), vec3(0.5, 0.66, 0.64)), 0.2);
+  d = smin(d, sdE(p - vec3(0, -0.57, 0.18), vec3(0.32, 0.29, 0.45)), 0.16);
+  d = smin(d, sdE(p - vec3(0, -0.78, 0.44), vec3(0.14, 0.1, 0.12)), 0.11);
+  d = smin(d, sdE(q - vec3(0.32, -0.58, -0.04), vec3(0.08, 0.12, 0.17)), 0.1);
   d = smin(d, sdE(q - vec3(0.4, -0.08, 0.44), vec3(0.17, 0.12, 0.16)), 0.12);
   d = smax(d, -sdE(q - vec3(0.38, -0.42, 0.5), vec3(0.12, 0.13, 0.08)), 0.14);
   d = smin(d, sdE(p - vec3(0, 0.2, 0.6), vec3(0.47, 0.09, 0.12)), 0.12);
@@ -59,6 +59,7 @@ float faceD(vec3 p) {
   float lo = max(length(q - EYE) - 0.131, (p.y - EYE.y) + 0.052);
   d = smin(d, min(up, lo), 0.022);
   d = smax(d, -sdCap(p, vec3(0.6, 0.45, 0.1), vec3(0.5, 0.65, -0.08), 0.04), 0.02);
+  d = smax(d, -0.916 * (p.y + 0.84) - 0.4 * (p.z - 0.45), 0.07);
   return d;
 }
 float teethD(vec3 p) { return sdE(p - vec3(0, -0.553, 0.7), vec3(0.1, 0.03, 0.04)); }
@@ -111,18 +112,18 @@ vec2 body(vec3 p) {
   float s = min(sdE(p - vec3(-0.12, 0.055, 1.64), vec3(0.05, 0.05, 0.13)), sdE(p - vec3(0.36, 0.055, 1.6), vec3(0.05, 0.05, 0.13)));
   if (s < r.x) r = vec2(s, 5.0);
   // skin: neck, hands
-  float k = sdCap(p, HEAD + vec3(0, -0.035, 0.07), vec3(0, 0.075, 0.18), 0.052);
-  k = min(k, handD(toHand(p, RW, (RW - RE).xz)));
+  float nk = sdCap(p, HEAD + vec3(0, -0.035, 0.07), vec3(0, 0.075, 0.18), 0.05);
+  float k = handD(toHand(p, RW, (RW - RE).xz));
   k = min(k, handD(toHand(p, LW, (LW - LE).xz)));
   if (k < r.x) r = vec2(k, 1.0);
   // head
   if (length(p - HEAD) < 0.3) {
     vec3 l = toHead(p);
-    float f = faceD(l) * HS; if (f < r.x) r = vec2(f, 1.0);
+    float f = smin(faceD(l) * HS, nk, 0.03); if (f < r.x) r = vec2(f, 1.0);
     float e = eyeD(l) * HS; if (e < r.x) r = vec2(e, 2.0);
     float te = teethD(l) * HS; if (te < r.x) r = vec2(te, 8.0);
     float hr = hairD(l) * HS; if (hr < r.x) r = vec2(hr, 7.0);
-  } else r.x = min(r.x, length(p - HEAD) - 0.25);
+  } else { if (nk < r.x) r = vec2(nk, 1.0); r.x = min(r.x, length(p - HEAD) - 0.25); }
   return r;
 }
 vec2 map(vec3 p) { vec2 b = body(p); if (p.y < b.x) return vec2(p.y, 6.0); return b; }
@@ -144,6 +145,14 @@ float headBlood(vec3 l) {
   d = min(d, segD(l, vec3(0.18, -0.46, 0.64), vec3(0.45, -0.6, 0.32)));
   d = min(d, segD(l, vec3(0.45, -0.6, 0.32), vec3(0.62, -0.72, -0.05)));
   float m = smoothstep(0.05 + n * 0.04, 0.015, d);
+  // the nose bleed: measured flat on the face (x,y) so it sticks to the skin wherever the surface is
+  vec3 f = vec3(l.xy, 0.0); float front = smoothstep(0.4, 0.55, l.z);
+  float nb = min(segD(f, vec3(0.045, -0.39, 0.0), vec3(0.055, -0.5, 0.0)), segD(f, vec3(-0.045, -0.39, 0.0), vec3(-0.03, -0.5, 0.0)));
+  nb = min(nb, segD(f, vec3(-0.06, -0.5, 0.0), vec3(0.16, -0.52, 0.0)));
+  nb = min(nb, segD(f, vec3(0.16, -0.52, 0.0), vec3(0.34, -0.5, 0.0)));
+  float nm = smoothstep(0.06 + n * 0.04, 0.025, nb);
+  nm = max(nm, smoothstep(0.1, 0.05, length((l.xy - vec2(0.0, -0.42)) * vec2(0.7, 1.5))));
+  m = max(m, nm * front);
   float d2 = min(segD(l, vec3(0.13, -0.57, 0.66), vec3(0.38, -0.7, 0.38)), segD(l, vec3(0.38, -0.7, 0.38), vec3(0.58, -0.82, 0.05)));
   m = max(m, smoothstep(0.04 + n * 0.04, 0.012, d2));
   float d3 = segD(l, vec3(0.6, 0.45, 0.1), vec3(0.5, 0.65, -0.08));

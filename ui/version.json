@@ -1,9 +1,9 @@
 {
-"version":38,
+"version":39,
 "files":{
 "app.js":"df6f3ae56de6da0ab6f7fce7a60e256a337fb66d",
 "bridge.js":"a08eb117f9beaa881e376d7dec1368a31bcbee5e",
-"catalog.json":"f74bccb426d759254ac3ed03cf1a3c7bbdbbcdcb",
+"catalog.json":"25ac5a31c874b05fb834c557ba9818d0cf3a3628",
 "config.json":"547a659321b648600a8e240894c964df326e1067",
 "index.html":"2ef08913256e2953ab4a185642f48ce1ae554e05",
 "style.css":"a971eca9519623f37fc6c75c602fce1d513fd65a",
@@ -132,7 +132,7 @@
 "brand/logo-mark.png":"a6f602f90e4870149125425a802fc13a23a19da5",
 "brand/logo-wide.png":"f2bbe937cb2f84b8b46aabc1fffc5c3947d643e2",
 "manifests/asylumvr.json":"81815ad862555359ac188d188f7dbd41b80abb88",
-"manifests/billy-bobby.json":"1f693690bd2af1295a290f8728c106838b027524",
+"manifests/billy-bobby.json":"0e2402cbb32e9be46b9ee4956123faff3308b172",
 "manifests/brutalist-vr.json":"1135506328d4d940558f2f1bff322ae428781bdd",
 "manifests/ghost-hunters-tv.json":"17a21e75aedbcba1fddfd76654e3c9103747f263",
 "manifests/gore-lab.json":"2981114b99400ecd31adb77c4902c3453119cb08",

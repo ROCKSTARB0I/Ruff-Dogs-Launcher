@@ -579,18 +579,34 @@ function samPhoto(dead) {
    a little blurred, and badly compressed. your eye does the rest. */
 // the cheap camera the 3D render goes through: tilted, a little shaken, flash hotspot, colour cast, grain, date
 function cheapCamera(src) {
-  const N = 600, c = document.createElement('canvas'); c.width = c.height = N; const o = c.getContext('2d');
+  const N = 600, mk = n => { const c = document.createElement('canvas'); c.width = c.height = n; return c };
+  const c = mk(N), o = c.getContext('2d');
   let sd = 9127; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const put = (dx, dy, a, filt, op) => { o.save(); o.globalAlpha = a; if (filt) o.filter = filt; if (op) o.globalCompositeOperation = op; o.translate(N / 2 + dx, N / 2 + dy); o.rotate(-.06); o.scale(1.07, 1.07); o.drawImage(src, -N / 2, -N / 2, N, N); o.restore() };
+  const put = (dx, dy, a, filt, op) => { o.save(); o.globalAlpha = a; if (filt) o.filter = filt; if (op) o.globalCompositeOperation = op; o.translate(N / 2 + dx, N / 2 + dy); o.rotate(-.08); o.scale(1.09, 1.09); o.drawImage(src, -N / 2, -N / 2, N, N); o.restore() };
   o.fillStyle = '#000'; o.fillRect(0, 0, N, N);
-  put(0, 0, 1, 'blur(.6px) contrast(1.08) saturate(.9)'); put(2.2, 1, .12, 'blur(1.2px)');
-  put(-2, 0, .1, 'sepia(1) saturate(8) hue-rotate(-40deg)', 'screen'); put(2, 0, .07, 'sepia(1) saturate(8) hue-rotate(170deg)', 'screen');
-  const hs = o.createRadialGradient(N * .45, N * .4, N * .05, N * .45, N * .45, N * .78); hs.addColorStop(0, 'rgba(255,245,230,.07)'); hs.addColorStop(.5, 'rgba(0,0,0,0)'); hs.addColorStop(1, 'rgba(0,0,0,.7)'); o.fillStyle = hs; o.fillRect(0, 0, N, N);
+  // shaky hand: the main exposure plus faint trails
+  put(0, 0, 1, 'blur(.8px) contrast(1.1) saturate(.88)'); for (let n = 1; n <= 3; n++) put(n * 2.2, n * .9, .12, 'blur(1.5px)');
+  // cheap lens: colour fringes
+  put(-3, 0, .14, 'sepia(1) saturate(8) hue-rotate(-40deg)', 'screen'); put(3, 0, .09, 'sepia(1) saturate(8) hue-rotate(170deg)', 'screen');
+  // low-res sensor: down to 380 and back up
+  const sm = mk(380); sm.getContext('2d').drawImage(c, 0, 0, 380, 380); o.imageSmoothingQuality = 'high'; o.drawImage(sm, 0, 0, N, N);
+  // flash hotspot and the dark falling off around it
+  const hs = o.createRadialGradient(N * .45, N * .42, N * .04, N * .45, N * .45, N * .78); hs.addColorStop(0, 'rgba(255,245,230,.1)'); hs.addColorStop(.45, 'rgba(0,0,0,0)'); hs.addColorStop(.85, 'rgba(0,0,0,.6)'); hs.addColorStop(1, 'rgba(0,0,0,.9)'); o.fillStyle = hs; o.fillRect(0, 0, N, N);
+  // grain and a warm cast, a little lifted in the blacks
   const id = o.getImageData(0, 0, N, N), d = id.data;
-  for (let n = 0; n < d.length; n += 4) { const v = (Math.random() - .5) * 20; d[n] = clamp(d[n] * 1.03 + v + 2, 0, 255); d[n + 1] = clamp(d[n + 1] * .99 + v + 1, 0, 255); d[n + 2] = clamp(d[n + 2] * .92 + v * .8 + 3, 0, 255) }
+  for (let n = 0; n < d.length; n += 4) { const v = (Math.random() - .5) * 32, l = (d[n] + d[n + 1] + d[n + 2]) / 3; d[n] = clamp(d[n] * 1.05 + v + 4, 0, 255); d[n + 1] = clamp(d[n + 1] * .98 + v + 2, 0, 255); d[n + 2] = clamp(d[n + 2] * .88 + v * .8 + (l < 30 ? 6 : 0), 0, 255) }
   o.putImageData(id, 0, 0);
-  for (let n = 0; n < 30; n++) { o.fillStyle = `rgba(${R() < .5 ? '230,220,200' : '0,0,0'},${.15 + R() * .3})`; o.fillRect(R() * N, R() * N, 1 + R() * 2, 1 + R() * 2) }
-  o.fillStyle = '#ff8c2a'; o.font = 'bold 22px "Courier New",monospace'; o.shadowColor = '#ff5a00'; o.shadowBlur = 6; o.fillText("'19  06  07", 385, 575); o.shadowBlur = 0;
+  // a thumb over the corner of the lens
+  o.save(); o.filter = 'blur(26px)'; const th = o.createRadialGradient(20, 20, 8, 36, 28, 140); th.addColorStop(0, 'rgba(110,48,38,.85)'); th.addColorStop(.6, 'rgba(80,30,24,.72)'); th.addColorStop(1, 'rgba(60,20,16,0)'); o.fillStyle = th; o.beginPath(); o.ellipse(12, 20, 116, 80, .5, 0, 7); o.fill(); o.restore();
+  // dust and a scratch on the print
+  for (let n = 0; n < 70; n++) { o.fillStyle = `rgba(${R() < .5 ? '230,220,200' : '0,0,0'},${.2 + R() * .4})`; o.fillRect(R() * N, R() * N, 1 + R() * 2.5, 1 + R() * 2.5) }
+  o.strokeStyle = 'rgba(220,210,190,.16)'; o.lineWidth = 1.2; o.beginPath(); o.moveTo(460, 0); o.bezierCurveTo(440, 180, 500, 320, 472, N); o.stroke();
+  // compression: blotchy blocks in the dark areas
+  { const B = 12, bd = o.getImageData(0, 0, N, N), D = bd.data;
+    for (let by = 0; by < N; by += B) for (let bx = 0; bx < N; bx += B) { let r = 0, g = 0, b = 0, k = 0; for (let y = by; y < by + B; y++) for (let x = bx; x < bx + B; x++) { const i = (y * N + x) * 4; r += D[i]; g += D[i + 1]; b += D[i + 2]; k++ } r /= k; g /= k; b /= k;
+      if ((r + g + b) / 3 < 34) for (let y = by; y < by + B; y++) for (let x = bx; x < bx + B; x++) { const i = (y * N + x) * 4; D[i] = D[i] * .7 + r * .3; D[i + 1] = D[i + 1] * .7 + g * .3; D[i + 2] = D[i + 2] * .7 + b * .3 } }
+    o.putImageData(bd, 0, 0) }
+  o.fillStyle = '#ff8c2a'; o.font = 'bold 26px "Courier New",monospace'; o.shadowColor = '#ff5a00'; o.shadowBlur = 8; o.fillText("'19  06  07", 380, 575); o.shadowBlur = 0;
   return c;
 }
 

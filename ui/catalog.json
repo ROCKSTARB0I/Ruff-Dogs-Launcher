@@ -1,6 +1,6 @@
 {
- "version": 1797715937,
- "generated": "2026-12-19T21:32:17Z",
+ "version": 1797723465,
+ "generated": "2026-12-19T23:37:45Z",
  "games": [
   {
    "id": "no-mercy",
@@ -947,8 +947,8 @@
    ],
    "rating": "Mature 17+",
    "color": "#ff8fb8",
-   "commit": "82aa75d478ca5bc8cc07c933310dfa21bdccdd02",
-   "updated": "2026-12-19T21:32:17Z",
+   "commit": "7780d65ae7923af8339314e556a33607ef886da2",
+   "updated": "2026-12-19T23:37:45Z",
    "notes": [
     {
      "date": "2026-12-19",
@@ -962,7 +962,7 @@
     }
    ],
    "news": "New game: Billy Bobby",
-   "size": 2220944,
+   "size": 2224242,
    "files": 26,
    "web": "",
    "art": {

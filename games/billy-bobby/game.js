@@ -475,6 +475,7 @@ function splatter() {
 
 /* ---------- the very end: error buzz, blue screen, "crash", then the last scare, then nothing ---------- */
 async function finalCrash() {
+  goFull();
   SFX.buzz(2.4); stopAll(); stopMusic(); paused = true;
   const C = document.createElement('div'); C.id = 'crash'; C.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000;cursor:none';
   document.body.append(C); document.body.style.cursor = 'none';
@@ -528,6 +529,17 @@ const RD_CRASH = !!(RD && RD.crash);
 const NATIVE = !RD && /[&#]native=1/.test(location.hash) && location.protocol.startsWith('http');
 if (RD && RD.user && !KNOW.real) KNOW.real = String(RD.user).replace(/[^\p{L}\p{N} '-]/gu, '').trim().slice(0, 20);   // no #u=: the Windows account's first name
 const postOk = (url, data) => fetch(url, { method: 'POST', body: JSON.stringify(data || {}), keepalive: true }).then(r => r.ok, () => false);
+// the crash takes the whole screen. the Ruff Dogs window does it itself (_rd/fs1, no click needed);
+// a browser needs a recent click, so if it refuses, the next click or key does it
+function goFull() {
+  if (RD) { postOk('/_rd/fs1'); return }
+  const el = document.documentElement;
+  if (document.fullscreenElement || !el.requestFullscreen) return;
+  el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {
+    const f = () => { removeEventListener('pointerdown', f, true); removeEventListener('keydown', f, true); goFull() };
+    addEventListener('pointerdown', f, true); addEventListener('keydown', f, true);
+  });
+}
 async function nativeCall(path, data) {
   if (RD) {
     if (path === 'quit') return postOk('/_rd/quit');
@@ -570,8 +582,9 @@ async function blueScreen(C, stop, what, quick = false) {
       <div style="margin:30px 0 40px"><span id="bsP">0</span>% complete</div>
       <div style="display:flex;gap:22px;align-items:flex-start;font-size:13px;line-height:1.5"><svg width="96" height="96" viewBox="0 0 21 21" shape-rendering="crispEdges" style="background:#fff;padding:5px">${[...Array(441)].map((_, i) => { const x = i % 21, y = i / 21 | 0, fin = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13); const on = fin ? ((x % 14 === 0 || x % 14 === 6 || y % 14 === 0 || y % 14 === 6) || (x % 14 > 1 && x % 14 < 5 && y % 14 > 1 && y % 14 < 5)) : Math.random() < .5; return on ? `<rect x="${x}" y="${y}" width="1" height="1" fill="#0078d7"/>` : '' }).join('')}</svg>
       <div>For more information about this issue and possible fixes, visit https://www.windows.com/stopcode<br><br>If you call a support person, give them this info:<br>Stop code: ${stop}<br>What failed: ${what}</div></div></div>`;
-    for (let p = 0; p <= 100; p += quick ? 20 : 4) { $('bsP').textContent = p; await wait(p > 80 ? 260 : quick ? 150 : 90) }
-    await wait(quick ? 400 : 900);
+    await wait(quick ? 1800 : 2400);
+    let p = 0; while (p < 100) { p = Math.min(100, p + Math.ceil(rand(quick ? 4 : 1, quick ? 14 : 8))); $('bsP').textContent = p; await wait(rand(quick ? 120 : 160, quick ? 320 : 520) + (Math.random() < .12 ? rand(600, 1400) : 0)) }
+    await wait(quick ? 1600 : 2000);
   } else {
     // Mac: the kernel panic. the screen freezes, a dark curtain drops over it, and the restart message
     // appears in four languages. (it's drawn in the game: nothing real happens to the Mac)
@@ -589,7 +602,7 @@ async function blueScreen(C, stop, what, quick = false) {
       <p style="margin:0">コンピュータを再起動する必要があります。パワーボタンを数秒間押し続けるか、リセットボタンを押してください。</p>`;
     C.append(box); void box.offsetWidth; box.style.opacity = 1;
     tone(1200, .01, 'square', .01);
-    await wait(quick ? 1700 : 3600);
+    await wait(quick ? 5500 : 9000);
   }
   C.textContent = ''; C.style.background = '#000';
 }
@@ -611,6 +624,7 @@ async function scareFrames(C, ms, scream = true) {
 }
 // the moment you say no
 async function noCrash() {
+  goFull();
   busy++; stopMusic();
   face('billy-eyes'); await say('no?', { scary: true, speed: 140, auto: 700 });
   document.body.classList.add('dkc'); stage.style.transition = 'filter .9s'; stage.style.filter = 'brightness(.45) saturate(.35) contrast(1.3)';
@@ -628,6 +642,7 @@ async function noCrash() {
 }
 // every launch after that: it opens, it breaks, it closes
 async function brokenBoot() {
+  goFull();
   audio(); const C = crashOverlay(); C.style.background = '#000';
   await wait(rand(500, 900));
   if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
