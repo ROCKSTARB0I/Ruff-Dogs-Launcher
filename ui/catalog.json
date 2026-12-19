@@ -1,6 +1,6 @@
 {
- "version": 1797645823,
- "generated": "2026-12-19T02:03:43Z",
+ "version": 1797646214,
+ "generated": "2026-12-19T02:10:14Z",
  "games": [
   {
    "id": "no-mercy",
@@ -948,8 +948,8 @@
    ],
    "rating": "Mature 17+",
    "color": "#e0352b",
-   "commit": "6e2864fd7bab252a0a68bd3341e69dc7b45dd22e",
-   "updated": "2026-12-19T02:03:43Z",
+   "commit": "b97094eba2649870f53a809e3641624f6b7c1448",
+   "updated": "2026-12-19T02:10:14Z",
    "notes": [
     {
      "date": "2026-12-18",
@@ -964,7 +964,7 @@
     }
    ],
    "news": "New game: THE BOX",
-   "size": 243762,
+   "size": 265375,
    "files": 7,
    "web": "",
    "art": {

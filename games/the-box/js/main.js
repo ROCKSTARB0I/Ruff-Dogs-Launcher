@@ -106,13 +106,17 @@ const TOOLS = [
   { id: 'erase', key: '8', name: 'Remove', tip: 'Click something to take it out of the box.' },
 ];
 const CATS = [
-  { id: 'people', name: 'People', ic: 'people', items: [['random', 'Anyone'], ['man', 'Man'], ['woman', 'Woman'], ['big', 'Heavyset'], ['worker', 'Builder'], ['suit', 'Businessman'], ['doctor', 'Doctor'], ['elder', 'Pensioner']] },
+  { id: 'people', name: 'People', ic: 'people', items: [['random', 'Anyone'], ['man', 'Man'], ['woman', 'Woman'], ['big', 'Heavyset'], ['worker', 'Builder'], ['suit', 'Businessman'], ['doctor', 'Doctor'], ['elder', 'Pensioner'],
+    ['cop', 'Police officer'], ['soldier', 'Soldier'], ['firefighter', 'Firefighter'], ['chef', 'Chef'], ['mechanic', 'Mechanic'], ['farmer', 'Farmer'],
+    ['prisoner', 'Prisoner'], ['punk', 'Punk'], ['athlete', 'Athlete'], ['tourist', 'Tourist']] },
   { id: 'guns', name: 'Guns', ic: 'guns', items: [['pistol', 'Pistol'], ['revolver', 'Revolver'], ['smg', 'SMG'], ['rifle', 'Assault rifle'], ['shotgun', 'Shotgun'], ['hunting', 'Hunting rifle'], ['minigun', 'Minigun'], ['flamer', 'Flamethrower']] },
   { id: 'melee', name: 'Melee', ic: 'melee', items: [['knife', 'Kitchen knife'], ['machete', 'Machete'], ['katana', 'Katana'], ['axe', 'Fire axe'], ['bat', 'Baseball bat'], ['crowbar', 'Crowbar'], ['sledge', 'Sledgehammer'], ['chainsaw', 'Chainsaw']] },
   { id: 'boom', name: 'Explosive', ic: 'explosives', items: [['grenade', 'Grenade'], ['rpg', 'Rocket launcher'], ['barrel', 'Explosive barrel']] },
   { id: 'things', name: 'Objects', ic: 'things', items: [['crate', 'Wooden crate'], ['ball', 'Steel ball'], ['anvil', 'Anvil'], ['block', 'Concrete block'], ['plank', 'Plank'], ['spikes', 'Spike bed']] },
 ];
 const PEOPLE = new Set(CATS[0].items.map(i => i[0]));
+const JOB = Object.fromEntries(CATS[0].items);
+const whoIs = b => ['random', 'man', 'woman', 'big'].includes(b.L.kind) || !JOB[b.L.kind] ? (b.L.fem ? 'woman' : 'man') : b.L.kind === 'suit' ? (b.L.fem ? 'businesswoman' : 'businessman') : JOB[b.L.kind].toLowerCase();
 // weapons you can hold in your own hand: where the hand grips (fraction along it from the back end, and how far below
 // the line the fingers sit), and what a left click does with it
 const HOLD = {
@@ -139,7 +143,7 @@ function spawn(key, x, y) {
 function startScene() {
   for (const b of world.bodies.slice()) B.removeBody(b);
   B.cleanStain(); B.clearFx();
-  const kinds = ['random', 'worker', 'suit', 'random', 'doctor'];
+  const kinds = ['random', 'cop', 'suit', 'tourist', 'random'];
   kinds.forEach((k, i) => { const x = 430 + i * 240; const b = B.makeHuman(x, H, k, x < W / 2 ? 1 : -1); B.addBody(b); });
   B.addBody(B.makeProp('crate', 200, H - 34));
   B.addBody(B.makeProp('pistol', 200, H - 90));
@@ -454,6 +458,7 @@ function openCtx(b, seg, x, y) {
     items.push(['pin', 'pin', 'Nail this part to the wall', '']);
     if (anyPin) items.push(['unpin', 'pin', 'Pull all the nails', '']);
     items.push(['grab', 'hand', 'Pick up', '']);
+    items.push(['dress', 'people', 'New clothes', '']);
   } else {
     if (holdable(b.prop)) items.push(['take', 'hand', 'Hold in your hand', 'G']);
     const an = actName(b); if (an) items.push(['act', 'fire', an, 'F']);
@@ -473,6 +478,7 @@ function openCtx(b, seg, x, y) {
     else if (a === 'pin') { const p = pinPart || (Math.hypot(seg.a.x - S.ctxAt.x, seg.a.y - S.ctxAt.y) < Math.hypot(seg.b.x - S.ctxAt.x, seg.b.y - S.ctxAt.y) ? seg.a : seg.b); B.pin(p, true); B.sfx('pin', .8, wx); }
     else if (a === 'unpin') { for (const p of b.parts) if (p.pin) B.pin(p, false); }
     else if (a === 'grab') setTool('hand');
+    else if (a === 'dress') { const n = B.look(b.L.kind); b.L.o = n.o; if (['afro', 'mohawk'].includes(n.hair) || ['soldier', 'prisoner', 'punk', 'athlete'].includes(b.L.kind)) { b.L.hair = n.hair; b.L.dye = n.dye; } if (['afro', 'mohawk'].includes(b.L.hair)) b.L.o.hat = null; B.sfx('click', .8, wx); }
     else if (a === 'act') B.activate(b);
     else if (a === 'take') takeInHand(b.prop, b);
     else if (a === 'erase') { B.removeBody(b); B.sfx('click', .8, wx); }
@@ -623,7 +629,7 @@ function info(dt) {
     if (st) rows.push(`<li><span>${B.LABEL[n]}</span><b class="${/gone|severed|destroyed/.test(st) ? 'x' : ''}">${st}</b></li>`);
   }
   const blood = Math.round(b.blood * 100), stt = STATUS(b);
-  el.innerHTML = `<h3>${b.name}</h3><p class="meta">${b.L.age} · ${b.L.fem ? 'woman' : 'man'} · ${Math.round(b.L.height)} cm</p>
+  el.innerHTML = `<h3>${b.name}</h3><p class="meta">${b.L.age} · ${whoIs(b)} · ${Math.round(b.L.height)} cm</p>
     <p class="st ${b.alive ? (stt === 'Standing' ? '' : 'warn') : 'dead'}">${stt}${!b.alive && b.cause ? ' — ' + (CAUSE[b.cause] || b.cause) : ''}</p>
     <div class="bar"><i style="width:${blood}%"></i></div><p class="meta">Blood ${blood}%${b.alive ? ` · pulse ${Math.round(b.bpm)}` : ''}</p>
     ${rows.length ? `<ul>${rows.join('')}</ul>` : '<p class="meta">No injuries</p>'}`;
