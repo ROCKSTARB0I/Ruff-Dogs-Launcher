@@ -162,24 +162,6 @@
    "color": "#ff8a1f"
   },
   {
-   "id": "manhuntvr",
-   "title": "MANHUNT VR",
-   "repo": "MANHUNTVR",
-   "folder": "manhunt-vr",
-   "tagline": "Carcer City. Every hunter in the district wants you dead.",
-   "about": "You are James Earl Cash. Stay in the shadows, keep quiet, and survive the Director's night.",
-   "genres": [
-    "Stealth",
-    "Horror"
-   ],
-   "modes": [
-    "PC",
-    "VR"
-   ],
-   "rating": "Mature 17+",
-   "color": "#c9c9c9"
-  },
-  {
    "id": "asylumvr",
    "title": "AsylumVR",
    "repo": "AsylumVR",

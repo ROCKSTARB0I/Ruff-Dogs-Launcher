@@ -583,6 +583,9 @@ function deadPhoto() {
   const S = mk(W, H); let g = S.getContext('2d');
   const blurred = (px, fn) => { g.save(); g.filter = `blur(${px}px)`; fn(); g.restore() };
   const tex = (w, h, base, spread, purple) => { const t = mk(w, h), q = t.getContext('2d'); q.fillStyle = base; q.fillRect(0, 0, w, h); const id = q.getImageData(0, 0, w, h), d = id.data; for (let n = 0; n < d.length; n += 4) { const v = (R() - .5) * spread; d[n] += v; d[n + 1] += v; d[n + 2] += v } q.putImageData(id, 0, 0); if (purple) for (let n = 0; n < purple; n++) { q.fillStyle = `rgba(90,60,${100 + R() * 40},${.08 + R() * .12})`; q.beginPath(); q.ellipse(R() * w, R() * h, 6 + R() * 20, 4 + R() * 14, R() * 3, 0, 7); q.fill() } return g.createPattern(t, 'repeat') };
+  // a real 3D render of him (sam3d.js); the old painting is only for computers without WebGL
+  const R3 = window.renderSam3D ? renderSam3D(720, 720) : null;
+  if (R3) { g.imageSmoothingQuality = 'high'; g.drawImage(R3, 0, 0, W, H) } else {
   // concrete
   g.fillStyle = tex(128, 128, '#1c1915', 26); g.fillRect(0, 0, W, H);
   for (let n = 0; n < 9; n++) { g.fillStyle = `rgba(0,0,0,${.15 + R() * .25})`; g.beginPath(); g.ellipse(R() * W, R() * H, 20 + R() * 60, 10 + R() * 30, R() * 3, 0, 7); g.fill() }
@@ -650,14 +653,17 @@ function deadPhoto() {
   g.save(); g.globalCompositeOperation = 'lighter'; for (let n = 0; n < 26; n++) { const x = 90 + R() * 170, y = 70 + R() * 170; if (Math.hypot(x - hx, y - hy) < 45) continue; g.fillStyle = `rgba(255,230,220,${.05 + R() * .18})`; g.beginPath(); g.ellipse(x, y, 2 + R() * 10, .6 + R() * 1.4, -.25 + (R() - .5) * .3, 0, 7); g.fill() } g.restore();
   for (let n = 0; n < 90; n++) { g.fillStyle = `rgba(${30 + R() * 30},2,4,${.5 + R() * .5})`; g.beginPath(); g.arc(R() * W, R() * H, R() * R() * 2.6, 0, 7); g.fill() }
 
+  }
   // nothing in a real photo is a clean curve: warp every pixel with smooth noise
   { const src = g.getImageData(0, 0, W, H), dst = g.createImageData(W, H), A = src.data, B = dst.data;
     const nz = []; for (let n = 0; n < 6; n++) nz.push([R() * 6.28, .02 + R() * .05, .02 + R() * .05, 1 + R() * 2.2]);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let dx = 0, dy = 0; for (const [ph, fx, fy, am] of nz) { dx += Math.sin(x * fx + y * fy * .7 + ph) * am * .32; dy += Math.cos(y * fy + x * fx * .6 + ph * 1.3) * am * .32 }
       const sx = clamp(Math.round(x + dx), 0, W - 1), sy = clamp(Math.round(y + dy), 0, H - 1), si = (sy * W + sx) * 4, di = (y * W + x) * 4; B[di] = A[si]; B[di + 1] = A[si + 1]; B[di + 2] = A[si + 2]; B[di + 3] = 255 }
     g.putImageData(dst, 0, 0) }
+  if (!R3) {
   // flash too close: the hand blows out, the far edge drops to nothing
   g.save(); g.globalCompositeOperation = 'soft-light'; const bl = g.createRadialGradient(70, 280, 5, 70, 280, 120); bl.addColorStop(0, 'rgba(255,250,240,.35)'); bl.addColorStop(1, 'rgba(255,250,240,0)'); g.fillStyle = bl; g.fillRect(0, 0, W, H); g.restore();
+  }
   // the camera: tilted, shaken, soft, chromatic, flash hotspot, crushed
   const c = mk(300, 300), o = c.getContext('2d');
   const put = (dx, dy, a, filt, op) => { o.save(); o.globalAlpha = a; if (filt) o.filter = filt; if (op) o.globalCompositeOperation = op; o.translate(150 + dx, 150 + dy); o.rotate(-.11); o.scale(1.1, 1.1); o.drawImage(S, -160, -160); o.restore() };
@@ -683,15 +689,15 @@ async function samMoment() {
   SFX.rustle(); await wait(700);
   face('billy'); await say('oh! look...');
   await say("it's Sam.", { speed: 70 });
-  stopMusic(); await wait(500); SFX.paper(); await wait(1300);
+  stopMusic(); await wait(300); SFX.paper(); await wait(1100);
   const dead = samPhoto(true).toDataURL('image/jpeg', .55), alive = samPhoto(false).toDataURL('image/jpeg', .9);
   const F = $('flashFace'); F.style.backgroundImage = `url("${dead}")`; F.style.backgroundColor = '#000'; F.style.backgroundSize = 'contain'; F.style.opacity = 1;
   await wait(2000);
   F.style.backgroundImage = `url("${alive}")`; await wait(120); F.style.opacity = 0; F.style.backgroundColor = '';
   save.flags.samPhoto = true; store();
+  playMusic(DAYS[save.day].music, 0);   // the music comes straight back: only those 2 seconds are silent
   openMini(`<div class="polaroidBig"><img src="${alive}" alt="" style="height:300px"><div>me + Sam ♥</div></div><div class="info">click to put it back</div>`);
   await new Promise(r => mini.onpointerdown = r); closeMini();
-  playMusic(DAYS[save.day].music, 0);
   face('billy-sad');
   await say('Sam was my best friend. before you.');
   const r = await ask('Sam went away.', ['what happened?', "...I'm sorry"]);
