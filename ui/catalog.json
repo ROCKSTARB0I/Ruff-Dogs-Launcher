@@ -1,6 +1,6 @@
 {
- "version": 1797646214,
- "generated": "2026-12-19T02:10:14Z",
+ "version": 1797648911,
+ "generated": "2026-12-19T02:55:11Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,17 +259,30 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "5a44ada9f38a8c37ffd8083a52d628b017b26b3c",
-   "updated": "2026-12-19T02:02:54Z",
+   "commit": "fb6bafb8fced0c6511a6039773fb1283625d7d47",
+   "updated": "2026-12-19T02:52:01Z",
    "notes": [
     {
      "date": "2026-12-19",
      "title": "Update",
      "items": [
+      "V66 live",
+      "Mod Kit (guide, mod checker, example mod)",
+      "Maps (cache tags)",
+      "Mods (mod.io MODS app on the phone, mod maps, props, music) and a better spawn gun",
       "V65 live",
-      "Phone, card, real bills, hotel, grips, cheats",
-      "Hotel map, bar and map updates",
-      "Hotel map, bill images"
+      "Phone, card, real bills, hotel, grips, cheats"
+     ]
+    },
+    {
+     "date": "2026-12-18",
+     "title": "v66: mods and a better spawn gun",
+     "items": [
+      "MODS app on your phone: browse, search and download maps, props and music other players made on mod.io, then switch each one on or off.",
+      "Mod maps join the map list (marked with a star), mod props can be spawned and thrown, and mod songs play from the music list.",
+      "The spawn gun can now spawn about 100 more props on new TOOLS, HOUSE and OUTDOOR pages, and has a MODS page and a RECENT page.",
+      "A see-through preview shows what the spawn gun will spawn and where, and holding the stick scrolls faster.",
+      "Mod Kit for modders: a guide, an example mod and a mod checker, in the game's modkit folder."
      ]
     },
     {
@@ -314,21 +327,11 @@
       "Clothes scorch and burn through in holes, and embers glow in the cracks while a body is on fire.",
       "New burned faces, and proper skeletons with a sculpted skull, ribs and spine."
      ]
-    },
-    {
-     "date": "2026-11-30",
-     "title": "Much better gore",
-     "items": [
-      "All-new insides: muscle, fat, bone with marrow, organs, guts and brains, with real bumps and a wet shine.",
-      "Bullet holes, stabs and slashes now wrap around the body instead of floating on it.",
-      "Blood soaks into skin and clothes around wounds and slowly spreads.",
-      "Severed limbs end in torn flesh and broken bone, and gibs are ragged chunks of meat."
-     ]
     }
    ],
-   "news": "V65 live",
-   "size": 138535018,
-   "files": 383,
+   "news": "V66 live",
+   "size": 139388803,
+   "files": 386,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
     "cover": "art/gore-lab/cover.jpg",

@@ -214,6 +214,17 @@
  "gore-lab": [
   {
    "date": "2026-12-18",
+   "title": "v66: mods and a better spawn gun",
+   "items": [
+    "MODS app on your phone: browse, search and download maps, props and music other players made on mod.io, then switch each one on or off.",
+    "Mod maps join the map list (marked with a star), mod props can be spawned and thrown, and mod songs play from the music list.",
+    "The spawn gun can now spawn about 100 more props on new TOOLS, HOUSE and OUTDOOR pages, and has a MODS page and a RECENT page.",
+    "A see-through preview shows what the spawn gun will spawn and where, and holding the stick scrolls faster.",
+    "Mod Kit for modders: a guide, an example mod and a mod checker, in the game's modkit folder."
+   ]
+  },
+  {
+   "date": "2026-12-18",
    "title": "v65: the hotel, phone, card and real money",
    "items": [
     "New map: THE ALDERMERE, a 20-floor hotel with a basement garage, lobby, restaurant, ballroom, pool and spa, every guest floor different, a penthouse and a rooftop helipad. Ride the lift between floors.",
