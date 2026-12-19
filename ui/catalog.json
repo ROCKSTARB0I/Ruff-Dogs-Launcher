@@ -1,6 +1,6 @@
 {
- "version": 1797712468,
- "generated": "2026-12-19T20:34:28Z",
+ "version": 1797713132,
+ "generated": "2026-12-19T20:45:32Z",
  "games": [
   {
    "id": "no-mercy",
@@ -975,6 +975,48 @@
     "ico": "art/the-box/game.ico"
    },
    "added": "2026-12-18"
+  },
+  {
+   "id": "billy-bobby",
+   "title": "Billy Bobby: Best Friends Forever",
+   "repo": "",
+   "tagline": "Hatch your very own Billy Bobby and be his best friend for seven whole days! \u2665",
+   "about": "Billy Bobby is a little egg who has been waiting just for you. Hatch him, give him a name, and look after him for 7 days in his cosy pink room. Feed him cookies and cake, give him bubble baths, tuck him in at night and play games together. Go shopping for snacks, bows and hats, and pick out gifts to make him smile. Every day he learns a little more about you, and every day he loves you a little bit more. All he wants is to be your best friend forever. \u2665 This game is not for children or anyone easily disturbed. It has flashing lights and loud sounds.",
+   "genres": [
+    "Story"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature 17+",
+   "color": "#ff8fb8",
+   "commit": "83489668da978bf6ef25f1f883b6f0bb92c41e0d",
+   "updated": "2026-12-19T20:45:32Z",
+   "notes": [
+    {
+     "date": "2026-12-19",
+     "title": "New game: Billy Bobby",
+     "items": [
+      "Hatch Billy Bobby, give him a name and look after him for 7 days.",
+      "Feed him, bathe him, tuck him in, play games together, go shopping and pick out gifts for him.",
+      "Save and load your game in the save slots.",
+      "Not for children or anyone easily disturbed: it has flashing lights and loud sounds."
+     ]
+    }
+   ],
+   "news": "New game: Billy Bobby",
+   "size": 2143326,
+   "files": 25,
+   "web": "",
+   "art": {
+    "cover": "art/billy-bobby/cover.jpg",
+    "header": "art/billy-bobby/header.jpg",
+    "hero": "art/billy-bobby/hero.jpg",
+    "logo": "art/billy-bobby/logo.png",
+    "icon": "art/billy-bobby/icon.png",
+    "ico": "art/billy-bobby/game.ico"
+   },
+   "added": "2026-12-19"
   }
  ]
 }

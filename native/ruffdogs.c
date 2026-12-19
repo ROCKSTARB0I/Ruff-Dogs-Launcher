@@ -35,7 +35,7 @@
 #include <string.h>
 
 #define APP_VERSION "1.2.0"
-#define APP_BUILD 3                     // bump on every launcher release: installed launchers update themselves to a higher build
+#define APP_BUILD 4                     // bump on every launcher release: installed launchers update themselves to a higher build
 #define ENGINE_VER "150.0.23"          // the CEF build this program runs on (see cefhost.h); Setup installs it
 #define LHOST L"https://launcher.ruffdogs/"
 #define LHOST_A "https://launcher.ruffdogs/"
@@ -56,6 +56,8 @@ static volatile LONG g_useUpdate;
 // game mode
 static char g_gameId[64], g_gameTitle[128];
 static WCHAR g_gameDir[BIG];
+static char g_gameInstalled[40];               // when this copy was installed (kept through updates): a reinstall gets a new one
+static int g_rdbox, g_rdboxClose;               // a game's error box: 1 alert up, 2 crash box up, 3 crashed; a close waits for the box
 
 // ================================================================================================ small helpers
 static WCHAR *widen(const char *s) {
@@ -824,10 +826,13 @@ static DWORD WINAPI install_thread(void *arg) {
     if (!MoveFileExW(tmp, exe, MOVEFILE_REPLACE_EXISTING)) DeleteFileW(tmp);   // still running? keep the old one
   }
   SYSTEMTIME st; GetSystemTime(&st);
+  char was[40] = "";                                    // an update keeps the first install's time; only a fresh install gets a new one
+  { WCHAR gj0[BIG]; _snwprintf(gj0, BIG, L"%ls\\ruffdogs-game.json", dest); char *oj = read_file(gj0, NULL); json_str(oj, "installedAt", was, sizeof was); free(oj); }
   Buf r = { 0 };
   b_add(&r, "{\"id\":"); b_str(&r, job->id); b_add(&r, ",\"title\":"); b_str(&r, job->title);
   b_add(&r, ",\"engine\":\"" ENGINE_VER "\",\"app\":%d,\"exe\":", APP_BUILD); b_wstr(&r, name); b_add(&r, ",\"commit\":"); b_str(&r, m.commit[0] ? m.commit : job->commit);
-  b_add(&r, ",\"size\":%lld,\"installedAt\":\"%04d-%02d-%02dT%02d:%02d:%02dZ\"}", m.total, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
+  if (was[0]) { b_add(&r, ",\"size\":%lld,\"installedAt\":", m.total); b_str(&r, was); b_add(&r, "}"); }
+  else b_add(&r, ",\"size\":%lld,\"installedAt\":\"%04d-%02d-%02dT%02d:%02d:%02dZ\"}", m.total, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
   WCHAR gj[BIG]; _snwprintf(gj, BIG, L"%ls\\ruffdogs-game.json", dest);
   write_file(gj, r.s, (DWORD)r.n); free(r.s);
   write_file(rec, body, blen);
@@ -990,11 +995,38 @@ static void set_fullscreen(int on) {
 
 #include "cefhost.h"
 
-// what a game page gets before its own scripts run: who's playing and, for OVERDRIVE, the launcher's sign-in
+// the player's first name, for games that greet you by it: the Windows account's display name, else its full name, else
+// its user name. (secur32 and netapi32 are loaded by hand so the build needs no new libraries)
+static void first_name(char *out, int cap) {
+  WCHAR w[256] = L"", u[257] = L""; ULONG n = 256; DWORD un = 257;
+  HMODULE sec = LoadLibraryW(L"secur32.dll");
+  BOOLEAN (WINAPI *ex)(int, LPWSTR, PULONG) = sec ? (BOOLEAN (WINAPI *)(int, LPWSTR, PULONG))(void *)GetProcAddress(sec, "GetUserNameExW") : NULL;
+  if (!ex || !ex(3 /* NameDisplay */, w, &n)) w[0] = 0;
+  if (sec) FreeLibrary(sec);
+  if (!GetUserNameW(u, &un)) u[0] = 0;
+  if (!w[0] && u[0]) {
+    typedef struct { LPWSTR name, comment, usr_comment, full_name; } UserInfo10;
+    HMODULE na = LoadLibraryW(L"netapi32.dll");
+    DWORD (WINAPI *gi)(LPCWSTR, LPCWSTR, DWORD, LPBYTE *) = na ? (DWORD (WINAPI *)(LPCWSTR, LPCWSTR, DWORD, LPBYTE *))(void *)GetProcAddress(na, "NetUserGetInfo") : NULL;
+    DWORD (WINAPI *fr)(LPVOID) = na ? (DWORD (WINAPI *)(LPVOID))(void *)GetProcAddress(na, "NetApiBufferFree") : NULL;
+    LPBYTE buf = NULL;
+    if (gi && fr && !gi(NULL, u, 10, &buf) && buf) { UserInfo10 *i = (UserInfo10 *)buf; if (i->full_name) { wcsncpy(w, i->full_name, 255); w[255] = 0; } fr(buf); }
+    if (na) FreeLibrary(na);
+  }
+  if (!w[0] || wcschr(w, L'@') || wcschr(w, L'\\')) wcscpy(w, u);   // an email or DOMAIN\user is no name
+  WCHAR *a = w; while (*a == L' ') a++;
+  WCHAR *e = a; while (*e && *e != L' ' && *e != L',' && *e != L'.' && *e != L'<' && *e != L'>') e++;
+  *e = 0;
+  char *s = narrow(a); strncpy(out, s, cap - 1); out[cap - 1] = 0; free(s);
+}
+// what a game page gets before its own scripts run: who's playing (and their first name, when this copy was installed) and, for OVERDRIVE, the launcher's sign-in
 // (unless the game already has its own login saved)
 static char *game_boot_script(void) {
   Buf b = { 0 };
-  b_add(&b, "window.ruffDogs=Object.freeze({launcher:true,game:"); b_str(&b, g_gameId); b_add(&b, ",platform:'PC'});");
+  char who[64]; first_name(who, sizeof who);
+  // crash:true says this launcher really does _rd/crash and _rd/alert (older ones answer every _rd/ call and do nothing)
+  b_add(&b, "window.ruffDogs=Object.freeze({launcher:true,game:"); b_str(&b, g_gameId);
+  b_add(&b, ",platform:'PC',crash:true,installedAt:"); b_str(&b, g_gameInstalled); b_add(&b, ",user:"); b_str(&b, who); b_add(&b, "});");
   WCHAR p[BIG]; _snwprintf(p, BIG, L"%ls\\account.json", g_data);
   char *j = read_file(p, NULL);
   if (j && !strcmp(g_gameId, "overdrive")) {
@@ -1020,6 +1052,27 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
   case WM_STATE: send_state(); return 0;
   case WM_STARTWEB: create_browser(); return 0;
   case WM_SETFS: set_fullscreen((int)wp); return 0;
+  case WM_RDBOX: {                                      // a game's real Windows error box, with the real error sound
+    char *s = (char *)lp;
+    if (!s || g_rdbox || g_closing) { free(s); return 0; }
+    char *title = malloc(512), *text = malloc(8192);
+    json_str(s, "title", title, 512); json_str(s, "text", text, 8192); free(s);
+    WCHAR *wt = widen(title[0] ? title : g_gameTitle), *wx = widen(text);
+    if (wp) {                                           // crash: the window is gone at once, then the box, then the program ends
+      g_rdbox = 2; mute_page(); ShowWindow(h, SW_HIDE);
+      MessageBoxW(NULL, wx, wt, MB_ICONERROR | MB_OK | MB_TOPMOST | MB_SETFOREGROUND);
+      g_rdbox = 3;                                      // nothing more from this page
+      PostMessageW(h, WM_CLOSE, 0, 0);                  // a proper close, so the game's save (localStorage) gets written
+    } else {                                            // alert: the window stays; the page hears when OK is clicked
+      g_rdbox = 1;
+      MessageBoxW(h, wx, wt, MB_ICONERROR | MB_OK | MB_TOPMOST | MB_SETFOREGROUND);
+      g_rdbox = 0;
+      run_js("window.__rdAlertDone&&__rdAlertDone()");
+      if (g_rdboxClose) { g_rdboxClose = 0; PostMessageW(h, WM_CLOSE, 0, 0); }
+    }
+    free(title); free(text); free(wt); free(wx);
+    return 0;
+  }
   case WM_PICKFOLDER: pick_folder(); return 0;
   case WM_GAMEEXIT: {
     if (!g_proc) return 0;
@@ -1047,6 +1100,7 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
   }
   case WM_ERASEBKGND: return 1;
   case WM_CLOSE:                                        // close the page first; the engine quits once it's gone
+    if (g_rdbox == 1 || g_rdbox == 2) { g_rdboxClose = 1; return 0; }   // a game's error box is up: close once it's answered
     if (g_browser && !g_closing) { g_closing = 1; cef_browser_host_t *bh = g_browser->get_host(g_browser); bh->close_browser(bh, 1); RELEASE(bh); }
     DestroyWindow(h); return 0;
   case WM_DESTROY:
@@ -1150,7 +1204,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show) {
   if (gj) {
     g_gameMode = 1;
     char commit[64] = "";
-    json_str(gj, "id", g_gameId, sizeof g_gameId); json_str(gj, "title", g_gameTitle, sizeof g_gameTitle); json_str(gj, "commit", commit, sizeof commit); free(gj);
+    json_str(gj, "id", g_gameId, sizeof g_gameId); json_str(gj, "title", g_gameTitle, sizeof g_gameTitle); json_str(gj, "commit", commit, sizeof commit);
+    json_str(gj, "installedAt", g_gameInstalled, sizeof g_gameInstalled); free(gj);
+    for (char *c = g_gameInstalled; *c; c++) if (!strchr("0123456789-T:Z.", *c)) *c = '-';
     for (char *c = g_gameId; *c; c++) if (!(isalnum((unsigned char)*c) || *c == '-')) *c = '-';
     if (!g_gameId[0]) strcpy(g_gameId, "game");
     _snwprintf(g_gameDir, BIG, L"%ls\\game", here);

@@ -1,0 +1,1 @@
+window.BFF_INSTALL = '2fa17f74-7df0-433e-8771-5f99d9d13383';

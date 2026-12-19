@@ -1,5 +1,17 @@
 {
  "_note": "Update notes shown under What's new. Newest first. When a game gets an update, add an entry at the top: date (YYYY-MM-DD), a short title and plain-English items. Then run tools/sync.py and tools/publish.py. Days with no entry here fall back to the game's GitHub commit messages.",
+ "billy-bobby": [
+  {
+   "date": "2026-12-19",
+   "title": "New game: Billy Bobby",
+   "items": [
+    "Hatch Billy Bobby, give him a name and look after him for 7 days.",
+    "Feed him, bathe him, tuck him in, play games together, go shopping and pick out gifts for him.",
+    "Save and load your game in the save slots.",
+    "Not for children or anyone easily disturbed: it has flashing lights and loud sounds."
+   ]
+  }
+ ],
  "the-box": [
   {
    "date": "2026-12-18",

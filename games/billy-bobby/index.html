@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best Friends Forever ♥</title>
+<link rel="icon" id="fav" href="">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none;font-family:'Chalkboard SE','Comic Sans MS','Trebuchet MS',sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:960px;height:540px;overflow:hidden;background:#000;transform-origin:center}
+.scr{position:absolute;inset:0;display:none}
+.scr.on{display:block}
+button{font:inherit}
+img{-webkit-user-drag:none}
+.ic{width:1.2em;height:1.2em;vertical-align:-.25em;display:inline-block;flex:none}
+@keyframes jitter{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-2px,1px) rotate(-1deg)}75%{transform:translate(2px,-1px) rotate(1deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.02)}}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-34px)}60%{transform:translateY(0)}75%{transform:translateY(-10px)}}
+@keyframes floatUp{from{transform:translate(-50%,0) scale(.6);opacity:1}to{transform:translate(-50%,-140px) scale(1.2);opacity:0}}
+@keyframes blink{50%{opacity:.3}}
+@keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(320px)}}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes rustle{0%,100%{transform:rotate(0)}20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
+
+/* cursors: a pink pointer, a heart when you can click, claws later */
+html,body,#stage,#stage *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3v21l6-5.5 4 9.5 4.5-2-4-9.3h8.5z' fill='%23ffb3d1' stroke='%235a2a40' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M7 8v9' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E") 4 3,auto!important}
+#stage button,#stage .slot,#stage .spot,#billyWrap,#egg,#boot,#stage .click{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3v21l6-5.5 4 9.5 4.5-2-4-9.3h8.5z' fill='%23ff7fae' stroke='%235a2a40' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M25 15c-4-2.8-5.5-4.6-5.5-6.4a2.6 2.6 0 0 1 5.5-1 2.6 2.6 0 0 1 5.5 1c0 1.8-1.5 3.6-5.5 6.4z' fill='%23ff3d7f' stroke='%235a2a40' stroke-width='1.2'/%3E%3C/svg%3E") 4 3,pointer!important}
+body.dkc,body.dkc #stage,body.dkc #stage *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3v21l6-5.5 4 9.5 4.5-2-4-9.3h8.5z' fill='%238a8478' stroke='%232a1418' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,auto!important}
+body.dkc #stage button,body.dkc #billyWrap,body.dkc .slot,body.dkc .spot,body.dkc .click{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 3v21l6-5.5 4 9.5 4.5-2-4-9.3h8.5z' fill='%238a8478' stroke='%232a1418' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M24 6l3 8M28 5l1 9M20 7l4 7' stroke='%237a0b1c' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 4 3,pointer!important}
+
+/* boot: a little pink virtual-pet toy */
+#boot{background:linear-gradient(#ffd9ea,#fff0f7)}
+.hearts{position:absolute;inset:0;background-image:radial-gradient(#ffc2dc 18%,transparent 19%);background-size:46px 46px;opacity:.45}
+#boot .brand{position:absolute;left:0;right:0;top:26px;text-align:center;color:#e0559a;font-size:30px;letter-spacing:1px}
+#boot .brand span{display:block;font-size:15px;letter-spacing:5px;color:#c77aa0}
+.toy{position:absolute;left:50%;top:92px;width:300px;height:350px;margin-left:-150px;border-radius:50% 50% 46% 46%/56% 56% 44% 44%;background:radial-gradient(circle at 34% 26%,#fff 0,#ffd3ea 22%,#f59cc6 70%,#e27aac 100%);box-shadow:inset -14px -18px 0 rgba(160,40,100,.18),0 14px 0 #e889b6,0 24px 30px rgba(160,40,100,.25)}
+.toy::before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(#fff 9%,transparent 10%) 0 0/34px 34px;opacity:.35}
+.lcd{position:absolute;left:50px;top:70px;width:200px;height:150px;border-radius:18px;background:#b9c9a1;box-shadow:inset 0 0 0 8px #f0e6ec,inset 0 0 0 11px #cdb4c2,inset 4px 6px 12px rgba(0,0,0,.25);overflow:hidden;font-family:'Courier New',monospace;color:#2f3b25}
+.lcd.off{background:#8f9c7e}.lcd.off *{opacity:0}
+#lcdPal{position:absolute;left:50%;top:20px;height:78px;transform:translateX(-50%);image-rendering:pixelated;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.6) brightness(.95)}
+.lcdTxt{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:12px;font-weight:700;letter-spacing:1px}
+.lcdBar{position:absolute;left:30px;right:30px;bottom:16px;height:8px;border:2px solid #2f3b25}
+.lcdBar i{display:block;height:100%;width:0;background:#2f3b25}
+.toy .btns{position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;gap:26px}
+.toy .btns button{all:unset;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe066 40%,#e6b800);box-shadow:0 4px 0 #b38f00}
+.toy .btns button:nth-child(2){margin-top:14px}
+.toy .btns button:active{transform:translateY(3px);box-shadow:0 1px 0 #b38f00}
+.toy .chain{position:absolute;left:50%;top:-34px;width:40px;height:40px;margin-left:-20px;border:6px solid #f3b6d2;border-radius:50%;z-index:-1}
+#boot .press{position:absolute;left:0;right:0;top:470px;text-align:center;color:#c2477f;font-size:22px;animation:blink 1.2s infinite}
+#boot .fine{position:absolute;right:14px;bottom:10px;color:#d4b3c4;font-size:12px}
+#boot.dk{background:linear-gradient(#2a1620,#120910)}#boot.dk .brand,#boot.dk .press{color:#9a3a5e}#boot.dk .hearts{opacity:.06}
+
+/* title */
+#title{background:linear-gradient(#ffd9ea,#ffeef6 60%,#fff)}
+#title h1{position:absolute;left:0;right:0;top:40px;margin:0;text-align:center;font-weight:400;color:#e0559a;font-size:64px;text-shadow:0 4px 0 #fff,0 6px 0 #f6b3d0}
+#title .sub{position:absolute;left:0;right:0;top:118px;text-align:center;color:#c06a96;font-size:22px;letter-spacing:4px}
+#title .pal{position:absolute;left:96px;bottom:0;height:330px;animation:bob 2.4s ease-in-out infinite}
+#title .menu{position:absolute;right:110px;top:200px;display:flex;flex-direction:column;gap:12px;align-items:stretch;width:300px}
+.pill{all:unset;text-align:center;background:#fff;color:#c2477f;border:3px solid #f6a8c9;border-radius:999px;padding:10px 22px;font-size:24px;box-shadow:0 5px 0 #f6a8c9;transition:transform .1s;display:inline-flex;align-items:center;justify-content:center;gap:.35em}
+.pill:hover{transform:translateY(-2px);background:#fff0f7}
+.pill:active{transform:translateY(3px);box-shadow:0 2px 0 #f6a8c9}
+.pill:focus-visible{outline:3px dashed #e0559a}
+.pill.small{font-size:16px;padding:6px 16px;border-width:2px;box-shadow:0 3px 0 #f6a8c9;color:#b07a95}
+.pill[disabled]{opacity:.4;pointer-events:none}
+#title .ends{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:#c99ab3;font-size:14px}
+#title.dark{background:linear-gradient(#2a1620,#120910)}
+#title.dark .hearts{opacity:.08}
+#title.dark h1{color:#9a3a5e;text-shadow:none}
+#title.dark .sub{color:#6a3a50}
+#title.dark .pill,#title.forever .pill{background:#1c0f15;border-color:#5a2238;color:#c45a82;box-shadow:0 5px 0 #3a1424}
+#title .strike{position:relative}
+#title .strike::after{content:'';position:absolute;left:-6px;right:-6px;top:54%;height:6px;background:#7a0b1c;transform:rotate(-4deg)}
+#title.forever{background:#000}
+#title.forever .hearts{opacity:.05}
+#title.forever h1{color:#a00;font-family:'Chalkduster',cursive;letter-spacing:10px;text-shadow:none}
+#title.forever .pal{left:50%;bottom:-150px;height:520px;transform:translateX(-50%);animation:none;filter:brightness(.7)}
+#title.forever .menu{right:40px;top:auto;bottom:40px;width:260px}
+#title.letgo{background:linear-gradient(#ffe8c8,#fff6ea)}
+#title .egg{position:absolute;left:150px;bottom:40px;width:130px;height:160px;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#fff,#ffe3ef 40%,#f6b3d0);display:none;animation:wob 3s ease-in-out infinite;transform-origin:50% 100%}
+
+/* the room */
+#game{background:#000}
+#room{position:absolute;inset:0;transition:filter 2.5s}
+.wall{position:absolute;inset:0 0 120px 0;background:#ffe3ef;background-image:radial-gradient(#ffc7de 16%,transparent 17%),radial-gradient(#ffd3e5 16%,transparent 17%);background-size:52px 52px;background-position:0 0,26px 26px}
+.floor{position:absolute;left:0;right:0;bottom:0;height:120px;background:repeating-linear-gradient(90deg,#e8b98d 0 96px,#dcaa7c 96px 98px)}
+.trim{position:absolute;left:0;right:0;bottom:116px;height:10px;background:#fff}
+.rug{position:absolute;left:330px;bottom:18px;width:300px;height:60px;border-radius:50%;background:radial-gradient(#9fd8ff,#7cc3f2);box-shadow:inset 0 0 0 6px #c7ebff}
+.window{position:absolute;left:215px;top:46px;width:190px;height:170px;border:10px solid #fff;border-radius:16px;overflow:hidden;background:linear-gradient(#8fd3ff,#d6f1ff);box-shadow:0 4px 0 #f3c4d8}
+.window .sun{position:absolute;right:22px;top:18px;width:44px;height:44px;border-radius:50%;background:#ffe066;box-shadow:0 0 20px #ffe066;transition:all 2s}
+.window .cloud{position:absolute;top:70px;width:70px;height:24px;border-radius:20px;background:#fff;animation:drift 22s linear infinite}
+.window .cloud::before{content:'';position:absolute;left:14px;top:-14px;width:34px;height:30px;border-radius:50%;background:#fff}
+.window .bar1,.window .bar2{position:absolute;background:#fff}
+.window .bar1{left:80px;top:0;width:10px;height:100%}.window .bar2{left:0;top:76px;width:100%;height:10px}
+.sill{position:absolute;left:205px;top:224px;width:210px;height:12px;background:#fff;border-radius:6px;box-shadow:0 3px 0 #f3c4d8}
+#flowerPot{position:absolute;left:350px;top:170px;width:56px;height:56px}
+#flowerPot .ic{width:56px;height:56px}
+.shelf{position:absolute;right:60px;top:340px;width:200px;height:12px;background:#fff;border-radius:6px;box-shadow:0 4px 0 #f3c4d8}
+.shelf span{position:absolute;bottom:12px;width:42px;height:42px}
+.shelf span .ic{width:42px;height:42px}
+.poster{position:absolute;left:430px;top:34px;width:120px;height:96px;background:#fff;border-radius:10px;box-shadow:0 4px 0 #f3c4d8;transform:rotate(3deg);text-align:center;color:#e0559a;font-size:24px;line-height:96px;white-space:nowrap;overflow:hidden}
+#polaroid{position:absolute;left:600px;top:40px;width:92px;padding:6px 6px 18px;background:#fff;box-shadow:0 4px 8px rgba(0,0,0,.2);transform:rotate(-5deg);display:none}
+#polaroid img{width:100%;display:block}
+#rulesPaper{position:absolute;left:720px;top:60px;width:160px;height:190px;background:#fff8e6;box-shadow:0 4px 8px rgba(0,0,0,.25);transform:rotate(2deg);padding:10px 12px;font:15px 'Chalkduster','Comic Sans MS',cursive;color:#c0283f;line-height:1.5;display:none}
+#decor{position:absolute;inset:0;pointer-events:none}
+#decor .it{position:absolute}
+#decor .it .ic{width:100%;height:100%}
+.stain{position:absolute;border-radius:50%;background:radial-gradient(#5a0610,rgba(90,6,16,0) 70%);opacity:0;transition:opacity 3s}
+#billyWrap{position:absolute;left:50%;bottom:58px;height:320px;transform:translateX(-50%)}
+#billy{height:320px;display:block;transform-origin:50% 100%;animation:breathe 2.6s ease-in-out infinite;transition:opacity .6s}
+#billy.hop{animation:hop .6s ease-out}
+#billy.shake{animation:jitter .08s infinite}
+#billy.cough{animation:shakeX .25s 3}
+#egg{position:absolute;left:50%;bottom:70px;width:150px;height:190px;margin-left:-75px;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#fff,#ffe3ef 40%,#f6b3d0);box-shadow:inset -10px -14px 0 rgba(224,85,154,.15);display:none;animation:wob 1.6s ease-in-out infinite;transform-origin:50% 100%}
+#egg::after{content:'';position:absolute;inset:0;background:radial-gradient(#ff9ec8 10%,transparent 11%) 0 0/40px 40px;opacity:.6;border-radius:inherit}
+#egg .crack{position:absolute;left:30px;top:70px;width:90px;height:20px;border-top:4px solid #a05a7c;clip-path:polygon(0 0,15% 100%,30% 0,45% 100%,60% 0,75% 100%,90% 0,100% 50%,100% 0);display:none}
+#egg.c1 .crack{display:block}#egg.c2 .crack{display:block;top:60px;height:40px;border-top-width:6px}
+.fx{position:absolute;left:0;top:0;pointer-events:none;width:34px;height:34px;animation:floatUp 1.4s ease-out forwards;z-index:7}
+.fx .ic{width:100%;height:100%}
+
+/* the week gets darker, slowly */
+#game.d4 #room{filter:saturate(.85) brightness(.97)}
+#game.d4 .window{background:linear-gradient(#b9c8d6,#e6edf2)}
+#game.d4 .window .sun{opacity:.25}
+#game.d5 #room{filter:saturate(.6) brightness(.86) sepia(.18)}
+#game.d5 .window{background:linear-gradient(#ff9a6a,#ffcf9a)}
+#game.d5 .window .sun{background:#ff7b4a;top:100px}
+#game.d6 #room{filter:saturate(.3) brightness(.55) contrast(1.15) sepia(.2)}
+#game.d6 .window{background:linear-gradient(#3a0008,#7a0d1a)}
+#game.d6 .window .sun{background:#ddd;box-shadow:0 0 14px #fff;width:30px;height:30px}
+#game.d6 .window .cloud{display:none}
+#game.d6 .stain,#game.d7 .stain{opacity:.85}
+#game.d7 #room{filter:brightness(.18) saturate(0)}
+#game.d7 #bars,#game.d7 #wallet,#game.d7 #todo{display:none}
+#game.d7 #billy{animation:none}
+#spot{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 260px 340px at 50% 62%,transparent 30%,rgba(0,0,0,.9) 75%);opacity:0;transition:opacity 2s}
+#game.d7 #spot{opacity:1}
+
+/* HUD */
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud > *{pointer-events:auto}
+#dayLabel{position:absolute;left:16px;top:12px;background:#fff;color:#e0559a;border-radius:999px;padding:6px 16px;font-size:19px;box-shadow:0 3px 0 #f3c4d8;display:flex;align-items:center;gap:6px}
+#wallet{position:absolute;left:16px;top:56px;background:#fff;color:#b07a2a;border-radius:999px;padding:4px 14px;font-size:17px;box-shadow:0 3px 0 #f3c4d8;display:flex;align-items:center;gap:6px}
+#bars{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:10px;background:rgba(255,255,255,.88);padding:7px 12px;border-radius:16px;box-shadow:0 3px 0 #f3c4d8}
+.stat{width:92px;font-size:12px;color:#b0708f;text-align:center}
+.stat .lb{white-space:nowrap;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:3px}
+.stat .b{height:10px;border-radius:6px;background:#f6dbe7;overflow:hidden;margin-top:2px}
+.stat .b i{display:block;height:100%;width:50%;background:#7fd08c;transition:width .3s,background .3s}
+#sLove .b i{background:#ff7fae}
+.stat.low .b i{background:#ff7a8a;animation:blink .8s infinite}
+.stat.hidden{display:none}
+#menuBtn{all:unset;position:absolute;right:14px;top:12px;background:#fff;color:#e0559a;border-radius:999px;padding:6px 14px;font-size:18px;box-shadow:0 3px 0 #f3c4d8;display:flex;align-items:center;gap:6px}
+#todo{position:absolute;left:16px;top:100px;width:190px;background:rgba(255,255,255,.9);border-radius:14px;padding:10px 12px;color:#9a6a82;font-size:15px;box-shadow:0 3px 0 #f3c4d8;line-height:1.55}
+#todo b{color:#e0559a;font-weight:400;font-size:16px}
+#todo .ok{color:#7fbf8a;text-decoration:line-through}
+#todo:empty{display:none}
+#acts{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 10px}
+#acts .pill{font-size:16px;padding:6px 13px}
+#acts .pill.need{border-color:#e0559a;box-shadow:0 5px 0 #e0559a}
+#acts.off .pill{opacity:.45;pointer-events:none}
+#bubble{position:absolute;left:560px;top:96px;width:370px;min-height:80px;background:#fff;border-radius:22px;padding:16px 20px 26px;color:#6a4558;font-size:20px;line-height:1.35;box-shadow:0 5px 0 #f3c4d8;display:none;z-index:8}
+#bubble::before{content:'';position:absolute;left:-18px;top:60px;border:12px solid transparent;border-right:20px solid #fff}
+#bubble.on{display:block;animation:pop .25s ease-out}
+#bubble.narr{left:50%;top:70px;transform:translateX(-50%);width:620px;text-align:center;background:rgba(255,255,255,.96)}
+#bubble.narr::before{display:none}
+#bubble.scary{background:#120508;color:#e0273f;box-shadow:0 5px 0 #400;font-family:'Chalkduster','Comic Sans MS',cursive}
+#bubble.scary::before{border-right-color:#120508}
+#bubble.quiet{color:#8a6a7a;font-style:italic}
+#bnext{position:absolute;right:14px;bottom:6px;font-size:14px;color:#e0559a;animation:blink 1s infinite}
+#bopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#bopts .pill{font-size:17px;padding:6px 16px;border-width:2px;box-shadow:0 3px 0 #f6a8c9}
+#bopts input{all:unset;flex:1;background:#fff0f7;border:2px solid #f6a8c9;border-radius:12px;padding:6px 12px;color:#6a4558;font-size:18px;cursor:text!important}
+#bubble.scary .pill{background:#1c0a0f;color:#e0273f;border-color:#5a1020;box-shadow:0 3px 0 #300}
+#creep{position:absolute;inset:0;pointer-events:none}
+#creep .scrawl{position:absolute;color:#7a0610;font:400 34px 'Chalkduster','Comic Sans MS',cursive;opacity:0;transition:opacity 4s;white-space:nowrap}
+#creep .hand{position:absolute;width:40px;height:40px;opacity:.8}
+#creep .hand .ic{width:100%;height:100%}
+#creep .cap{position:absolute;left:20px;bottom:70px;color:#c4a0b0;font-size:14px;font-style:italic}
+
+/* overlays + minigames */
+.ov{position:absolute;inset:0;display:none}
+.ov.on{display:block}
+#mini{background:rgba(255,240,247,.97);z-index:6}
+#game.d6 #mini,#game.d7 #mini{background:rgba(20,6,10,.97)}
+#game.d6 #mini .mt,#game.d6 #mini .meter,#game.d6 #mini .info,#game.d6 .spot .lab{color:#c45a82}
+#mini .mt{position:absolute;left:0;right:0;top:16px;text-align:center;color:#e0559a;font-size:28px}
+#mini .info{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#b0708f;font-size:17px}
+#mini .big{position:absolute;display:flex;align-items:center;justify-content:center}
+#mini .big .ic{width:100%;height:100%}
+.spot{all:unset;position:absolute;bottom:90px;width:130px;height:150px;display:flex;align-items:flex-end;justify-content:center;transition:transform .15s}
+.spot .ic{width:130px;height:130px}
+.spot:hover{transform:scale(1.05)}
+.spot.rustle{animation:rustle .5s}
+.spot.gone{opacity:.35}
+.spot .lab{position:absolute;left:-10px;right:-10px;bottom:-28px;font-size:15px;color:#b0708f;text-align:center}
+.spot img{position:absolute;left:50%;bottom:10px;height:200px;transform:translateX(-50%);animation:pop .3s ease-out}
+.meter{position:absolute;left:0;right:0;top:70px;text-align:center;font-size:21px;color:#b0708f}
+#breath{position:absolute;left:50%;top:110px;width:320px;height:18px;margin-left:-160px;border:3px solid #c45a82;border-radius:12px;overflow:hidden}
+#breath i{display:block;height:100%;width:100%;background:#c45a82}
+.shop{position:absolute;left:40px;right:40px;top:70px;bottom:70px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.item{all:unset;background:#fff;border:2px solid #f6a8c9;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9a5a7a;font-size:15px;box-shadow:0 3px 0 #f6a8c9;text-align:center;padding:4px}
+.item .ic{width:50px;height:50px}
+.item b{font-weight:400;color:#c2477f}
+.item .price{display:flex;align-items:center;gap:3px;color:#b07a2a}
+.item .price .ic{width:18px;height:18px}
+.item:hover{background:#fff0f7}
+.item.poor{opacity:.45}
+.item .have{font-size:12px;color:#b0a0aa}
+.pot{position:absolute;left:50%;top:120px;width:200px;height:200px;margin-left:-100px}
+.pot .ic{width:100%;height:100%}
+#canIc{position:absolute;width:80px;height:80px;pointer-events:none;margin:-40px 0 0 -40px}
+#canIc .ic{width:100%;height:100%}
+.polaroidBig{position:absolute;left:50%;top:60px;width:330px;margin-left:-165px;background:#fff;padding:14px 14px 44px;box-shadow:0 6px 16px rgba(0,0,0,.3);transform:rotate(-2deg);text-align:center;color:#9a6a82;font-size:18px}
+.polaroidBig img{width:100%;display:block}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.bar{position:absolute;left:50%;top:240px;width:500px;height:40px;margin-left:-250px;background:#fff;border:3px solid #f6a8c9;border-radius:20px;overflow:hidden}
+.bar .zone{position:absolute;top:0;bottom:0;background:#9fe0a8}
+.bar .mark{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#c2477f;border-radius:4px}
+.book{position:absolute;left:50%;top:70px;width:640px;height:380px;margin-left:-320px;background:#fffaf0;border-radius:12px;box-shadow:0 6px 0 #e8d8c0;padding:40px 60px;font-size:24px;color:#6a4a3a;line-height:1.5;text-align:center;display:flex;align-items:center;justify-content:center}
+.paper{position:absolute;left:50%;top:50px;width:460px;min-height:400px;margin-left:-230px;background:#fff8e6;background-image:repeating-linear-gradient(transparent 0 33px,#c9d8ee 33px 34px);box-shadow:0 6px 16px rgba(0,0,0,.25);transform:rotate(-1deg);padding:26px 34px;font-size:21px;line-height:34px}
+.candle{position:absolute;left:50%;top:110px;width:40px;height:150px;margin-left:-20px;background:#fff8e6;border-radius:6px;box-shadow:0 4px 0 #ddd}
+.candle i{position:absolute;left:50%;top:-34px;width:20px;height:30px;margin-left:-10px;border-radius:50% 50% 40% 40%;background:radial-gradient(#fff6a0,#ffb030 60%,rgba(255,120,0,0));animation:wob .4s infinite}
+#night{background:#0b0a1e;transition:opacity 1s;z-index:7}
+#night .moon{position:absolute;right:120px;top:70px;width:70px;height:70px;border-radius:50%;box-shadow:-14px 6px 0 0 #fff6c8}
+#night .z{position:absolute;color:#cfd3ff;font-size:28px;animation:floatUp 2.6s ease-out infinite}
+#night img{position:absolute;left:50%;bottom:58px;height:320px;transform:translateX(-50%);filter:brightness(.35) saturate(.5) hue-rotate(200deg)}
+#night .eyes{opacity:0;transition:opacity 3s;filter:brightness(.5)}
+#dayCard{background:#ffe3ef;text-align:center;color:#e0559a;transition:opacity .8s;z-index:9}
+#dayCard h1{margin:170px 0 0;font-size:84px;font-weight:400}
+#dayCard p{font-size:24px;color:#b0708f}
+#dayCard.dk{background:#0a0204;color:#a0102a}
+#dayCard.dk h1{font-family:'Chalkduster','Comic Sans MS',cursive}
+#dayCard.dk p{color:#6a2030}
+#words{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+#words span{position:absolute;color:#a00;font-family:'Chalkduster','Comic Sans MS',cursive;white-space:nowrap}
+#flashFace{position:absolute;inset:0;background:center/contain no-repeat;opacity:0;pointer-events:none;z-index:10}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s;z-index:10}
+#pmenu{background:rgba(40,10,25,.6);z-index:15}
+#pmenu .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:320px;background:#fff;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 0 #f3c4d8}
+#pmenu h2{margin:0;text-align:center;color:#e0559a;font-weight:400}
+#pmForget{color:#a02040!important}
+
+/* save / load */
+#slots{background:rgba(40,10,25,.55);z-index:20}
+#slots .sbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;background:#fff;border-radius:24px;padding:18px 22px;box-shadow:0 6px 0 #f3c4d8;text-align:center}
+#slots h2{margin:0 0 12px;color:#e0559a;font-weight:400;font-size:28px;display:flex;align-items:center;justify-content:center;gap:8px}
+#slots .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.slot{all:unset;display:flex;gap:10px;align-items:center;background:#fff0f7;border:2px solid #f6a8c9;border-radius:16px;padding:8px;text-align:left;color:#9a5a7a;font-size:14px;min-height:76px;transition:transform .1s}
+.slot:hover{transform:translateY(-2px);background:#ffe3ef}
+.slot img{width:54px;height:72px;border-radius:10px;background:#ffe3ef;object-fit:cover;flex:none}
+.slot b{display:block;color:#c2477f;font-weight:400;font-size:16px}
+.slot.empty{color:#d4b3c4;justify-content:center}
+.slot.bad{background:#1a0508;border-color:#5a1020;color:#c0283f;font-family:'Chalkduster','Comic Sans MS',cursive}
+.slot.bad b{color:#e0273f}
+#slMsg{min-height:22px;margin:10px 0 4px;color:#c2477f;font-size:17px}
+#slots.dk .sbox{background:#160a0e;box-shadow:0 6px 0 #3a1424}#slots.dk h2,#slots.dk #slMsg{color:#c45a82}
+#slots.dk .slot:not(.bad){background:#22101a;border-color:#4a1a2c;color:#b07090}
+
+/* endings */
+#scare{background:#000}
+#scareImg{position:absolute;left:50%;top:50%;width:700px;height:700px;margin:-350px 0 0 -350px}
+#scareFlash{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}
+#end{background:#000}
+#endBilly{position:absolute;left:330px;top:90px;height:420px;opacity:0;transition:opacity 2s}
+#blood{position:absolute;inset:0}
+#end .txt{position:absolute;left:0;right:0;top:160px;text-align:center;opacity:0;transition:opacity 1.6s}
+#end .txt.on{opacity:1}
+#end h1{margin:0;color:#e8e8e8;font:400 56px 'Chalkduster','Comic Sans MS',cursive;letter-spacing:3px;text-shadow:0 0 18px #000,0 4px 0 #400}
+#end p{color:#bbb;font-size:19px;text-shadow:0 0 8px #000;max-width:640px;margin:14px auto}
+#end .pill{margin-top:18px;background:#120508;color:#e0273f;border-color:#5a1020;box-shadow:0 4px 0 #300}
+#end.soft{background:linear-gradient(#ffe8c8,#fff6ea)}
+#end.soft h1{color:#e0559a;text-shadow:0 4px 0 #fff;font-family:inherit}
+#end.soft p{color:#9a6a82;text-shadow:none}
+#end.soft .pill{background:#fff;color:#c2477f;border-color:#f6a8c9;box-shadow:0 4px 0 #f6a8c9}
+#mute{all:unset;position:fixed;right:10px;bottom:8px;z-index:30;color:#c99ab3;font-size:13px;background:rgba(255,255,255,.7);padding:5px 10px;border-radius:999px;display:flex;align-items:center;gap:4px}
+#mute .ic{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){#billy,#title .pal,#egg,.window .cloud{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <div class="scr on" id="boot">
+    <div class="hearts"></div>
+    <div class="brand">Billy Bobby <span>♥ Best Friends Forever</span></div>
+    <div class="toy">
+      <div class="lcd off" id="lcd"><img id="lcdPal" alt=""><div class="lcdTxt" id="lcdTxt">HELLO!</div><div class="lcdBar"><i id="lcdFill"></i></div></div>
+      <div class="btns"><button aria-label="A button"></button><button aria-label="B button"></button><button aria-label="C button"></button></div>
+      <div class="chain"></div>
+    </div>
+    <div class="press" id="press">♥ press a button ♥</div>
+    <div class="fine">♡ contains flashing lights and sudden sounds</div>
+  </div>
+
+  <div class="scr" id="title">
+    <div class="hearts"></div>
+    <h1 id="tName">Billy Bobby</h1>
+    <div class="sub" id="tSub"></div>
+    <img class="pal" id="tPal" src="" alt="">
+    <div class="egg" id="tEgg"></div>
+    <div class="menu">
+      <button class="pill" id="playBtn">NEW GAME</button>
+      <button class="pill small" id="loadBtn">load</button>
+      <button class="pill small" id="forgetBtn">forget everything</button>
+    </div>
+    <div class="ends" id="tEnds"></div>
+  </div>
+
+  <div class="scr" id="game">
+    <div id="room">
+      <div class="wall"></div><div class="trim"></div><div class="floor"></div><div class="rug"></div>
+      <div class="window"><div class="sun"></div><div class="cloud"></div><div class="bar1"></div><div class="bar2"></div></div>
+      <div class="sill"></div><div id="flowerPot"></div>
+      <div class="shelf"><span style="left:14px"></span><span style="left:78px"></span><span style="left:142px"></span></div>
+      <div class="poster" id="poster">BFF ♥</div>
+      <div id="polaroid"><img id="polaroidImg" alt=""></div>
+      <div id="rulesPaper"></div>
+      <div class="stain" style="left:180px;top:330px;width:120px;height:60px"></div>
+      <div class="stain" style="left:640px;top:470px;width:160px;height:40px"></div>
+      <div class="stain" style="left:880px;top:130px;width:40px;height:120px;border-radius:30%"></div>
+      <div id="decor"></div>
+      <div id="creep"></div>
+      <div id="egg"><div class="crack"></div></div>
+      <div id="billyWrap"><img id="billy" src="" alt="Billy Bobby"></div>
+    </div>
+    <div id="spot"></div>
+    <div id="hud">
+      <div id="dayLabel"></div>
+      <div id="wallet"></div>
+      <div id="bars">
+        <div class="stat" id="sHunger"><div class="lb"></div><div class="b"><i></i></div></div>
+        <div class="stat" id="sHappy"><div class="lb"></div><div class="b"><i></i></div></div>
+        <div class="stat" id="sClean"><div class="lb"></div><div class="b"><i></i></div></div>
+        <div class="stat" id="sEnergy"><div class="lb"></div><div class="b"><i></i></div></div>
+        <div class="stat hidden" id="sLove"><div class="lb"></div><div class="b"><i></i></div></div>
+      </div>
+      <button id="menuBtn" title="Menu"></button>
+      <div id="todo"></div>
+      <div id="acts"></div>
+    </div>
+    <div id="bubble"><div id="btext"></div><div id="bopts"></div><div id="bnext">▼</div></div>
+    <div class="ov" id="mini"></div>
+    <div class="ov" id="night"><div class="moon"></div><img class="body" src="" alt=""><img class="eyes" src="" alt=""></div>
+    <div class="ov" id="dayCard"><h1 id="dcH"></h1><p id="dcP"></p></div>
+    <div id="words"></div>
+    <div id="flashFace"></div>
+    <div id="fade"></div>
+    <div class="ov" id="pmenu"><div class="box"><h2>menu</h2><button class="pill" id="pmResume">keep playing</button><button class="pill small" id="pmSave"></button><button class="pill small" id="pmLoad"></button><button class="pill small" id="pmForget">forget everything</button><button class="pill small" id="pmQuit">go to title</button></div></div>
+  </div>
+
+  <div class="ov" id="slots"><div class="sbox"><h2 id="slTitle">save</h2><div class="grid" id="slGrid"></div><div id="slMsg"></div><button class="pill small" id="slBack">back</button></div></div>
+
+  <div class="scr" id="scare"><img id="scareImg" src="" alt=""><div id="scareFlash"></div></div>
+
+  <div class="scr" id="end">
+    <img id="endBilly" src="" alt="">
+    <canvas id="blood" width="960" height="540"></canvas>
+    <div class="txt" id="endTxt"><h1 id="endH"></h1><p id="endP"></p><button class="pill" id="endBtn">title</button></div>
+  </div>
+</div>
+<button id="mute" title="Sound on/off (M)"></button>
+
+<script src="install.js"></script>
+<script src="icons.js"></script>
+<script src="art.js"></script>
+<script src="sounds.js"></script>
+<script src="music.js"></script>
+<script src="game.js"></script>
+<script src="story.js"></script>
+</body>
+</html>

@@ -324,6 +324,23 @@
    "exclude": [
     "tools/"
    ]
+  },
+  {
+   "id": "billy-bobby",
+   "title": "Billy Bobby: Best Friends Forever",
+   "source": "bundled",
+   "repo": "",
+   "folder": "/Volumes/QUICKSILVER/non ruff dogs projects/Billy Bobby Experience",
+   "tagline": "Hatch your very own Billy Bobby and be his best friend for seven whole days! ♥",
+   "about": "Billy Bobby is a little egg who has been waiting just for you. Hatch him, give him a name, and look after him for 7 days in his cosy pink room. Feed him cookies and cake, give him bubble baths, tuck him in at night and play games together. Go shopping for snacks, bows and hats, and pick out gifts to make him smile. Every day he learns a little more about you, and every day he loves you a little bit more. All he wants is to be your best friend forever. ♥ This game is not for children or anyone easily disturbed. It has flashing lights and loud sounds.",
+   "genres": [
+    "Story"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature 17+",
+   "color": "#ff8fb8"
   }
  ]
 }
