@@ -1,6 +1,6 @@
 {
- "version": 1797723465,
- "generated": "2026-12-19T23:37:45Z",
+ "version": 1798508917,
+ "generated": "2026-12-29T01:48:37Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,9 +259,30 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "afbdb68c2ee9b1d7c349d0ecbcfa1ec8971026f4",
-   "updated": "2026-12-19T21:30:20Z",
+   "commit": "f29e0e6174245e4c8aea4d19d92ba0bdc8dc21e6",
+   "updated": "2026-12-29T01:45:52Z",
    "notes": [
+    {
+     "date": "2026-12-29",
+     "title": "Update",
+     "items": [
+      "Boss fights, contracts, the daily, kill replay and more",
+      "The Pit picture",
+      "The Pit, and guards that find their way on raised maps"
+     ]
+    },
+    {
+     "date": "2026-12-28",
+     "title": "v71: boss fights, contracts and kill replay",
+     "items": [
+      "Boss fights: the Butcher, the Juggernaut and the Brick, in a new map called The Pit.",
+      "Contracts: take jobs on your phone or the main menu, earn stars and cash, and buy gear.",
+      "The Daily: one job a day, the same for everybody, with a scoreboard and codes to swap with friends.",
+      "Kill replay: watch your last kill in slow motion from any angle, and save it as a video on a computer.",
+      "Human shields, Focus, a style meter, new combat moves, toys and map machines.",
+      "Fixed people getting lost on maps with raised floors."
+     ]
+    },
     {
      "date": "2026-12-19",
      "title": "v70: three new maps, nastier gore sounds",
@@ -297,36 +318,11 @@
       "Tutorial: if every dummy in a room dies before you finish the lesson, a fresh one is sent in, and lost weapons, grenades and barrels go back on the table.",
       "On the Quest app, Gore Lab now starts straight in VR, with the content warning on the loading screen."
      ]
-    },
-    {
-     "date": "2026-12-18",
-     "title": "v66: mods and a better spawn gun",
-     "items": [
-      "MODS app on your phone: browse, search and download maps, props and music other players made on mod.io, then switch each one on or off.",
-      "Mod maps join the map list (marked with a star), mod props can be spawned and thrown, and mod songs play from the music list.",
-      "The spawn gun can now spawn about 100 more props on new TOOLS, HOUSE and OUTDOOR pages, and has a MODS page and a RECENT page.",
-      "A see-through preview shows what the spawn gun will spawn and where, and holding the stick scrolls faster.",
-      "Mod Kit for modders: a guide, an example mod and a mod checker, in the game's modkit folder."
-     ]
-    },
-    {
-     "date": "2026-12-18",
-     "title": "v65: the hotel, phone, card and real money",
-     "items": [
-      "New map: THE ALDERMERE, a 20-floor hotel with a basement garage, lobby, restaurant, ballroom, pool and spa, every guest floor different, a penthouse and a rooftop helipad. Ride the lift between floors.",
-      "Suite 1313 hides two armed criminals with cash, drugs and a table of pipe bombs that go off in a chain.",
-      "A phone in your right breast pocket: take real photos into its photo library, install apps, play WORM and EYEBALL FLAP, and search in the browser.",
-      "Pay by credit card or phone: tap it on the card reader at the bar.",
-      "Real-looking bills from $1 to $100, pinched between your thumb and finger.",
-      "The bar menu is a real paper menu, and you pay from your wallet with change going back in.",
-      "Your body is scaled to your real height, grips hold firmly, and you can reach things on the floor.",
-      "Getting drunk is easier, faces come off a little easier, and DO NOT CLICK is now CHEATS with an infinite money option."
-     ]
     }
    ],
-   "news": "v70: three new maps, nastier gore sounds",
-   "size": 139793074,
-   "files": 394,
+   "news": "Boss fights, contracts, the daily, kill replay and more",
+   "size": 140213513,
+   "files": 405,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
     "cover": "art/gore-lab/cover.jpg",
@@ -948,7 +944,7 @@
    "rating": "Mature 17+",
    "color": "#ff8fb8",
    "commit": "7780d65ae7923af8339314e556a33607ef886da2",
-   "updated": "2026-12-19T23:37:45Z",
+   "updated": "2026-12-29T01:48:37Z",
    "notes": [
     {
      "date": "2026-12-19",
@@ -973,7 +969,7 @@
     "icon": "art/billy-bobby/icon.png",
     "ico": "art/billy-bobby/game.ico"
    },
-   "added": "2026-12-19"
+   "added": "2026-12-28"
   }
  ]
 }

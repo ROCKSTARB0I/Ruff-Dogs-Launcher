@@ -225,6 +225,18 @@
  ],
  "gore-lab": [
   {
+   "date": "2026-12-28",
+   "title": "v71: boss fights, contracts and kill replay",
+   "items": [
+    "Boss fights: the Butcher, the Juggernaut and the Brick, in a new map called The Pit.",
+    "Contracts: take jobs on your phone or the main menu, earn stars and cash, and buy gear.",
+    "The Daily: one job a day, the same for everybody, with a scoreboard and codes to swap with friends.",
+    "Kill replay: watch your last kill in slow motion from any angle, and save it as a video on a computer.",
+    "Human shields, Focus, a style meter, new combat moves, toys and map machines.",
+    "Fixed people getting lost on maps with raised floors."
+   ]
+  },
+  {
    "date": "2026-12-19",
    "title": "v70: three new maps, nastier gore sounds",
    "items": [
