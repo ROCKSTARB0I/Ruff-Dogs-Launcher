@@ -225,6 +225,17 @@
  ],
  "gore-lab": [
   {
+   "date": "2026-12-29",
+   "title": "v72: Story mode",
+   "items": [
+    "New story mode, SUBJECT NINE: 8 chapters. Wake up in the lab, get out, and hunt down the people who put you there.",
+    "The Butcher and the Juggernaut are in the story as boss fights.",
+    "Hurt or grab people to make them talk. Find the hidden tape in every chapter. Two endings.",
+    "The story saves at checkpoints, and an arrow shows you where to go.",
+    "Headset picture: a fix meant to stop the right-eye flicker. If you still see it, turn on SAFE VR PICTURE in Settings on the main menu and start the game again."
+   ]
+  },
+  {
    "date": "2026-12-28",
    "title": "v71: boss fights, contracts and kill replay",
    "items": [

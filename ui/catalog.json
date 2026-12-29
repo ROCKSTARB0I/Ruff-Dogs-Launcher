@@ -1,6 +1,6 @@
 {
- "version": 1798508917,
- "generated": "2026-12-29T01:48:37Z",
+ "version": 1798585352,
+ "generated": "2026-12-29T23:02:32Z",
  "games": [
   {
    "id": "no-mercy",
@@ -259,16 +259,18 @@
    ],
    "rating": "Mature 17+",
    "color": "#e8322b",
-   "commit": "f29e0e6174245e4c8aea4d19d92ba0bdc8dc21e6",
-   "updated": "2026-12-29T01:45:52Z",
+   "commit": "49524ec12b01c8186aabf78b58eb272f5a58670e",
+   "updated": "2026-12-29T23:00:31Z",
    "notes": [
     {
      "date": "2026-12-29",
-     "title": "Update",
+     "title": "v72: Story mode",
      "items": [
-      "Boss fights, contracts, the daily, kill replay and more",
-      "The Pit picture",
-      "The Pit, and guards that find their way on raised maps"
+      "New story mode, SUBJECT NINE: 8 chapters. Wake up in the lab, get out, and hunt down the people who put you there.",
+      "The Butcher and the Juggernaut are in the story as boss fights.",
+      "Hurt or grab people to make them talk. Find the hidden tape in every chapter. Two endings.",
+      "The story saves at checkpoints, and an arrow shows you where to go.",
+      "Headset picture: a fix meant to stop the right-eye flicker. If you still see it, turn on SAFE VR PICTURE in Settings on the main menu and start the game again."
      ]
     },
     {
@@ -320,9 +322,9 @@
      ]
     }
    ],
-   "news": "Boss fights, contracts, the daily, kill replay and more",
-   "size": 140213513,
-   "files": 405,
+   "news": "v72: Story mode",
+   "size": 140255057,
+   "files": 406,
    "web": "https://rockstarb0i.github.io/GORE-LAB-VR/",
    "art": {
     "cover": "art/gore-lab/cover.jpg",
@@ -705,7 +707,7 @@
    "title": "RUN OR GET SHOT",
    "repo": "run-or-get-shot",
    "tagline": "No plan. No mercy. Just bad gas.",
-   "about": "A point-and-click action comedy in fifteen episodes. Johnny hits things, Sarah opens things, Timmy ruins things and Joe hates things \u2014 and the same object answers differently depending on who is standing in front of it. Timed comic set pieces, top-down shootouts, and a recurring villain whose entire career is fart bombs. Every character, background and sound is drawn or synthesised at runtime from code.",
+   "about": "A point-and-click action comedy in fifteen episodes. Johnny hits things, Sarah opens things, Timmy ruins things and Joe hates things — and the same object answers differently depending on who is standing in front of it. Timed comic set pieces, top-down shootouts, and a recurring villain whose entire career is fart bombs. Every character, background and sound is drawn or synthesised at runtime from code.",
    "genres": [
     "Adventure",
     "Comedy",
@@ -725,7 +727,7 @@
      "items": [
       "Fifteen episodes, from a building with every door welded shut to a birthday nobody organised.",
       "Point and click to explore. Hold SPACE to light up everything you can click in a room.",
-      "Switch between Johnny, Sarah, Timmy and Joe with 1-4 or TAB \u2014 each one gets a different answer out of the same object.",
+      "Switch between Johnny, Sarah, Timmy and Joe with 1-4 or TAB — each one gets a different answer out of the same object.",
       "Comic set pieces where you click targets as the ring closes, and top-down shootouts with WASD, mouse aim and a dive roll on SPACE.",
       "Every character, prop, background, sound effect and piece of music is generated at runtime. The game ships with no image or audio files at all."
      ]
@@ -933,8 +935,8 @@
    "id": "billy-bobby",
    "title": "Billy Bobby: Best Friends Forever",
    "repo": "",
-   "tagline": "Hatch your very own Billy Bobby and be his best friend for seven whole days! \u2665",
-   "about": "Billy Bobby is a little egg who has been waiting just for you. Hatch him, give him a name, and look after him for 7 days in his cosy pink room. Feed him cookies and cake, give him bubble baths, tuck him in at night and play games together. Go shopping for snacks, bows and hats, and pick out gifts to make him smile. Every day he learns a little more about you, and every day he loves you a little bit more. All he wants is to be your best friend forever. \u2665 This game is not for children or anyone easily disturbed. It has flashing lights and loud sounds.",
+   "tagline": "Hatch your very own Billy Bobby and be his best friend for seven whole days! ♥",
+   "about": "Billy Bobby is a little egg who has been waiting just for you. Hatch him, give him a name, and look after him for 7 days in his cosy pink room. Feed him cookies and cake, give him bubble baths, tuck him in at night and play games together. Go shopping for snacks, bows and hats, and pick out gifts to make him smile. Every day he learns a little more about you, and every day he loves you a little bit more. All he wants is to be your best friend forever. ♥ This game is not for children or anyone easily disturbed. It has flashing lights and loud sounds.",
    "genres": [
     "Story"
    ],
