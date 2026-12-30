@@ -1,9 +1,9 @@
 {
-"version":42,
+"version":43,
 "files":{
 "app.js":"6e6443173a85b7d661fadf681cf9a4ddea91fba7",
 "bridge.js":"a08eb117f9beaa881e376d7dec1368a31bcbee5e",
-"catalog.json":"4ca0b0f09abfcb23d55d6de197012e4e72ce3269",
+"catalog.json":"75c34c9efea7b7307c59c7bcf9ba3999a4120fac",
 "config.json":"547a659321b648600a8e240894c964df326e1067",
 "index.html":"2ef08913256e2953ab4a185642f48ce1ae554e05",
 "style.css":"53fbe01bfa4f3d340118545841cf5f035c94fc10",
@@ -156,7 +156,7 @@
 "manifests/halloweenvr.json":"1360e8609632b63b18e33e1b3265dca995e6b063",
 "manifests/infiltrate.json":"53caa34091da7a2faf528f0d7e4d9413ab95a997",
 "manifests/jasons-revenge.json":"d430ce28fea0c6d4e0853098570743377b83a7ba",
-"manifests/lace.json":"c6da0bd8b7abf6c898205d8e9bd534bf2881fb3e",
+"manifests/lace.json":"e167059afe104c09c50c15c0fffd3d1587eec8ba",
 "manifests/overdrive.json":"913598bb9ca160075b2dc292cad5cd2723f4527d",
 "manifests/postal2-vr.json":"75b0915fffa6fbfa634ae5f8e1fd9c0f28968697",
 "manifests/reclip-rampage.json":"bc5fb57eb71115f6951335337599bdd9fd11070f",

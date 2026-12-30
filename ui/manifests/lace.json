@@ -1,12 +1,12 @@
 {
 "id":"lace",
-"commit":"c7c2a0150f2f4945e1a6a01634f3ac4be2de83b4",
+"commit":"9a1f3b690aad98092605ccccbe64c97df7ad2ecc",
 "base":"https://raw.githubusercontent.com/ROCKSTARB0I/Ruff-Dogs-Launcher/main/games/lace/",
 "files":{
 "icon-192.png":"ca503ab7d84d7ff0e455c912e81e80d4a1d13d25",
 "icon-512.png":"0a06a0882fb99f969e1daaf61ff6dd18992b4301",
 "index.html":"de475fb19a13358f6d962461ccb1ca4890b10cb4",
-"lace.js":"20a6ce73d3c939d60d7e0f4d8b393b171e075b38",
+"lace.js":"48eee58888d3c89f09b51df541e71addb260d4ee",
 "lace.wasm":"9315ec867f2c59d09bbc7e6c0f3738e4673fc9b5",
 "assets/people.0":"3242d2943bbdddf8867976c21a92ef8a585e1095",
 "assets/people.1":"e16e4e7b4304ae045d9de00349806f6e26d32a86",
@@ -20,7 +20,7 @@
 "icon-192.png":61252,
 "icon-512.png":374415,
 "index.html":980,
-"lace.js":15971,
+"lace.js":16696,
 "lace.wasm":2159223,
 "assets/people.0":20971520,
 "assets/people.1":20971520,

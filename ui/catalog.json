@@ -1,6 +1,6 @@
 {
- "version": 1798596991,
- "generated": "2026-12-30T02:16:31Z",
+ "version": 1798668111,
+ "generated": "2026-12-30T22:01:51Z",
  "games": [
   {
    "id": "no-mercy",
@@ -992,8 +992,8 @@
    ],
    "rating": "Mature 17+",
    "color": "#ff0a86",
-   "commit": "c7c2a0150f2f4945e1a6a01634f3ac4be2de83b4",
-   "updated": "2026-12-30T02:16:29Z",
+   "commit": "9a1f3b690aad98092605ccccbe64c97df7ad2ecc",
+   "updated": "2026-12-30T22:01:51Z",
    "notes": [
     {
      "date": "2026-12-29",
@@ -1005,7 +1005,7 @@
     }
    ],
    "news": "Demo: LACE",
-   "size": 126671651,
+   "size": 126672376,
    "files": 12,
    "web": "",
    "art": {

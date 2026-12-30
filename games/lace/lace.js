@@ -43,22 +43,29 @@ function glImports() {
 
 // ---- hands: action numbers follow enum Act in src/platform/window.h ----
 const A = { Fwd: 0, Back: 1, Left: 2, Right: 3, Jump: 4, Dash: 5, Slide: 6, Fire: 7, Alt: 8, Use: 9, Reload: 10, Skill: 11, W1: 12, Next: 21, Prev: 22, Pause: 23, Enter: 24, Up: 25, Down: 26 };
-const KEYS = { KeyW: [A.Fwd, A.Up], KeyS: [A.Back, A.Down], KeyA: [A.Left], KeyD: [A.Right], Space: [A.Jump, A.Enter], ShiftLeft: [A.Dash], KeyC: [A.Slide], ControlLeft: [A.Slide], KeyE: [A.Use], KeyF: [A.Use], KeyR: [A.Reload], KeyQ: [A.Skill], Digit1: [12], Digit2: [13], Digit3: [14], Digit4: [15], Digit5: [16], Digit6: [17], Digit7: [18], Digit8: [19], Digit9: [20], Escape: [A.Pause], KeyP: [A.Pause], Enter: [A.Enter], ArrowUp: [A.Up], ArrowDown: [A.Down] };
+const KEYS = { KeyW: [A.Fwd, A.Up], KeyS: [A.Back, A.Down], KeyA: [A.Left], KeyD: [A.Right], Space: [A.Jump, A.Enter], ShiftLeft: [A.Dash], KeyC: [A.Slide], ControlLeft: [A.Slide], KeyE: [A.Use], KeyF: [A.Use], KeyR: [A.Reload], KeyQ: [A.Skill], KeyV: [A.Alt], Digit1: [12], Digit2: [13], Digit3: [14], Digit4: [15], Digit5: [16], Digit6: [17], Digit7: [18], Digit8: [19], Digit9: [20], Escape: [A.Pause], KeyP: [A.Pause], Enter: [A.Enter], ArrowUp: [A.Up], ArrowDown: [A.Down] };
 const held = new Map();      // action -> how many keys or buttons hold it
 const act = (a, on) => { const n = Math.max(0, (held.get(a) || 0) + (on ? 1 : -1)); held.set(a, n); X.lace_act(a, n > 0 ? 1 : 0); };
 const down = new Set(); const release = () => { down.clear(); held.clear(); for (let a = 0; a < 23; a++) X.lace_act(a, 0); };
 let wantLock = false, unlockedAt = 0; const locked = () => document.pointerLockElement === canvas;
-const lock = () => { if (!wantLock || locked()) return; const p = canvas.requestPointerLock({ unadjustedMovement: true }); if (p && p.catch) p.catch(() => { const q = canvas.requestPointerLock(); if (q && q.catch) q.catch(() => {}); }); };
+// Some hosts refuse to hold the mouse, or never answer. Then `loose` is on: clicks still attack, and the free (hidden) cursor still aims, turning on at the edges.
+let loose = false, asked = 0, mx = .5, my = .5; const show = () => { canvas.style.cursor = wantLock ? 'none' : ''; };
+const lock = (click) => {
+  if (!wantLock || locked()) return; const me = ++asked, no = () => { if (click && me === asked && wantLock && !locked()) loose = true; };
+  try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(no); } catch { no(); } if (click) setTimeout(no, 350);
+};
+const drift = () => { if (!loose || !wantLock || locked()) return; const push = (v) => v < .04 ? -14 : v > .96 ? 14 : 0, x = push(mx), y = push(my); if (x || y) X.lace_look(x, y * .5); };
 function hands() {
   addEventListener('keydown', (e) => { wake(); const k = KEYS[e.code]; if (!k || e.metaKey) return; e.preventDefault(); if (e.repeat || down.has(e.code)) return; down.add(e.code); k.forEach((a) => act(a, true)); });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (!k || !down.delete(e.code)) return; k.forEach((a) => act(a, false)); });
   const button = (b) => b === 0 ? A.Fire : b === 2 ? A.Alt : -1;
-  canvas.addEventListener('mousedown', (e) => { wake(); canvas.focus(); const a = button(e.button); if (wantLock && !locked()) return lock(); if (a >= 0 && !down.has('m' + a)) { down.add('m' + a); act(a, true); } });
+  canvas.addEventListener('mousedown', (e) => { wake(); canvas.focus(); const a = button(e.button); if (wantLock && !locked()) { lock(true); if (!loose) return; } if (a >= 0 && !down.has('m' + a)) { down.add('m' + a); act(a, true); } });
   addEventListener('mouseup', (e) => { const a = button(e.button); if (a >= 0 && down.delete('m' + a)) act(a, false); });
-  addEventListener('mousemove', (e) => { if (locked()) X.lace_look(e.movementX, e.movementY); const r = canvas.getBoundingClientRect(); X.lace_cursor((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
+  addEventListener('mousemove', (e) => { if (locked() || (loose && wantLock)) X.lace_look(e.movementX, e.movementY); const r = canvas.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; X.lace_cursor(mx, my); });
+  document.documentElement.addEventListener('mouseleave', () => { mx = my = .5; });
   addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('wheel', (e) => { X.lace_tap(e.deltaY > 0 ? A.Next : A.Prev); }, { passive: true });
-  document.addEventListener('pointerlockchange', () => { if (!locked() && wantLock) { unlockedAt = performance.now(); X.lace_tap(A.Pause); } });      // the browser keeps Esc for itself, so losing the mouse is the pause key
+  document.addEventListener('pointerlockchange', () => { if (locked()) loose = false; else if (wantLock) { unlockedAt = performance.now(); X.lace_tap(A.Pause); } });      // the browser keeps Esc for itself, so losing the mouse is the pause key
   addEventListener('blur', () => { release(); X.lace_focus(0); }); addEventListener('focus', () => X.lace_focus(1));
 }
 const padWas = new Map();
@@ -85,7 +92,7 @@ function mix() {
 // ---- start ----
 const STORE = 'lace.settings';
 const host = {
-  now: () => performance.now() / 1000, capture: (on) => { wantLock = !!on; if (on) lock(); else { release(); if (locked()) document.exitPointerLock(); } }, fullscreen: (on) => { if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); },
+  now: () => performance.now() / 1000, capture: (on) => { wantLock = !!on; show(); if (on) lock(); else { release(); if (locked()) document.exitPointerLock(); } }, fullscreen: (on) => { if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); },
   save: (p, n) => { try { localStorage.setItem(STORE, str(p, n)); } catch {} }, load: (p, max) => { let s = ''; try { s = localStorage.getItem(STORE) || ''; } catch {} return put(s, p, max); },
 };
 const wasi = new Proxy({
@@ -115,6 +122,6 @@ async function main() {
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30))); const t0 = performance.now(); if (!X.lace_start()) return fail('LACE could not start its graphics.'); console.log('ready in ' + Math.round(performance.now() - t0) + ' ms');
   hands(); await sound(); loadEl.style.display = 'none'; canvas.focus(); X.lace_focus(1); const demo = +new URLSearchParams(location.search).get('demo'); if (demo) X.lace_demo(demo); window.lace = X;
   canvas.addEventListener('webglcontextlost', () => fail('The graphics stopped. Reload the page.'));
-  const frame = () => { fit(); pad(); mix(); if (X.lace_frame()) requestAnimationFrame(frame); else { if (locked()) document.exitPointerLock(); window.close(); fail('THANKS FOR PLAYING.  RELOAD TO GO AGAIN.'); ctx?.close(); } }; requestAnimationFrame(frame);
+  const frame = () => { fit(); pad(); drift(); mix(); if (X.lace_frame()) requestAnimationFrame(frame); else { if (locked()) document.exitPointerLock(); window.close(); fail('THANKS FOR PLAYING.  RELOAD TO GO AGAIN.'); ctx?.close(); } }; requestAnimationFrame(frame);
 }
 main().catch((e) => { console.error(e); fail('LACE could not load: ' + e.message); });
