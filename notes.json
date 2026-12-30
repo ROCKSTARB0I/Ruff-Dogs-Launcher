@@ -501,5 +501,15 @@
     "Alex's outfits from the original (Default, Fighting, Clubber, Suit) and around 30 cheats on P."
    ]
   }
+ ],
+ "lace": [
+  {
+   "date": "2026-12-29",
+   "title": "Demo: LACE",
+   "items": [
+    "Play it in the browser or from the launcher. It is a demo, so expect big changes.",
+    "Flashing can be turned down on the first screen."
+   ]
+  }
  ]
 }

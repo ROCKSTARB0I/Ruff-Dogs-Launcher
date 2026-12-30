@@ -136,7 +136,7 @@ def bundled(g, prev, hand):
     entry = {k: v for k, v in g.items() if k not in ('exclude', 'folder', 'source')}
     entry.update({'commit': sha, 'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()) if changed else prev['updated'], 'notes': notes,
                   'news': (notes[0]['title'] if notes else 'New game')[:140], 'size': sum(sizes.values()), 'files': len(files),
-                  'web': '', 'art': art_for(g), 'added': (prev or {}).get('added') or time.strftime('%Y-%m-%d')})
+                  'web': '', 'art': art_for(g), 'cast': cast_for(g), 'added': (prev or {}).get('added') or time.strftime('%Y-%m-%d')})
     print(f'  {g["title"]:<18} bundled  {len(files):>4} files  {entry["size"] / 1048576:6.1f} MB  {entry["news"][:50]}')
     return entry
 
@@ -179,8 +179,10 @@ def main():
     os.makedirs(os.path.join(UI, 'manifests'), exist_ok=True)
     try: old = {g['id']: g for g in json.load(open(os.path.join(UI, 'catalog.json')))['games']}
     except (OSError, ValueError, KeyError): old = {}
+    only = set(sys.argv[1:])                              # python3 tools/sync.py <id> ...  refreshes just those games
     games = []
     for g in spec['games']:
+        if only and g['id'] not in only and g['id'] in old: games.append(old[g['id']]); continue
         if g.get('source') == 'soon':
             games.append(soon(g, old.get(g['id']), hand.get(g['id'], []))); continue
         if g.get('source') == 'bundled':

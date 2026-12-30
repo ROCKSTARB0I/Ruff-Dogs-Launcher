@@ -1,0 +1,44 @@
+[
+ {
+  "name": "THE HEADLINER",
+  "role": "Never stops the music",
+  "pieces": [
+   "a.jpg"
+  ]
+ },
+ {
+  "name": "THE SANTA",
+  "role": "He knows if you are awake",
+  "pieces": [
+   "d.jpg"
+  ]
+ },
+ {
+  "name": "THE BUTCHER",
+  "role": "Everything gets used",
+  "pieces": [
+   "h.jpg"
+  ]
+ },
+ {
+  "name": "THE RINGMASTER",
+  "role": "The greatest show",
+  "pieces": [
+   "i.jpg"
+  ]
+ },
+ {
+  "name": "THE ANCHORMAN",
+  "role": "Live at nine",
+  "pieces": [
+   "j.jpg"
+  ]
+ },
+ {
+  "name": "THE COLONEL",
+  "role": "Holding the gate",
+  "pieces": [
+   "k.jpg"
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 {
- "version": 1798585352,
- "generated": "2026-12-29T23:02:32Z",
+ "version": 1798596991,
+ "generated": "2026-12-30T02:16:31Z",
  "games": [
   {
    "id": "no-mercy",
@@ -707,7 +707,7 @@
    "title": "RUN OR GET SHOT",
    "repo": "run-or-get-shot",
    "tagline": "No plan. No mercy. Just bad gas.",
-   "about": "A point-and-click action comedy in fifteen episodes. Johnny hits things, Sarah opens things, Timmy ruins things and Joe hates things — and the same object answers differently depending on who is standing in front of it. Timed comic set pieces, top-down shootouts, and a recurring villain whose entire career is fart bombs. Every character, background and sound is drawn or synthesised at runtime from code.",
+   "about": "A point-and-click action comedy in fifteen episodes. Johnny hits things, Sarah opens things, Timmy ruins things and Joe hates things \u2014 and the same object answers differently depending on who is standing in front of it. Timed comic set pieces, top-down shootouts, and a recurring villain whose entire career is fart bombs. Every character, background and sound is drawn or synthesised at runtime from code.",
    "genres": [
     "Adventure",
     "Comedy",
@@ -727,7 +727,7 @@
      "items": [
       "Fifteen episodes, from a building with every door welded shut to a birthday nobody organised.",
       "Point and click to explore. Hold SPACE to light up everything you can click in a room.",
-      "Switch between Johnny, Sarah, Timmy and Joe with 1-4 or TAB — each one gets a different answer out of the same object.",
+      "Switch between Johnny, Sarah, Timmy and Joe with 1-4 or TAB \u2014 each one gets a different answer out of the same object.",
       "Comic set pieces where you click targets as the ring closes, and top-down shootouts with WASD, mouse aim and a dive roll on SPACE.",
       "Every character, prop, background, sound effect and piece of music is generated at runtime. The game ships with no image or audio files at all."
      ]
@@ -882,6 +882,7 @@
     "icon": "art/reclip-rampage/icon.png",
     "ico": "art/reclip-rampage/game.ico"
    },
+   "cast": [],
    "added": "2026-12-08"
   },
   {
@@ -929,14 +930,15 @@
     "shot3": "art/the-box/shot3.jpg",
     "ico": "art/the-box/game.ico"
    },
+   "cast": [],
    "added": "2026-12-18"
   },
   {
    "id": "billy-bobby",
    "title": "Billy Bobby: Best Friends Forever",
    "repo": "",
-   "tagline": "Hatch your very own Billy Bobby and be his best friend for seven whole days! ♥",
-   "about": "Billy Bobby is a little egg who has been waiting just for you. Hatch him, give him a name, and look after him for 7 days in his cosy pink room. Feed him cookies and cake, give him bubble baths, tuck him in at night and play games together. Go shopping for snacks, bows and hats, and pick out gifts to make him smile. Every day he learns a little more about you, and every day he loves you a little bit more. All he wants is to be your best friend forever. ♥ This game is not for children or anyone easily disturbed. It has flashing lights and loud sounds.",
+   "tagline": "Hatch your very own Billy Bobby and be his best friend for seven whole days! \u2665",
+   "about": "Billy Bobby is a little egg who has been waiting just for you. Hatch him, give him a name, and look after him for 7 days in his cosy pink room. Feed him cookies and cake, give him bubble baths, tuck him in at night and play games together. Go shopping for snacks, bows and hats, and pick out gifts to make him smile. Every day he learns a little more about you, and every day he loves you a little bit more. All he wants is to be your best friend forever. \u2665 This game is not for children or anyone easily disturbed. It has flashing lights and loud sounds.",
    "genres": [
     "Story"
    ],
@@ -971,7 +973,98 @@
     "icon": "art/billy-bobby/icon.png",
     "ico": "art/billy-bobby/game.ico"
    },
+   "cast": [],
    "added": "2026-12-28"
+  },
+  {
+   "id": "lace",
+   "title": "LACE",
+   "repo": "",
+   "demo": true,
+   "tagline": "They've taken the town. Take it back.",
+   "about": "A fast, loud, extremely gory shooter. Sixteen places, thirteen bosses, one long night. This is a demo and still being made. Adults only: heavy gore, drug use, flashing lights and loud music. Flashing can be turned down before you start.",
+   "genres": [
+    "Shooter",
+    "Action"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature 17+",
+   "color": "#ff0a86",
+   "commit": "c7c2a0150f2f4945e1a6a01634f3ac4be2de83b4",
+   "updated": "2026-12-30T02:16:29Z",
+   "notes": [
+    {
+     "date": "2026-12-29",
+     "title": "Demo: LACE",
+     "items": [
+      "Play it in the browser or from the launcher. It is a demo, so expect big changes.",
+      "Flashing can be turned down on the first screen."
+     ]
+    }
+   ],
+   "news": "Demo: LACE",
+   "size": 126671651,
+   "files": 12,
+   "web": "",
+   "art": {
+    "cover": "art/lace/cover.jpg",
+    "header": "art/lace/header.jpg",
+    "hero": "art/lace/hero.jpg",
+    "logo": "art/lace/logo.png",
+    "icon": "art/lace/icon.jpg",
+    "shot1": "art/lace/shot1.jpg",
+    "shot2": "art/lace/shot2.jpg",
+    "shot3": "art/lace/shot3.jpg",
+    "shot4": "art/lace/shot4.jpg",
+    "ico": "art/lace/game.ico"
+   },
+   "cast": [
+    {
+     "name": "THE HEADLINER",
+     "role": "Never stops the music",
+     "pieces": [
+      "art/lace/cast/a.jpg"
+     ]
+    },
+    {
+     "name": "THE SANTA",
+     "role": "He knows if you are awake",
+     "pieces": [
+      "art/lace/cast/d.jpg"
+     ]
+    },
+    {
+     "name": "THE BUTCHER",
+     "role": "Everything gets used",
+     "pieces": [
+      "art/lace/cast/h.jpg"
+     ]
+    },
+    {
+     "name": "THE RINGMASTER",
+     "role": "The greatest show",
+     "pieces": [
+      "art/lace/cast/i.jpg"
+     ]
+    },
+    {
+     "name": "THE ANCHORMAN",
+     "role": "Live at nine",
+     "pieces": [
+      "art/lace/cast/j.jpg"
+     ]
+    },
+    {
+     "name": "THE COLONEL",
+     "role": "Holding the gate",
+     "pieces": [
+      "art/lace/cast/k.jpg"
+     ]
+    }
+   ],
+   "added": "2026-12-29"
   }
  ]
 }

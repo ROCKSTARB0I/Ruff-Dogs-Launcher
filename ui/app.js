@@ -65,7 +65,7 @@ function gen(g, kind, bare) {
   const title = kind === 'icon' ? esc(g.title.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2)) : esc(g.title);
   return `<div class="gen ${img ? 'has-img' : ''}" style="--c:${esc(g.color || '#f0b43a')}">${img}${bare ? '' : `<div class="gt">${title}</div>${kind === 'icon' ? '' : '<div class="gs">RUFF DOGS</div>'}`}</div>`;
 }
-const badges = (g) => `<div class="badges">${g.soon ? '<span class="badge soon">COMING SOON</span>' : isNew(g) ? '<span class="badge new">NEW</span>' : ''}${(g.modes || []).includes('VR') ? '<span class="badge vr">VR</span>' : ''}${g.early ? '<span class="badge early">EARLY ACCESS</span>' : ''}</div>`;
+const badges = (g) => `<div class="badges">${g.soon ? '<span class="badge soon">COMING SOON</span>' : isNew(g) ? '<span class="badge new">NEW</span>' : ''}${(g.modes || []).includes('VR') ? '<span class="badge vr">VR</span>' : ''}${g.early ? '<span class="badge early">EARLY ACCESS</span>' : ''}${g.demo ? '<span class="badge demo">DEMO</span>' : ''}</div>`;
 
 // ------------------------------------------------------------------------------------------------ boot
 async function boot() {
@@ -534,6 +534,7 @@ function pageGame() {
       <div class="section-title" ${g.soon && !(g.notes || []).length ? 'style="margin-top:0"' : ''}><span>About this game</span></div>
       <p>${esc(g.about)}</p>
       ${g.early ? '<p style="color:var(--gold2)">Early access: this game is still being made and will change a lot.</p>' : ''}
+      ${g.demo ? '<p style="color:var(--gold2)">Demo: this is an early taste of the game. It is still being made.</p>' : ''}
       ${vrBox(g)}
     </div>${detailsBox(g)}</div>${castBlock(g)}`;
 }

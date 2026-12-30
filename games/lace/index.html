@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LACE</title><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;outline:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#000}
+#bar{width:min(320px,70vw);height:2px;background:#222}#bar i{display:block;height:100%;width:0;background:#ff058c}
+#msg{letter-spacing:.2em;font-size:12px;max-width:80vw;text-align:center}
+</style></head>
+<body><canvas id="c" tabindex="0"></canvas><div id="load"><div id="bar"><i></i></div><div id="msg">LOADING</div></div>
+<script type="module" src="lace.js"></script></body></html>

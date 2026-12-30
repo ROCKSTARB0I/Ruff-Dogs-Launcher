@@ -323,6 +323,25 @@
    ],
    "rating": "Mature 17+",
    "color": "#ff8fb8"
+  },
+  {
+   "id": "lace",
+   "title": "LACE",
+   "source": "bundled",
+   "repo": "",
+   "folder": "lace",
+   "demo": true,
+   "tagline": "They've taken the town. Take it back.",
+   "about": "A fast, loud, extremely gory shooter. Sixteen places, thirteen bosses, one long night. This is a demo and still being made. Adults only: heavy gore, drug use, flashing lights and loud music. Flashing can be turned down before you start.",
+   "genres": [
+    "Shooter",
+    "Action"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature 17+",
+   "color": "#ff0a86"
   }
  ]
 }

@@ -104,6 +104,7 @@ input { font: inherit; color: var(--text); }
 .badges { position: absolute; top: 8px; left: 8px; display: flex; gap: 5px; z-index: 2; }
 .badge { font: 700 10px var(--display); letter-spacing: .12em; padding: 3px 6px; border-radius: 4px; background: #000b; color: #fff; border: 1px solid #ffffff30; backdrop-filter: blur(4px); }
 .badge.vr { color: var(--blue); border-color: #4aa3ff70; }
+.badge.demo { color: #ff5fb0; border-color: #ff0a8670; }
 .badge.early { color: var(--gold2); border-color: #f0b43a70; }
 .badge.new { color: #fff; background: var(--red); border-color: var(--red); }
 
