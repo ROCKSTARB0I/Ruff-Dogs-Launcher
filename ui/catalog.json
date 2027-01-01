@@ -1,6 +1,6 @@
 {
- "version": 1798767519,
- "generated": "2027-01-01T01:38:39Z",
+ "version": 1798839470,
+ "generated": "2027-01-01T21:37:50Z",
  "games": [
   {
    "id": "no-mercy",
@@ -991,9 +991,17 @@
    ],
    "rating": "Mature 17+",
    "color": "#ff0a86",
-   "commit": "668a65db77f454557e36d8f353382032838b5d8c",
-   "updated": "2027-01-01T01:38:39Z",
+   "commit": "e99fed0bbdd36fc41a52966491d9226b42a3864c",
+   "updated": "2027-01-01T21:37:50Z",
    "notes": [
+    {
+     "date": "2027-01-01",
+     "title": "Mouse fix",
+     "items": [
+      "The view no longer drifts when the mouse is away from the middle of the screen.",
+      "The left and right arrow keys turn you too."
+     ]
+    },
     {
      "date": "2026-12-31",
      "title": "The full game is here",
@@ -1014,8 +1022,8 @@
      ]
     }
    ],
-   "news": "The full game is here",
-   "size": 135029285,
+   "news": "Mouse fix",
+   "size": 135030271,
    "files": 12,
    "web": "",
    "art": {
