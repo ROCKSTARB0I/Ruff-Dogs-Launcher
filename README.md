@@ -7,6 +7,7 @@ The Ruff Dogs Studios game launcher for Windows: a store, a library, downloads a
 - **Installs like Steam**: each game gets its own folder on your drive (default `C:\Ruff Dogs Games\<Game>`) with its own `.exe`, plus desktop and Start menu shortcuts. You can pick another drive in Settings.
 - **Auto-updates**: when the launcher starts, it updates your installed games. It downloads only the files that changed, and checks each one.
 - **Accounts**: one Ruff Dogs account, the same one OVERDRIVE uses online. You can also play offline as a guest.
+- **Friends, chat and voice calls**: add friends by username, message them and call up to 5 of them at once. Only friends can contact each other, and anyone can be blocked. It runs on the OVERDRIVE account server (`overdrive/server/social.py`).
 
 ## How it works
 

@@ -126,12 +126,12 @@ function onNative(m) {
     if (m.phase === 'done' || m.phase === 'failed' || m.phase === 'cancelled') finishJob(m);
     else { renderProgress(); }
   } else if (m.t === 'running') {
-    S.native.running = m.id; S.runStart = Date.now(); render();
+    S.native.running = m.id; S.runStart = Date.now(); render(); Social.playing(m.id);
   } else if (m.t === 'stopped') {
     const p = playData(), rec = p[m.id] || { secs: 0 };
     rec.secs += Math.max(0, m.seconds || Math.round((Date.now() - (S.runStart || Date.now())) / 1000));
     rec.last = new Date().toISOString(); p[m.id] = rec; store.set('rd_play_' + user(), p);
-    S.native.running = null; render(); reportPlaytime();
+    S.native.running = null; render(); reportPlaytime(); Social.playing(null);
   } else if (m.t === 'folder') {
     S.native.library = m.library || S.native.library; render(); if ($('#modal').dataset.kind === 'install') openInstall(S.byId[$('#modal').dataset.id]);
   } else if (m.t === 'opened' && m.url) {
@@ -261,6 +261,7 @@ function saveSession() {
 }
 function signOut() {
   if (S.session && S.session.token && S.server.url) fetch(S.server.url + '/api/logout', { method: 'POST', body: '{}', headers: { Authorization: 'Bearer ' + S.session.token } }).catch(() => {});
+  Social.stop();
   S.session = null; store.del('rd_session'); sessionStorage.removeItem('rd_session');
   Native.send({ t: 'account', name: '', token: '', server: '' });
   $('#top').hidden = true; $('#view').hidden = true; showLogin();
@@ -269,6 +270,7 @@ function enter() {
   $('#login').hidden = true; $('#top').hidden = false; $('#view').hidden = false;
   if (S.session && S.session.token) Native.send({ t: 'account', name: S.session.name, token: S.session.token, server: S.session.server || S.server.url, profile: S.session.profile || null });
   if (S.native.app.version) autoUpdates();
+  Social.start();
   const start = location.hash.slice(1).split('/');
   go(start[0] || (owned().size ? 'library' : 'store'), start[1] || null);
 }
@@ -595,8 +597,8 @@ function pageLibrary() {
 }
 
 // ------------------------------------------------------------------------------------------------ community
-// News from every game, player ratings with tags, most played and screenshots. On purpose there is no chat, no comments
-// and no messages: players can only pick thumbs and tags from a fixed list, so nobody can write anything to anyone.
+// News from every game, player ratings with tags, most played and screenshots. On purpose nobody can write anything on
+// this page: players only pick thumbs and tags from a fixed list. Chat is separate and only between friends (social.js).
 S.comm = { game: null, loaded: false, loading: false, data: null, error: '', pick: null, shot: null };
 async function loadCommunity() {
   S.comm.loading = true;
@@ -643,7 +645,7 @@ function pageCommunity() {
   const chips = `<div class="comm-chips"><span class="chip ${!sel ? 'on' : ''}" data-act="commgame" data-v="">All games</span>${games.map((g) => `<span class="chip ic ${sel && sel.id === g.id ? 'on' : ''}" data-act="commgame" data-v="${g.id}">${art(g, 'icon', 'mini')}${esc(g.title)}</span>`).join('')}</div>`;
   const status = S.comm.loading && !S.comm.data ? '<div class="comm-note">Loading ratings…</div>'
     : S.comm.error ? `<div class="comm-note">${esc(S.comm.error)} News and screenshots still work.</div>` : '';
-  const safety = '<div class="comm-safe">There\'s no chat or comments here, just ratings and tags, so the community stays friendly for everyone.</div>';
+  const safety = '<div class="comm-safe">There are no public comments here, just ratings and tags. Chat is only between friends.</div>';
   if (!sel) {
     const news = games.flatMap((g) => (g.notes || []).map((n) => ({ g, n }))).sort((a, b) => String(b.n.date).localeCompare(String(a.n.date))).slice(0, 14);
     const rated = [...games].sort((a, b) => { const va = verdict(commOf(a.id)), vb = verdict(commOf(b.id)); return (vb.n ? vb.pct + vb.n / 1000 : -1) - (va.n ? va.pct + va.n / 1000 : -1); });

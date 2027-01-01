@@ -505,3 +505,46 @@ body { background: radial-gradient(1200px 500px at 50% -120px, #1c1a16, transpar
 .cast-box .cap b { font: 800 22px var(--display); letter-spacing: .08em; text-transform: uppercase; color: #fff; }
 .cast-box .f-arrow.l { left: 2vw; } .cast-box .f-arrow.r { right: 2vw; }
 @media (max-width: 900px) { .cast-wrap { padding: 0 16px 50px; margin-top: 0; } }
+
+/* ---------------------------------------------------------------- friends, chat, calls (social.js) */
+#so-btn { position: relative; }
+#so-btn.on { border-color: var(--gold); } #so-btn.on svg { fill: var(--gold2); }
+#so-btn b { position: absolute; top: -5px; right: -6px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font: 700 11px/18px var(--ui); text-align: center; }
+#social { position: fixed; top: 52px; right: 0; bottom: 0; width: 340px; z-index: 9; display: flex; flex-direction: column; background: var(--bg2); border-left: 1px solid var(--line); box-shadow: -18px 0 40px #0008; }
+body.so-open #view { right: 340px; } body.so-open #toasts { right: 358px; }
+@media (max-width: 1100px) { body.so-open #view { right: 0; } }
+.so-head { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+.so-head h3 { flex: 1; margin: 0; font: 700 18px var(--ui); }
+#social .tx, #so-ring .tx { flex: 1; min-width: 0; }
+#social .tx b, #social .tx span, #so-ring .tx b, #so-ring .tx span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#social .tx span, #so-ring .tx span { color: var(--dim); font-size: 12px; }
+.so-ic { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; }
+.so-ic svg { width: 18px; height: 18px; fill: var(--dim); } .so-ic:hover { background: var(--raised); } .so-ic:hover svg { fill: var(--text); }
+.so-ic.gold svg { fill: var(--gold); }
+.so-face { position: relative; flex: none; width: 36px; height: 36px; } .so-face img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #000; }
+.so-face.on::after, .so-face.off::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--green); border: 2px solid var(--bg2); }
+.so-face.off::after { background: var(--faint); }
+.so-add, .so-send { display: flex; gap: 8px; padding: 12px 14px; }
+.so-add input, .so-send input { flex: 1; min-width: 0; height: 34px; padding: 0 11px; border-radius: 5px; border: 1px solid var(--line2); background: #0b0d11; outline: none; user-select: text; -webkit-user-select: text; }
+.so-add input:focus, .so-send input:focus { border-color: var(--gold); }
+.so-send { border-top: 1px solid var(--line); } .so-send input { height: 38px; }
+.so-err { padding: 0 16px; color: #ff8a78; font-size: 12.5px; }
+.so-list { flex: 1; overflow: auto; padding: 0 8px 16px; }
+.so-list h4 { margin: 14px 8px 4px; font: 600 12px var(--ui); color: var(--dim); } .so-list h4 i { font-style: normal; color: var(--faint); margin-left: 3px; }
+.so-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 7px; } .so-row.chat { cursor: pointer; } .so-row.chat:hover { background: var(--panel); }
+.so-row.dim .so-face img { filter: grayscale(.8) brightness(.7); } .so-row.dim .tx b { color: var(--dim); }
+.so-row em { font: 700 11px/18px var(--ui); min-width: 18px; padding: 0 5px; border-radius: 9px; text-align: center; background: var(--red); color: #fff; }
+.so-empty { padding: 34px 26px; text-align: center; color: var(--dim); } .so-empty b { color: var(--text); font-size: 15px; } .so-empty p { margin: 6px 0 16px; }
+.so-msgs { flex: 1; overflow: auto; padding: 12px 14px; }
+.so-msgs .day { margin: 12px 0 8px; text-align: center; color: var(--faint); font-size: 11.5px; }
+.msg { display: flex; align-items: flex-end; gap: 7px; margin-top: 3px; } .msg.gap { margin-top: 11px; } .msg.me { flex-direction: row-reverse; }
+.msg span { max-width: 225px; padding: 7px 11px; border-radius: 12px; background: var(--raised); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.msg.me span { background: #4a3510; color: #ffeecb; } .msg time { color: var(--faint); font-size: 10.5px; white-space: nowrap; padding-bottom: 3px; }
+.so-typing { height: 18px; padding: 0 16px; color: var(--dim); font-size: 12px; }
+#so-dock { position: fixed; left: 18px; bottom: 18px; z-index: 30; width: 350px; padding: 12px; border-radius: 10px; background: #1c2028fa; border: 1px solid var(--line2); box-shadow: 0 14px 40px #000b; }
+#so-dock .ppl { display: grid; gap: 4px; margin-bottom: 10px; } #so-dock .p { display: flex; align-items: center; gap: 10px; padding: 3px 4px; border-radius: 6px; }
+#so-dock .p[role=button] { cursor: pointer; } #so-dock .p[role=button]:hover { background: #ffffff0a; } #so-dock .p.wait { opacity: .6; }
+#so-dock .so-face { width: 30px; height: 30px; } #so-dock .p.talk .so-face img { box-shadow: 0 0 0 2px #1c2028, 0 0 0 4px var(--green); }
+#so-dock .acts { display: flex; gap: 6px; } #so-dock .acts .btn { flex: 1; padding: 0 8px; } #so-dock .btn svg { width: 15px; height: 15px; }
+#so-ring { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 46; display: flex; align-items: center; gap: 12px; min-width: 430px; padding: 14px; border-radius: 10px; background: #1c2028; border: 1px solid var(--gold); box-shadow: 0 18px 60px #000d; }
+.so-note { cursor: pointer; }
