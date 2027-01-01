@@ -49,13 +49,13 @@ const act = (a, on) => { const n = Math.max(0, (held.get(a) || 0) + (on ? 1 : -1
 const down = new Set(); const release = () => { turning = 0; down.clear(); held.clear(); for (let a = 0; a < 23; a++) X.lace_act(a, 0); };
 let wantLock = false, unlockedAt = 0; const locked = () => document.pointerLockElement === canvas;
 // Some hosts refuse to hold the mouse, or never answer. Then `loose` is on: clicks still attack and the free (hidden) cursor still aims, but only while it moves: nothing ever turns by itself. At the edge of the window it works like lifting a mouse off the desk: pulling back does not turn until you are well inside again, so you can always push on. Every click and key asks again, and the left and right arrows turn too.
-// The raw mouse is asked for first: with the adjusted one some Windows hosts pull the cursor back to the middle and report that as movement.
-let loose = false, asked = 0, turning = 0; const show = () => { canvas.style.cursor = wantLock ? 'none' : ''; };
+// The launcher's own window (Windows) claims to hold the mouse and then reports no movement, or the distance from the middle over and over, so it is never asked there: the cursor's position is read instead.
+const hosted = () => !!window.ruffDogs?.launcher; let loose = false, asked = 0, turning = 0, was = null; const show = () => { canvas.style.cursor = wantLock ? 'none' : ''; };
 const lock = (click) => {
-  if (!wantLock || locked()) return; const me = ++asked, no = () => { if (click && me === asked && wantLock && !locked()) loose = true; };
-  const ask = (o) => { try { const p = canvas.requestPointerLock(o); return p && p.catch ? p : Promise.resolve(); } catch (e) { return Promise.reject(e); } }; ask({ unadjustedMovement: true }).catch((e) => e?.name === 'NotSupportedError' ? ask() : Promise.reject(e)).catch(no); if (click) setTimeout(no, 350);
+  if (!wantLock || locked()) return; if (hosted()) { loose = true; return; } const me = ++asked, no = () => { if (click && me === asked && wantLock && !locked()) loose = true; };
+  try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(no); } catch { no(); } if (click) setTimeout(no, 350);
 };
-const lift = [0, 0], free = (i, at, d) => { if (at < .015) lift[i] = -1; else if (at > .985) lift[i] = 1; else if (lift[i] && at > .42 && at < .58) lift[i] = 0; return lift[i] && d * lift[i] < 0 ? 0 : d; };      // the way the cursor was pushed when it ran out of room
+const lift = [0, 0], free = (i, at, d) => { if (at < .015) lift[i] = -1; else if (at > .985) lift[i] = 1; else if (lift[i] && at > .42 && at < .58) { lift[i] = 0; return 0; } return lift[i] && d * lift[i] < 0 ? 0 : d; };      // the way the cursor was pushed when it ran out of room
 const arrows = () => { if (turning && wantLock) X.lace_look(turning * 14, 0); };
 function hands() {
   addEventListener('keydown', (e) => { wake(); if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { turning = e.code === 'ArrowLeft' ? -1 : 1; e.preventDefault(); return; } const k = KEYS[e.code]; if (!k || e.metaKey) return; if (loose && e.code !== 'Escape' && !e.repeat) lock(); e.preventDefault(); if (e.repeat || down.has(e.code)) return; down.add(e.code); k.forEach((a) => act(a, true)); });
@@ -63,7 +63,8 @@ function hands() {
   const button = (b) => b === 0 ? A.Fire : b === 2 ? A.Alt : -1;
   canvas.addEventListener('mousedown', (e) => { wake(); canvas.focus(); const a = button(e.button); if (wantLock && !locked()) { lock(true); if (!loose) return; } if (a >= 0 && !down.has('m' + a)) { down.add('m' + a); act(a, true); } });
   addEventListener('mouseup', (e) => { const a = button(e.button); if (a >= 0 && down.delete('m' + a)) act(a, false); });
-  addEventListener('mousemove', (e) => { const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (locked()) X.lace_look(e.movementX, e.movementY); else if (loose && wantLock) X.lace_look(free(0, x, e.movementX), free(1, y, e.movementY)); X.lace_cursor(x, y); });
+  addEventListener('mousemove', (e) => { const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (locked()) X.lace_look(e.movementX, e.movementY); else if (loose && wantLock && was) X.lace_look(free(0, x, e.clientX - was[0]), free(1, y, e.clientY - was[1])); was = [e.clientX, e.clientY, x, y]; X.lace_cursor(x, y); });
+  document.documentElement.addEventListener('mouseleave', () => { if (was) for (const i of [0, 1]) { const at = was[2 + i]; if (at < .15) lift[i] = -1; else if (at > .85) lift[i] = 1; } was = null; });
   addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('wheel', (e) => { X.lace_tap(e.deltaY > 0 ? A.Next : A.Prev); }, { passive: true });
   document.addEventListener('pointerlockchange', () => { if (locked()) loose = false; else if (wantLock) { unlockedAt = performance.now(); X.lace_tap(A.Pause); } });      // the browser keeps Esc for itself, so losing the mouse is the pause key

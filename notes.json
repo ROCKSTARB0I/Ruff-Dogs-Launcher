@@ -507,7 +507,7 @@
    "date": "2027-01-01",
    "title": "Mouse fix",
    "items": [
-    "The view no longer drifts when the mouse is away from the middle of the screen.",
+    "The mouse moves the view again in the launcher, and it no longer drifts.",
     "The left and right arrow keys turn you too."
    ]
   },

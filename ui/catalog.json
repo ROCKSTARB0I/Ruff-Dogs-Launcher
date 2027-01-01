@@ -1,5 +1,5 @@
 {
- "version": 1798839470,
+ "version": 1798840899,
  "generated": "2027-01-01T21:37:50Z",
  "games": [
   {
@@ -991,14 +991,14 @@
    ],
    "rating": "Mature 17+",
    "color": "#ff0a86",
-   "commit": "e99fed0bbdd36fc41a52966491d9226b42a3864c",
-   "updated": "2027-01-01T21:37:50Z",
+   "commit": "8033124964b8f5f2240a5684a9247ad9a508f48d",
+   "updated": "2027-01-01T22:01:39Z",
    "notes": [
     {
      "date": "2027-01-01",
      "title": "Mouse fix",
      "items": [
-      "The view no longer drifts when the mouse is away from the middle of the screen.",
+      "The mouse moves the view again in the launcher, and it no longer drifts.",
       "The left and right arrow keys turn you too."
      ]
     },
@@ -1023,7 +1023,7 @@
     }
    ],
    "news": "Mouse fix",
-   "size": 135030271,
+   "size": 135030530,
    "files": 12,
    "web": "",
    "art": {
