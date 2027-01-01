@@ -1,6 +1,6 @@
 {
- "version": 1798668111,
- "generated": "2026-12-30T22:01:51Z",
+ "version": 1798767519,
+ "generated": "2027-01-01T01:38:39Z",
  "games": [
   {
    "id": "no-mercy",
@@ -980,9 +980,8 @@
    "id": "lace",
    "title": "LACE",
    "repo": "",
-   "demo": true,
    "tagline": "They've taken the town. Take it back.",
-   "about": "A fast, loud, extremely gory shooter. Sixteen places, thirteen bosses, one long night. This is a demo and still being made. Adults only: heavy gore, drug use, flashing lights and loud music. Flashing can be turned down before you start.",
+   "about": "A fast, loud, extremely gory shooter. The full game: sixteen places, thirteen bosses, one long night, and more than one way for it to end. Adults only: heavy gore, drug use, flashing lights and loud music. Flashing can be turned down before you start.",
    "genres": [
     "Shooter",
     "Action"
@@ -992,9 +991,20 @@
    ],
    "rating": "Mature 17+",
    "color": "#ff0a86",
-   "commit": "9a1f3b690aad98092605ccccbe64c97df7ad2ecc",
-   "updated": "2026-12-30T22:01:51Z",
+   "commit": "668a65db77f454557e36d8f353382032838b5d8c",
+   "updated": "2027-01-01T01:38:39Z",
    "notes": [
+    {
+     "date": "2026-12-31",
+     "title": "The full game is here",
+     "items": [
+      "All sixteen places, every boss and every ending. This is no longer the demo.",
+      "Places are furnished now, with trees and mountains around them.",
+      "Tougher bosses. Later ones link their moves together once they are hurt. Get through it and they are wide open.",
+      "The Colonel: shoot his head until he drops, then get behind him.",
+      "The chainsaw does much less to bosses."
+     ]
+    },
     {
      "date": "2026-12-29",
      "title": "Demo: LACE",
@@ -1004,8 +1014,8 @@
      ]
     }
    ],
-   "news": "Demo: LACE",
-   "size": 126672376,
+   "news": "The full game is here",
+   "size": 135029285,
    "files": 12,
    "web": "",
    "art": {
