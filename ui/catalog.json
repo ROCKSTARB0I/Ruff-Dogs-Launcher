@@ -1,6 +1,6 @@
 {
- "version": 1798840899,
- "generated": "2027-01-01T21:37:50Z",
+ "version": 1798847353,
+ "generated": "2027-01-01T23:49:13Z",
  "games": [
   {
    "id": "no-mercy",
@@ -1083,6 +1083,55 @@
     }
    ],
    "added": "2026-12-29"
+  },
+  {
+   "id": "lace2",
+   "title": "LACE 2",
+   "repo": "",
+   "tagline": "One more floor.",
+   "about": "You run the city from the penthouse. Your supplier just brought you something new. Take it, lose your mind, and go up. Endless floors of huge rooms, chandeliers to swing from and a boss every five floors. Spend what you take in the lift between them: upgrades, skills and weapons you build yourself. Adults only: heavy gore, drug use, flashing lights and loud music. Flashing can be turned down before you start.",
+   "genres": [
+    "Shooter",
+    "Action"
+   ],
+   "modes": [
+    "PC"
+   ],
+   "rating": "Mature 17+",
+   "color": "#ffb020",
+   "commit": "ac0a15a5829956037b137ddd9a6fb6f560bf6ecf",
+   "updated": "2027-01-01T23:49:13Z",
+   "notes": [
+    {
+     "date": "2027-01-01",
+     "title": "LACE 2 is out",
+     "items": [
+      "A new game with a new lead: you are the kingpin now.",
+      "Endless floors, with a boss every five.",
+      "The lift is your safe place. Buy upgrades, learn skills and build weapons there.",
+      "Hook onto chandeliers, and scope in on the marksmen at the back.",
+      "Your run is saved every time you reach the lift."
+     ]
+    }
+   ],
+   "news": "LACE 2 is out",
+   "size": 151288922,
+   "files": 13,
+   "web": "",
+   "art": {
+    "cover": "art/lace2/cover.jpg",
+    "header": "art/lace2/header.jpg",
+    "hero": "art/lace2/hero.jpg",
+    "logo": "art/lace2/logo.png",
+    "icon": "art/lace2/icon.jpg",
+    "shot1": "art/lace2/shot1.jpg",
+    "shot2": "art/lace2/shot2.jpg",
+    "shot3": "art/lace2/shot3.jpg",
+    "shot4": "art/lace2/shot4.jpg",
+    "ico": "art/lace2/game.ico"
+   },
+   "cast": [],
+   "added": "2027-01-01"
   }
  ]
 }
